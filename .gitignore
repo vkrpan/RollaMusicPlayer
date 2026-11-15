@@ -47,3 +47,10 @@ Thumbs.db
 .trash/
 # Plugin settings can hold API keys (e.g. the Karpathy LLM Wiki plugin's provider key)
 .obsidian/plugins/*/data.json
+
+# Local clutter (2026-11-15)
+*.mp4
+media player example/
+docs/Untitled*.base
+.impeccable/
+.obsidian/plugins/

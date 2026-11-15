@@ -15,7 +15,7 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
 ## In flight (2026-11-08)
 
 - [ ] **Vault restructure (2026-11-13)**: `docs/` moved to the numbered layout and `.obsidian/` to the repo root
-  ([[Numbered vault structure]]); uncommitted. Follow-ups: the wiki re-ingest (done 2026-11-13), the
+  ([[Numbered vault structure]]); committed `e74f510` and pushed 2026-11-13. Follow-ups: the wiki re-ingest (done 2026-11-13), the
   `README.md` refresh ([[Known Issues]] "Docs drift"), open the repo root in Obsidian once to check the excluded
   folders and the Templates/Daily notes paths.
 - [x] **Per-track artwork**: committed `e129f3e` and pushed 2026-11-09 (hook script `4dd862a`). See [[Per-track artwork]].
