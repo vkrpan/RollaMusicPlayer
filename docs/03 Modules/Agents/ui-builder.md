@@ -16,4 +16,5 @@ Compose screens and components in `:core:ui` and `:feature:*`, strictly from tok
 - **Dispatch:** `model: opus` ([[Subagents run on Opus]]); its result is a draft the orchestrator verifies.
 
 **Hard rules from its definition:**
-- No network loading states.
+- No network loading states. (Still true: tag sync shows only a "last synced" line and a pending-updates banner;
+  [[Privacy first, LAN sync only]].)

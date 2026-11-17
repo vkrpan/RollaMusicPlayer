@@ -16,4 +16,5 @@ Build system and tooling: Gradle files, the version catalog, convention plugins,
 - **Dispatch:** `model: opus` ([[Subagents run on Opus]]); its result is a draft the orchestrator verifies.
 
 **Hard rules from its definition:**
-- No network dependency may enter the catalog.
+- No network dependency may enter the catalog. (Still true after the rule change: LAN sync uses the platform
+  `HttpsURLConnection`. The manifest check changes in the LAN sync phase; see [[Privacy first, LAN sync only]].)

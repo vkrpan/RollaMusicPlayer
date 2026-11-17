@@ -36,6 +36,7 @@ include(
     ":core:ui",
     ":core:permissions",
     ":core:tagio",
+    ":core:sync",
     ":core:testing",
 )
 

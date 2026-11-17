@@ -17,4 +17,5 @@ The runtime media-permission flow and gate. Storage only.
 
 **Hard rules from its definition:**
 - Always show a rationale before the system dialog on first ask.
-- Never request INTERNET or write permissions (tag writes ask at the point of use).
+- Never request INTERNET or write permissions (tag writes ask at the point of use). *Update owed in the LAN sync
+  phase:* `INTERNET` becomes allowed for tag sync only ([[Privacy first, LAN sync only]]).

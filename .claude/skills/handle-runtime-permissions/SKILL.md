@@ -1,12 +1,12 @@
 ---
 name: handle-runtime-permissions
-description: "Step-by-step workflow for requesting and handling the local media permissions RollaMusicPlayer needs — READ_MEDIA_AUDIO on Android 13+, READ_EXTERNAL_STORAGE on older versions — with rationale UI, permanent-denial handling, and a Compose permission gate. Storage-only, no internet permission."
+description: "Step-by-step workflow for requesting and handling the local media permissions RollaMusicPlayer needs — READ_MEDIA_AUDIO on Android 13+, READ_EXTERNAL_STORAGE on older versions — with rationale UI, permanent-denial handling, and a Compose permission gate. Runtime permissions are storage-only; INTERNET (LAN tag sync, :core:sync) is a normal install-time permission."
 ---
 
 # Skill: Handle Runtime Permissions
 
 ## Overview
-A workflow for correctly requesting the only runtime permission RollaMusicPlayer needs: read access to local audio. The required permission differs by Android version (READ_MEDIA_AUDIO on API 33+, READ_EXTERNAL_STORAGE below), so this skill centralizes that branching, shows a rationale before requesting, handles permanent denial gracefully (route to Settings), and gates the library UI on the granted state. The app requests **no internet permission** — storage access only.
+A workflow for correctly requesting the only runtime permission RollaMusicPlayer needs: read access to local audio. The required permission differs by Android version (READ_MEDIA_AUDIO on API 33+, READ_EXTERNAL_STORAGE below), so this skill centralizes that branching, shows a rationale before requesting, handles permanent denial gracefully (route to Settings), and gates the library UI on the granted state. The only runtime permission is storage access; `INTERNET` (declared by `:core:sync` for LAN tag sync only) is granted at install and never requested.
 
 ## When to Use
 - First launch / before the first media scan
@@ -26,7 +26,7 @@ A workflow for correctly requesting the only runtime permission RollaMusicPlayer
 | 13+ (API 33+) | `READ_MEDIA_AUDIO` | `READ_MEDIA_AUDIO` |
 | 7–12 (API 24–32) | `READ_EXTERNAL_STORAGE` | `READ_EXTERNAL_STORAGE` with `android:maxSdkVersion="32"` |
 
-> Do NOT request WRITE_EXTERNAL_STORAGE for reading or scanning. Writing tags to files is handled separately via scoped-storage write requests (see `implement-tag-editor`). Never add the INTERNET permission — the app is fully offline.
+> Do NOT request WRITE_EXTERNAL_STORAGE for reading or scanning. Writing tags to files is handled separately via scoped-storage write requests (see `implement-tag-editor`). Never add another network permission: `INTERNET` exists only for LAN tag sync (rule "Privacy first, LAN sync only"), and `checkReleaseManifestPermissions` fails the build on anything outside its allowlist.
 
 ## Workflow Steps
 
@@ -44,7 +44,7 @@ A workflow for correctly requesting the only runtime permission RollaMusicPlayer
     android:name="android.permission.READ_EXTERNAL_STORAGE"
     android:maxSdkVersion="32" />
 
-<!-- NO android.permission.INTERNET — app is fully offline -->
+<!-- NO android.permission.INTERNET here: only :core:sync declares it, for LAN tag sync with the paired PC -->
 ```
 
 ### Step 2: Centralize the Permission Name

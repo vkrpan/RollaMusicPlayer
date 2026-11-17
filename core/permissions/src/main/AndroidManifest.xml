@@ -6,6 +6,7 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <!-- NO android.permission.INTERNET — app is fully offline -->
+    <!-- NO android.permission.INTERNET here: only :core:sync declares it, for LAN tag sync with the paired PC
+         (Privacy first, LAN sync only; the release check checkReleaseManifestPermissions allows exactly that list) -->
     <!-- NO android.permission.WRITE_EXTERNAL_STORAGE — tag writing uses scoped-storage API -->
 </manifest>

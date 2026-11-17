@@ -25,7 +25,7 @@ import com.rolla.musicplayer.core.designsystem.theme.settingTitle
 import com.rolla.musicplayer.core.designsystem.theme.settingValue
 
 private const val ABOUT_TAGLINE =
-    "A fully offline, privacy-first music player. Your music never leaves your device."
+    "A privacy-first music player. Your music never leaves your device."
 
 /**
  * Version identity of the installed app, resolved by the caller (MainActivity reads its own

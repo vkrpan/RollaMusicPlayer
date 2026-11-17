@@ -43,8 +43,8 @@ A comprehensive workflow for creating a production-ready release build of RollaM
 - [ ] Version number updated
 - [ ] Changelog updated
 - [ ] Privacy policy updated if needed
-- [ ] **No internet permission in manifest**
-- [ ] **No network dependencies in code**
+- [ ] **Release permissions match the allowlist** (`checkReleaseManifestPermissions`; `INTERNET` only for LAN tag sync)
+- [ ] **No network library in the release classpath** (`checkReleaseNetworkLibraries`; only Coil's OkHttp is allowed)
 - [ ] **All features work offline verified**
 
 **Output**: Confirmed readiness for release
@@ -290,15 +290,15 @@ aapt dump badging app-release.apk
 - App icon (512x512)
 - Feature graphic (1024x500)
 - Screenshots (phone and tablet)
-- App description (emphasize offline & privacy)
-- Short description (mention "fully offline")
+- App description (emphasize privacy: local playback, no data collection, LAN tag sync with your own PC only)
+- Short description (mention "privacy-first")
 - Release notes
 
 **Privacy Messaging**:
-- Emphasize "100% offline operation"
+- Emphasize "No internet services: the only network use is tag sync with your own PC on your home network"
 - Highlight "No data collection"
 - Mention "Privacy-focused design"
-- State "No internet required"
+- State "Plays without any network; tag sync needs only your home network"
 
 **Languages**:
 - Prepare translations if needed
@@ -485,8 +485,8 @@ Release is complete when:
 - [ ] All tests pass
 - [ ] Code quality checks pass
 - [ ] Manual testing complete
-- [ ] **Offline functionality verified in airplane mode**
-- [ ] **No internet permission in manifest confirmed**
+- [ ] **Every feature verified in airplane mode** (only tag sync needs the home network)
+- [ ] **Release permissions confirmed against the allowlist** (`INTERNET` for LAN tag sync only)
 - [ ] **Privacy requirements validated**
 - [ ] Release build created and signed
 - [ ] Store listing prepared (with offline/privacy messaging)

@@ -11,6 +11,9 @@ Product and architecture decisions, newest area first. Small execution-time ruli
 
 Each decision carries an `adr:` number (ADR-001 … in date order); the next one takes the next number.
 
+## Tag sync (2026-11-15)
+- [[Network is allowed for LAN tag sync only]] (ADR-028)
+
 ## Vault (2026-11)
 - [[Numbered vault structure]] (ADR-027)
 

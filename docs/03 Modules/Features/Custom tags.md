@@ -132,6 +132,26 @@ lists) committed `7f26949` (2026-11-12). Phase 4 (finding and showing: Find trac
 | 2026-11-12 | User approved the phase 4 plan; run subagent-driven. Task 0 scroll baseline (P90 63.9 ms). Tasks 1–6 built and reviewed: song-to-tags map and `SongFinder` (Task 1); kit `TagChip`, `TagChipLine` with "+N", `RemovableChip` (Task 2; cheap per-row layout, hidden chips out of TalkBack); chips in every track list through `LocalSongCustomTags` (Task 3); Now Playing chips (Task 4); Find tracks ViewModel (Task 5; unavailable filter tags stay removable) and screen, route and Tracks-header Search button (Task 6) |
 | 2026-11-12 | JVM gate green (one lint file-lock flake re-run clean); device Room 125/125 on the Motorola plus the new links test's INNER JOIN mutation caught on the device. Final review: Ready, 4 Minor (Backlog). Scroll A/B against 7f26949: median P90 67.2 vs 64.1 ms (+4.9 %, inside the base's own spread; Ruling 9). Benchmark build installed |
 | 2026-11-12 | The user's walk on the Motorola passed every step (chips in lists and on Now Playing, Find tracks filters, play the result, rename and delete a filter tag through Manage tags). Phase 4 complete; the custom tags feature is complete. Committed `1cb705b` |
+| 2026-11-15 | NTK tag sync accepted (the user, cross-system). YouTubePlaylistService writes `ROLLA_TAGS` into its downloads by playlist and holds the master tag list. Rolla, and later AudioFileExplorer, sync their lists with it over the LAN. The offline rule was replaced by [[Privacy first, LAN sync only]]. Rolla's part is rollout step 3 (not built) |
+| 2026-11-17 | YPS sync API deployed on the PC (listening on 47321, discovery answered, Private network). Rolla sync client planned: roadmap [[2026-11-17-tag-sync-roadmap]] (phases A network, B pair and sync, C file updates, D automatic) and the phase A plan [[2026-11-17-tag-sync-phaseA-network]] (Task 0 probes the LAN from an app process on the Motorola first); waiting for the user's review |
+| 2026-11-17 | Phase A run subagent-driven on branch `feat/tag-sync` (nothing committed). Task 0 probe on the Motorola (Android 16, test APK targeting 34): HTTPS to YPS answered 401 with the pinned fingerprint; UDP discovery answered by unicast and broadcast. Tasks 1–5 built and reviewed: build checks (`checkNoNetwork` scoped to `core/sync/src/`, `checkReleaseManifestPermissions`), pinning, API client, discovery (distinct replies, so a spoofed one cannot hide the PC), pairing store (never deletes a valid pairing). Final review: ready with fixes (in-app privacy copy, OkHttp via Coil and a dependency check, `HttpExchange` redaction). Module note [[core-sync]]. Fixes done and re-reviewed |
+| 2026-11-18 | `SyncPairingStoreDeviceTest` on the Motorola: 2/2 (a second save replaces the pairing; a corrupt file loads as null). Phase A complete, waiting for the user's commit. Phase B plan written: [[2026-11-18-tag-sync-phaseB-pair-and-sync]] (Room v8 queue and compare-and-swap apply, `TagSyncRepository`, `TagSyncEngine`, pairing screen, Manage tags menu and status line, device walk with YPS); waiting for the user's review |
+
+## Next: LAN sync with the PC (planned, 2026-11-15)
+
+The source is the hub design `docs/08 Project/Specs/2026-11-15-ntk-tag-sync-design.md` § 6, and the decision is
+[[Network is allowed for LAN tag sync only]].
+- **Files from the PC arrive already tagged.** YPS writes the playlist's tag IDs (for example "DNB" and the subtag
+  "set") into each MP3's `ROLLA_TAGS`, using the PC master's IDs. Until Rolla syncs, those IDs show up as unknown tags,
+  kept in the files. Until the sync client ships, the user can import a master export by hand ([[Tag list file]]).
+- **Sync:**
+  - The phone sends its lists and its last synced revision. The PC merges them three-way.
+  - **The phone keeps its IDs on a clash**, and the PC renumbers its own entries.
+  - The merged lists replace Rolla's silently, followed by `reserveIds`.
+- **File updates from the PC** (remap or strip an ID) need write consent. They wait in a pending list behind an
+  "Update N tracks · Apply" banner on Manage tags.
+- **Triggers:** "Sync with PC" in Manage tags ⋮, app start and resume, after a local tag change, and every 15 minutes
+  on unmetered Wi-Fi.
 
 ## Phase 4: finding and showing (2026-11-12)
 

@@ -1,4 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import java.util.Properties
 
 plugins {
@@ -100,6 +102,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:media"))
     implementation(project(":core:permissions"))
+    implementation(project(":core:sync"))
     implementation(project(":feature:library"))
     implementation(project(":feature:search"))
     implementation(project(":feature:player"))
@@ -138,7 +141,23 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 }
 
-// ── Offline enforcement: the release manifest must never carry INTERNET/ACCESS_NETWORK_STATE ──
+// ── Privacy first, LAN sync only: the release manifest carries exactly these permissions ──
+// Copied from the merged release manifest on 2026-11-17, plus INTERNET (declared by :core:sync for LAN tag sync with
+// YoutubePlaylistService and nothing else). Any other permission a dependency merges in fails the build; adding one
+// is a deliberate edit here, never a side effect.
+val allowedReleasePermissions =
+    setOf(
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.rolla.musicplayer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.INTERNET",
+    )
+
 // Wired via the Variant API (SingleArtifact.MERGED_MANIFEST) rather than a hardcoded
 // build/intermediates path, so it (a) survives AGP output-layout changes across versions and
 // (b) is correctly task-dependency-wired -- Gradle infers the manifest-merge task dependency
@@ -152,29 +171,113 @@ androidComponents {
     }
     onVariants(selector().withBuildType("release")) { variant ->
         val mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
-        tasks.register("checkReleaseManifestNoInternet") {
+        tasks.register("checkReleaseManifestPermissions") {
             group = "verification"
             description =
-                "Fails the build if the release merged manifest declares INTERNET or " +
-                "ACCESS_NETWORK_STATE (RollaMusicPlayer is offline-only)."
+                "Fails the build if the release merged manifest declares any permission outside " +
+                "allowedReleasePermissions (Privacy first, LAN sync only)."
             inputs.file(mergedManifest)
-            val marker = layout.buildDirectory.file("checkReleaseManifestNoInternet/verified.txt")
+            inputs.property("allowedReleasePermissions", allowedReleasePermissions.sorted())
+            val marker = layout.buildDirectory.file("checkReleaseManifestPermissions/verified.txt")
             outputs.file(marker)
             doLast {
-                val manifestText = mergedManifest.get().asFile.readText()
-                val forbiddenPermissions =
-                    listOf(
-                        "android.permission.INTERNET",
-                        "android.permission.ACCESS_NETWORK_STATE",
-                    )
-                val offenders = forbiddenPermissions.filter(manifestText::contains)
+                val androidNs = "http://schemas.android.com/apk/res/android"
+                val document =
+                    javax.xml.parsers.DocumentBuilderFactory
+                        .newInstance()
+                        .apply { isNamespaceAware = true }
+                        .newDocumentBuilder()
+                        .parse(mergedManifest.get().asFile)
+                val declared =
+                    listOf("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m").flatMap { tag ->
+                        val nodes = document.getElementsByTagName(tag)
+                        (0 until nodes.length).map { i ->
+                            (nodes.item(i) as org.w3c.dom.Element).getAttributeNS(androidNs, "name")
+                        }
+                    }
+                val offenders = declared.filterNot(allowedReleasePermissions::contains).distinct().sorted()
                 require(offenders.isEmpty()) {
-                    "Forbidden network permission(s) present in the release manifest " +
-                        "(RollaMusicPlayer must stay 100% offline): $offenders"
+                    "Unexpected permission(s) in the release manifest: $offenders (allowed: Privacy first, LAN sync only)"
                 }
                 val markerFile = marker.get().asFile
                 markerFile.parentFile.mkdirs()
-                markerFile.writeText("OK — no INTERNET/ACCESS_NETWORK_STATE in the release manifest\n")
+                markerFile.writeText("OK — release manifest permissions: ${declared.distinct().sorted()}\n")
+            }
+        }
+    }
+}
+
+// ── Privacy first, LAN sync only: no network library in the release runtime classpath ──
+// The root checkNoNetwork scans our own imports; this scans what ships. Every module in the release runtime graph whose
+// group is in forbiddenNetworkLibraryGroups (or a subgroup of one) fails the build, with one exact exception:
+// com.squareup.okhttp3:okhttp when every module that depends on it is Coil (group io.coil-kt). Coil 2 depends on OkHttp
+// for its http(s) fetcher; the app never loads an image from the network (RollaApp's ImageLoader refuses http(s) data
+// with NetworkImageRefusedInterceptor), and the LAN tag sync uses the platform's HttpsURLConnection in :core:sync. Any
+// other OkHttp module, or OkHttp required by anything but Coil (one of our modules included), fails. Okio
+// (com.squareup.okio) is not a network library and is not listed.
+val forbiddenNetworkLibraryGroups =
+    listOf(
+        "com.squareup.retrofit2",
+        "com.squareup.okhttp3",
+        "io.ktor",
+        "com.google.firebase",
+        "com.android.volley",
+        "org.apache.httpcomponents",
+    )
+val coilOkHttpException = "com.squareup.okhttp3:okhttp"
+val coilGroup = "io.coil-kt"
+
+// Registered from the release variant, whose runtimeConfiguration is the release runtime classpath (AGP creates it
+// after this script runs, so it cannot be looked up by name here). No declared outputs: the task runs on every build
+// (resolving the graph is cheap), so it is never skipped as up to date against a changed dependency graph.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val releaseRuntimeGraph = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
+        tasks.register("checkReleaseNetworkLibraries") {
+            group = "verification"
+            description =
+                "Fails the build if the release runtime classpath holds a network library " +
+                "(Privacy first, LAN sync only; only Coil's OkHttp is allowed)."
+            doLast {
+                val seen = mutableSetOf<ResolvedComponentResult>()
+                val pending = ArrayDeque(listOf(releaseRuntimeGraph.get()))
+                while (pending.isNotEmpty()) {
+                    val component = pending.removeFirst()
+                    if (seen.add(component)) {
+                        component.dependencies
+                            .filterIsInstance<ResolvedDependencyResult>()
+                            .forEach { pending += it.selected }
+                    }
+                }
+                val offenders =
+                    seen.mapNotNull { component ->
+                        val module = component.moduleVersion ?: return@mapNotNull null
+                        val group = module.group
+                        if (forbiddenNetworkLibraryGroups.none { group == it || group.startsWith("$it.") }) {
+                            return@mapNotNull null
+                        }
+                        val requiredBy =
+                            component.dependents.map { dependent ->
+                                dependent.from.moduleVersion?.let { "${it.group}:${it.name}" }
+                                    ?: dependent.from.id.displayName
+                            }.distinct().sorted()
+                        val coilOnly =
+                            "${module.group}:${module.name}" == coilOkHttpException &&
+                                requiredBy.isNotEmpty() && requiredBy.all { it.startsWith("$coilGroup:") }
+                        val coordinates = "${module.group}:${module.name}:${module.version}"
+                        if (coilOnly) null else "$coordinates (required by $requiredBy)"
+                    }.sorted()
+                require(offenders.isEmpty()) {
+                    "Network library in the release runtime classpath: $offenders (Privacy first, LAN sync only: the " +
+                        "only allowed one is $coilOkHttpException, and only when Coil ($coilGroup) alone requires it)"
+                }
+                val coilOkHttpVersions =
+                    seen.mapNotNull { it.moduleVersion }.filter { "${it.group}:${it.name}" == coilOkHttpException }
+                        .map { it.version }
+                logger.lifecycle(
+                    "Release runtime classpath: ${seen.size} components, no network library " +
+                        "(allowed: $coilOkHttpException $coilOkHttpVersions, required by Coil only)",
+                )
             }
         }
     }
@@ -183,5 +286,6 @@ androidComponents {
 // Wire into `:app:check` (and therefore the root `./gradlew check`, which runs the check task of
 // every subproject), mirroring how the root-level checkNoNetwork is wired into the root `check`.
 tasks.named("check") {
-    dependsOn("checkReleaseManifestNoInternet")
+    dependsOn("checkReleaseManifestPermissions")
+    dependsOn("checkReleaseNetworkLibraries")
 }

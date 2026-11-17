@@ -12,7 +12,8 @@ related: ["[[00 Home]]", "[[Configuration]]", "[[Testing]]", "[[Troubleshooting]
 - JDK 17 (the build targets Java 17).
 - Android SDK with platform 36 (compileSdk); Android Studio optional.
 - Windows checkout: Git Bash for the shell snippets; files are CRLF ([[Spotless and line endings]]).
-- No network services, accounts or keys are needed. A release keystore is optional ([[Deployment]]).
+- No network services, accounts or keys are needed (testing the planned LAN tag sync will need YPS running on the
+  PC). A release keystore is optional ([[Deployment]]).
 
 ## Steps
 ```bash

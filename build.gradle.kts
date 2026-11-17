@@ -39,35 +39,44 @@ spotless {
     }
 }
 
-// ── Offline enforcement: forbid network imports everywhere in the source tree ──
+// ── Privacy first, LAN sync only: network imports ────────────────────────────
+// HTTP client libraries and analytics stay forbidden in every file. JDK networking (java.net / javax.net) is allowed
+// only in :core:sync (its paths start with core/sync/src/), which talks to YoutubePlaylistService on the LAN.
 val forbiddenImports =
     listOf(
         "retrofit2",
         "okhttp3",
-        "java.net.HttpURLConnection",
         "com.google.firebase",
         "io.ktor.client",
     )
+val jdkNetworkImports = listOf("java.net.", "javax.net.")
+val jdkNetworkAllowedPathPrefix = "core/sync/src/"
 
 tasks.register("checkNoNetwork") {
     group = "verification"
-    description = "Fails the build if any network dependency import is detected"
+    description =
+        "Fails the build on any network library import, or on a java.net/javax.net import outside core/sync/src/"
     doLast {
         val offenders =
             fileTree(rootDir) {
                 include("**/*.kt")
                 exclude("**/build/**", "**/.gradle/**")
             }.flatMap { f ->
+                val relativePath = f.relativeTo(rootDir).invariantSeparatorsPath
+                val jdkNetworkAllowed = relativePath.startsWith(jdkNetworkAllowedPathPrefix)
                 f.readLines().mapIndexedNotNull { i, line ->
-                    if (forbiddenImports.any { lib -> line.contains("import $lib") }) {
-                        "${f.path}:${i + 1}: $line"
+                    val forbiddenLibrary = forbiddenImports.any { lib -> line.contains("import $lib") }
+                    val jdkNetwork = jdkNetworkImports.any { pkg -> line.contains("import $pkg") }
+                    if (forbiddenLibrary || (jdkNetwork && !jdkNetworkAllowed)) {
+                        "$relativePath:${i + 1}: $line"
                     } else {
                         null
                     }
                 }
             }
         require(offenders.isEmpty()) {
-            "Network dependency detected (app is offline-only):\n" + offenders.joinToString("\n")
+            "Network import outside the allowed scope (Privacy first, LAN sync only; java.net/javax.net only under " +
+                "$jdkNetworkAllowedPathPrefix):\n" + offenders.joinToString("\n")
         }
     }
 }

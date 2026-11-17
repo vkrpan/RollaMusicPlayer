@@ -19,6 +19,7 @@ related: ["[[Decisions]]", "[[Multi-module architecture]]", "[[Media3 1.11 upgra
 - Kotlin 2.2.21 (KSP2), AGP 8.13.2, Gradle 8.13, compileSdk 36, minSdk 24, targetSdk 34.
 - **Hilt stays on 2.57.2**: 2.59.x needs AGP 9.
 
-**Why:** the official, maintained Android stack, all of it offline-capable ([[Offline and privacy first]]).
+**Why:** the official, maintained Android stack, all of it offline-capable ([[Offline and privacy first]], since
+2026-11-15 [[Privacy first, LAN sync only]]).
 
-**Rules out:** network libraries, Firebase, data-collecting SDKs.
+**Rules out:** network libraries (LAN tag sync uses the platform `HttpsURLConnection`), Firebase, data-collecting SDKs.

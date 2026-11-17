@@ -95,13 +95,13 @@ naming:
 ```
 
 ### Step 4: Add a Project-Specific "No Network" Check
-**Goal**: Fail the build if a networking dependency or import sneaks in (protects the offline architecture)
+**Goal**: Fail the build if a networking dependency or import sneaks in (Privacy first, LAN sync only: JDK networking only in `:core:sync`, for LAN tag sync)
 
 **Implementation** (simplest: a Gradle verification task; optionally a custom detekt rule):
 ```kotlin
-// build.gradle.kts (root or convention plugin)
+// build.gradle.kts (root): the real task also allows java.net./javax.net. imports only under core/sync/src/
 val forbiddenImports = listOf(
-    "retrofit2", "okhttp3", "java.net.HttpURLConnection",
+    "retrofit2", "okhttp3",
     "com.google.firebase", "io.ktor.client"
 )
 
@@ -113,12 +113,13 @@ tasks.register("checkNoNetwork") {
                 if (forbiddenImports.any { line.contains("import $it") }) "${f.path}:${i + 1}: $line" else null
             } }
         require(offenders.isEmpty()) {
-            "Network dependency detected (app is offline-only):\n" + offenders.joinToString("\n")
+            "Network import outside the allowed scope (Privacy first, LAN sync only):\n" + offenders.joinToString("\n")
         }
     }
 }
 tasks.named("check") { dependsOn("checkNoNetwork") }
 ```
+> Two release checks in `app/build.gradle.kts` complete it: `checkReleaseManifestPermissions` fails on any permission outside an exact allowlist (`INTERNET` is on it, for `:core:sync` only), and `checkReleaseNetworkLibraries` fails on a network library (Retrofit, OkHttp, Ktor, Firebase, Volley, Apache HttpComponents) in the release runtime classpath, except `com.squareup.okhttp3:okhttp` when only Coil requires it.
 > This makes the `code-reviewer` agent's #1 CRITICAL rule enforceable at build time, not just on review.
 
 ### Step 5: Wire Gradle Tasks

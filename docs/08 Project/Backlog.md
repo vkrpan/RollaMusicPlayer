@@ -14,6 +14,25 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
 
 ## In flight (2026-11-08)
 
+- [ ] **Tag sync with the PC** (NTK rollout step 3; [[2026-11-17-tag-sync-roadmap]]), branch `feat/tag-sync` from
+  `feat/oneui-redesign`. Phase A (network foundation, [[core-sync]]) built and reviewed 2026-11-17, not committed (the
+  user's call); `SyncPairingStoreDeviceTest` passed on the Motorola 2026-11-18. Next: the phase B plan (pair and sync
+  by hand). Carried into phase B:
+  - Pinned sync through the phone's Conscrypt client is not yet run on a device (JVM tests use SunJSSE); the first
+    phase B walk must include a real pinned sync and a deliberately wrong fingerprint.
+  - A cancelled HTTPS exchange is not interrupted (no overall deadline); discovery retries must be ≥ 1 s apart (YPS
+    answers each sender at most once a second).
+  - Host names go to the system resolver before the private-address check; with Android Private DNS (strict) a typed
+    name like `pc.lan` reaches a public resolver. Store the discovered literal at pairing; resolve a name only when the
+    owner typed one (final review m4).
+  - `checkNoNetwork` scans import lines only (fully-qualified `java.net` use, `java.nio.channels`, `android.net`,
+    WebView are not caught).
+  - LLM wiki: `docs/wiki/concepts/offline-privacy-architecture.md` is stale; run `/wiki-ingest` for the phase A plan,
+    roadmap and [[core-sync]] (wiki pages are never hand-edited).
+  - Flaky outside this work (seen under a `--rerun` of every module, green in the gate): `:feature:widget`
+    `MusicWidgetContentTest > pausedStateShowsPlay`, `:core:media` `PlaybackSessionArtworkTest >
+    playbackSession_noPicture_loadsThePlaceholderThroughTheSongArtworkLoader`.
+
 - [ ] **Vault restructure (2026-11-13)**: `docs/` moved to the numbered layout and `.obsidian/` to the repo root
   ([[Numbered vault structure]]); committed `e74f510` and pushed 2026-11-13. Follow-ups: the wiki re-ingest (done 2026-11-13), the
   `README.md` refresh ([[Known Issues]] "Docs drift"), open the repo root in Obsidian once to check the excluded

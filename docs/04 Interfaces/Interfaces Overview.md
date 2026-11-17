@@ -8,7 +8,8 @@ related: ["[[00 Home]]", "[[Architecture Overview]]", "[[Data Flow]]"]
 
 # Interfaces Overview
 
-The app has **no HTTP API**: it is offline by design ([[Offline and privacy first]]). This section takes the place of
+The app serves **no HTTP API**. It will be a client of the PC's tag sync API (planned,
+[[Network is allowed for LAN tag sync only]]). This section takes the place of
 an API section and documents the contracts other software, or a future version of this app, relies on. A change to
 any of them is a compatibility question, so each one gets its own note.
 

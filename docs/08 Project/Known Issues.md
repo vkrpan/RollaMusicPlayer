@@ -33,16 +33,16 @@ this note is the index by kind. Close an item here and in the Backlog together.
 | `FileTagPass` commits per file; batch per 50 if the device shows a cost | [[core-data]] | [[Custom tags]] |
 
 ## Tech debt
-| Item | Module | Detail |
-|---|---|---|
-| The per-file write loop (consent, editable copy, API 29 recovery, finalizer) exists three times | [[feature-tageditor]] | [[Custom tags]] |
-| Picker pager sync and empty state duplicated (~40 lines) | [[feature-tageditor]] → [[core-ui]] | [[Custom tags]] |
-| Absent and undecodable `ROLLA_TAGS` look the same in `RollaTagsFileIo.read` | [[core-tagio]] | [[ROLLA_TAGS field]] |
-| No R8 keep rule for `RollaTagsFileIo`'s jaudiotagger logger field | [[core-tagio]] | [[Custom tags]] |
-| The single editor's save-time fresh copy can stay in the cache after a cancellation or IO failure | [[feature-tageditor]] | [[Custom tags]] |
-| The release Baseline Profile still lists deleted album-cache classes | [[app]] | [[baselineprofile]] |
-| Dispatcher qualifiers are per module, not in `:core:common` | [[core-common]] | — |
-| Redesign test-hygiene minors (Phases 5–7 ledgers) | many | [[Backlog]] |
+| Item                                                                                              | Module                              | Detail               |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------- |
+| The per-file write loop (consent, editable copy, API 29 recovery, finalizer) exists three times   | [[feature-tageditor]]               | [[Custom tags]]      |
+| Picker pager sync and empty state duplicated (~40 lines)                                          | [[feature-tageditor]] → [[core-ui]] | [[Custom tags]]      |
+| Absent and undecodable `ROLLA_TAGS` look the same in `RollaTagsFileIo.read`                       | [[core-tagio]]                      | [[ROLLA_TAGS field]] |
+| No R8 keep rule for `RollaTagsFileIo`'s jaudiotagger logger field                                 | [[core-tagio]]                      | [[Custom tags]]      |
+| The single editor's save-time fresh copy can stay in the cache after a cancellation or IO failure | [[feature-tageditor]]               | [[Custom tags]]      |
+| The release Baseline Profile still lists deleted album-cache classes                              | [[app]]                             | [[baselineprofile]]  |
+| Dispatcher qualifiers are per module, not in `:core:common`                                       | [[core-common]]                     | —                    |
+| Redesign test-hygiene minors (Phases 5–7 ledgers)                                                 | many                                | [[Backlog]]          |
 
 ## Flaky tests
 | Test | Module |

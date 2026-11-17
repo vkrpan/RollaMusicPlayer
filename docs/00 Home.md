@@ -5,8 +5,9 @@ tags: [moc, index, home]
 
 # Rolla Music documentation
 
-A fully offline Android music player: local playback, playlists, an 8-band equaliser, a tag editor with custom tags,
-and a home-screen widget.
+A privacy-first Android music player: local playback, playlists, an 8-band equaliser, a tag editor with custom tags,
+and a home-screen widget. Its only planned network link is custom tag sync with the paired PC
+([[Privacy first, LAN sync only]]).
 
 ## Start here
 - [[Project Overview]] · [[Tech Stack]] · [[Glossary]]

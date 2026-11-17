@@ -9,10 +9,11 @@ related: ["[[00 Home]]", "[[Tech Stack]]", "[[Glossary]]", "[[Architecture Overv
 # Project Overview
 
 ## Purpose
-Rolla Music (code name RollaMusicPlayer) plays the music already on an Android phone, without a network, an account
-or any data leaving the device. It is for someone with a local library who wants a fast, good-looking player with
+Rolla Music (code name RollaMusicPlayer) plays the music already on an Android phone, without an account or any data
+leaving the user's own devices. It is for someone with a local library who wants a fast, good-looking player with
 real library tools: tag editing, custom tags, playlists and an equaliser. Privacy is a design constraint, not a
-setting: [[Offline and privacy first]].
+setting: [[Privacy first, LAN sync only]]. The only planned network link syncs the custom tag lists with the user's
+PC ([[Network is allowed for LAN tag sync only]]).
 
 ## Core features
 - Local playback (MP3, FLAC, WAV, OGG, M4A, AAC) in the background, with a restored queue: [[Playback and queue]]
@@ -30,8 +31,8 @@ setting: [[Offline and privacy first]].
 Full list with status and modules: [[Features]].
 
 ## Out of scope
-- Anything that needs a network: streaming, online lyrics or artwork lookups, cloud sync, accounts, analytics, crash
-  reporting ([[Offline and privacy first]]).
+- Anything that needs the internet: streaming, online lyrics or artwork lookups, cloud sync, accounts, analytics,
+  crash reporting ([[Privacy first, LAN sync only]]). LAN tag sync with the paired PC is the one exception.
 - A live audio visualiser (needs `RECORD_AUDIO`): [[Equaliser visualizer rejected]].
 - Decorative settings that change nothing: [[No decorative toggles]], [[Settings toggles rejected]].
 - Android Auto and browsable media libraries (the session is a `MediaLibraryService` only for the resume card:

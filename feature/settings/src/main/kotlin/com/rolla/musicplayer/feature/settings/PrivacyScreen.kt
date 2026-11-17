@@ -23,11 +23,12 @@ import com.rolla.musicplayer.core.designsystem.theme.settingSubtitle
 import com.rolla.musicplayer.core.designsystem.theme.settingTitle
 
 private const val PRIVACY_STATEMENT =
-    "Rolla Music is fully offline. It has no internet permission, so it cannot connect to " +
-        "the network at all — nothing you play, search, or edit ever leaves this device."
+    "Rolla Music's only network use is syncing your custom tag lists with your own PC on your home " +
+        "network, and only once you have paired it. Nothing else leaves this device — what you play " +
+        "and search stays here."
 
 private const val PRIVACY_NO_COLLECTION =
-    "There are no analytics, no crash reporting to outside services, no accounts, and no ads. " +
+    "There are no analytics, no tracking, no crash reporting to outside services, no accounts, and no ads. " +
         "Your library index, playlists, equaliser presets, and settings are stored only in this " +
         "app's local storage."
 
@@ -42,16 +43,23 @@ private const val PERMISSION_LEGACY_WRITE_DETAIL =
         "where no per-file consent dialog exists. On Android 10+ the app never holds this " +
         "permission — the system asks you per edit instead."
 
+private const val PERMISSION_NETWORK_LABEL = "Network access (tag sync only)"
+private const val PERMISSION_NETWORK_DETAIL =
+    "INTERNET. Used for exactly one thing: syncing your custom tag lists with the PC you paired, on " +
+        "your home network. The app connects only to private network addresses, never to the internet."
+
 /**
  * Read-only privacy and permissions summary, reached from Settings' "Privacy & permissions" row.
  *
- * Deliberately contains NO toggles: the app collects and transmits nothing, so there is nothing to
- * opt in or out of, and adding switches here would only imply otherwise (see
+ * Deliberately contains NO toggles: the app collects nothing and sends nothing anywhere but the PC the owner
+ * paired for tag list sync, so there is nothing to opt in or out of, and adding switches here would only imply
+ * otherwise (see
  * docs/08 Project/History/v1-phases/PHASE6-SETTINGS.md's "no decorative toggles" note and CLAUDE.md's
  * Offline & Privacy Architecture, which this text
  * restates in plain language). The permission facts mirror the actual manifests:
- * `:core:permissions` declares the version-aware audio-read permission, and `:feature:tageditor`
- * declares WRITE_EXTERNAL_STORAGE with maxSdkVersion=28 for the legacy tag-save path.
+ * `:core:permissions` declares the version-aware audio-read permission, `:feature:tageditor`
+ * declares WRITE_EXTERNAL_STORAGE with maxSdkVersion=28 for the legacy tag-save path, and `:core:sync` declares
+ * INTERNET for LAN tag sync with the paired PC only.
  */
 @Composable
 fun PrivacyRoute(onNavigateUp: () -> Unit, modifier: Modifier = Modifier) {
@@ -88,6 +96,8 @@ private fun PrivacyScreen(onNavigateUp: () -> Unit, modifier: Modifier = Modifie
                     label = PERMISSION_LEGACY_WRITE_LABEL,
                     detail = PERMISSION_LEGACY_WRITE_DETAIL,
                 )
+                SettingsRowDivider()
+                PermissionSummary(label = PERMISSION_NETWORK_LABEL, detail = PERMISSION_NETWORK_DETAIL)
             }
             Spacer(Modifier.height(RollaDimens.settingsSectionGap))
         }

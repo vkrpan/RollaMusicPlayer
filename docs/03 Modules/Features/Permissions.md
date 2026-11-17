@@ -14,5 +14,6 @@ related: ["[[Features]]", "[[Offline and privacy first]]", "[[core-permissions]]
 - **Flow:** a rationale first, then the system dialog; a permanent denial routes to Settings.
 - **Where:** a Compose gate wraps Home's pager. Losing access clears the selection.
 - **Write access** for tag edits is asked at the moment of writing, per SDK ([[Tag writes go through a cache copy]]).
-- **Never asked:** `INTERNET` or any network permission ([[Offline and privacy first]]).
+- **`INTERNET`:** not held today. The planned LAN tag sync adds it (a normal, install-time permission; no prompt).
+  No other network permission ([[Privacy first, LAN sync only]]).
 - **Module:** [[core-permissions]]. **Owner:** [[permissions-agent]].

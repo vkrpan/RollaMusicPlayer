@@ -32,6 +32,7 @@ and the catalog wins when they differ.
 | Tests | JUnit 4, MockK, Turbine, Robolectric 4.13, Compose UI tests | [[Testing]] |
 | Performance | Macrobenchmark 1.3.3, Baseline Profile | [[baselineprofile]] |
 
-No network library anywhere in the graph (no Retrofit, OkHttp, Ktor or Firebase); `checkNoNetwork` and
-`checkReleaseManifestNoInternet` enforce it ([[Offline and privacy first]],
-[[Release build fails on INTERNET permission]]).
+No network library is used by the app's code (no Retrofit, Ktor or Firebase; OkHttp is present only as Coil's
+transitive dependency for local artwork and is never used for network loads). The LAN tag sync uses the platform
+`HttpsURLConnection` in [[core-sync]]. Build checks: `checkNoNetwork`, `checkReleaseManifestPermissions` and the
+release dependency check ([[Privacy first, LAN sync only]]; [[Release build fails on INTERNET permission]] is superseded).

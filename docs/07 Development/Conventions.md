@@ -25,7 +25,8 @@ A map, not a copy: the binding text lives in `.claude/rules/` ([[Guides]]) and t
   [[UI style guide]]).
 - Navigation: type-safe routes only ([[Navigation conventions]], [[Navigation routes]]).
 - Playback: [[Media3 playback]].
-- No network code, ever ([[Offline and privacy first]]); every control must do something real
+- Network code only for LAN tag sync with the paired PC; no analytics, trackers or cloud
+  ([[Privacy first, LAN sync only]]); every control must do something real
   ([[No decorative toggles]]).
 
 ## Enforcement
@@ -43,6 +44,6 @@ A map, not a copy: the binding text lives in `.claude/rules/` ([[Guides]]) and t
 ## Review
 - Every plan task gets a spec-compliance and a code-quality review; a phase gets a final review before the user's
   device walk ([[Spec wins over plan]], [[Ledgers]]).
-- `code-reviewer` checks MVVM, offline, leaks and performance ([[code-reviewer]]).
+- `code-reviewer` checks MVVM, privacy (network only to the paired PC), leaks and performance ([[code-reviewer]]).
 - Docs are part of the change: [[Keep docs honest]], [[Record knowledge in the vault]],
   [[Document the project top-down]].

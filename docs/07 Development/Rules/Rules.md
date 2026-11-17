@@ -22,7 +22,8 @@ Standing instructions from the user. Every session obeys them; a conflict with a
 - [[Skill observation protocol]] — the task-observer protocol at session start and after each task.
 
 ## Product
-- [[Offline and privacy first]] — no network, no analytics, storage permission only.
+- [[Privacy first, LAN sync only]] — network only for tag sync with the paired PC; no analytics, trackers or cloud
+  (replaces [[Offline and privacy first]], 2026-11-15).
 - [[No decorative toggles]] — every control must change real behaviour.
 - [[Stock Android is the target platform]] — platform-UI features are judged on stock Android.
 

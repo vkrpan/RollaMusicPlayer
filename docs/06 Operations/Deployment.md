@@ -24,7 +24,8 @@ release-signed APK. The full checklist is the `release-build` skill (`.claude/sk
 2. Bump `versionCode` / `versionName` in `RollaAndroidApplicationPlugin` (`build-logic`).
 3. Regenerate the Baseline Profile when the code changed a lot (`:baselineprofile`, [[baselineprofile]]).
 4. `./gradlew assembleRelease` with the signing keys from [[Configuration]].
-   `checkReleaseManifestNoInternet` fails the build if any dependency pulls in `INTERNET`.
+   `checkReleaseManifestPermissions` fails the build if any dependency pulls in a permission outside the exact
+   allowlist ([[Privacy first, LAN sync only]]).
 5. Install on the test device and walk the release ([[Device safety]]).
 6. Merge into `main`, tag `vX.Y.Z`, push; add the version to [[Changelog]] and [[Timeline]]. Commits and pushes happen
    only when the user asks ([[Commits are user-triggered]]).

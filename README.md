@@ -1,26 +1,29 @@
 # RollaMusicPlayer
 
-**RollaMusicPlayer** is a feature-rich, fully offline Android music player, built with Kotlin and
+**RollaMusicPlayer** is a feature-rich, privacy-first Android music player, built with Kotlin and
 Jetpack Compose. It plays local audio files, manages playlists, includes an 8-band equalizer and a
-full ID3 tag editor, and ships a home-screen widget — with zero network access, by design.
+full ID3 tag editor, and ships a home-screen widget. Its only network traffic, by design, is custom
+tag list sync with the user's own PC on the home network.
 
 **Status: v1.0.0 — feature-complete.** See [`CLAUDE.md`](CLAUDE.md) for full shipped-feature history,
 architecture decisions, and the current backlog.
 
-## 🔒 Offline & Privacy First
+## 🔒 Privacy First, LAN Sync Only
 
-**RollaMusicPlayer operates entirely on your device. There is no server, no account, and no network
-permission.**
+**RollaMusicPlayer runs on your device. There is no server, no account and no cloud. The only
+network link is custom tag list sync with your own paired PC (YouTubePlaylistService) on the home
+network, over HTTPS with the PC's certificate pinned.**
 
-- ✅ **100% Offline Operation** — no internet connection required, at any point, for any feature
+- ✅ **Works without any connection** — every feature works without the PC; sync only keeps tag lists in step
 - 🔒 **Complete Privacy** — zero data collection, no analytics, no crash reporting to external services
 - 💾 **Local Storage Only** — music files, playlists, equalizer presets, and settings all stay on-device (Room database + DataStore)
-- 🚫 **No Cloud Features** — no sync, no cloud backup, no online accounts
-- 📱 **Minimal Permissions** — local audio read only (`READ_MEDIA_AUDIO` on Android 13+, `READ_EXTERNAL_STORAGE` on older versions); no `INTERNET` permission is requested, and a release-build Gradle check (`checkReleaseManifestNoInternet`) fails the build if one ever sneaks in transitively
+- 🚫 **No Cloud Features** — no cloud sync, no cloud backup, no online accounts, no online lookups
+- 📱 **Minimal Permissions** — local audio read (`READ_MEDIA_AUDIO` on Android 13+, `READ_EXTERNAL_STORAGE` on older versions) and `INTERNET` for the LAN tag sync only; a release-build Gradle check (`checkReleaseManifestPermissions`) fails the build if any permission outside an exact allowlist sneaks in transitively
 - 🎵 **Full Control** — your music library, your device, nobody else's servers
 
-This isn't a settings toggle — there is no networking library in the dependency graph (no
-Retrofit/OkHttp, no Firebase, no analytics SDK), so there's nothing to turn off.
+This isn't a settings toggle — the app's code uses no networking library (no Retrofit, no direct OkHttp
+use, no Firebase, no analytics SDK), so there's nothing to turn off. OkHttp is present only as a
+transitive dependency of Coil, which loads local artwork and is never used for network loads.
 
 ## Features
 
@@ -71,8 +74,14 @@ cuts" for the reasoning:
 - **Testing**: JUnit, MockK, Turbine, Robolectric, Compose UI tests, Macrobenchmark/Baseline Profile
 - **Build**: Gradle Kotlin DSL, a version catalog, and convention plugins (`build-logic/`)
 
-No networking libraries anywhere in the dependency graph — fully offline architecture, enforced at
-the build level (see `build-tooling-agent` and the static-analysis "no network dependency" check).
+No networking library is used by the app's code: the LAN tag sync uses the platform's
+`HttpsURLConnection`, and all network code lives in `:core:sync`. OkHttp is in the release build only
+as a transitive dependency of Coil (image loading of local artwork), never used for network loads: the
+app's `ImageLoader` refuses `http`/`https` data. This is enforced at the build level: the
+`checkNoNetwork` task rejects HTTP and Firebase library imports everywhere and `java.net`/`javax.net`
+imports outside `core/sync/src/`, and `checkReleaseNetworkLibraries` fails when the release runtime
+classpath holds a module from a listed network-library group (Retrofit, OkHttp, Ktor, Firebase, Volley,
+Apache HttpComponents), except Coil's OkHttp.
 
 ## Building the App
 
@@ -113,9 +122,9 @@ If no signing config is present, the release build type still builds — **unsig
 warning** — rather than silently falling back to debug signing (an obviously-unsigned APK is safer
 than one that looks legitimate but isn't release-signed).
 
-A `checkReleaseManifestNoInternet` task reads the real merged manifest of the release build and
-fails if an `INTERNET` permission (or similar) is ever pulled in transitively; it's wired into
-`./gradlew check`.
+A `checkReleaseManifestPermissions` task reads the real merged manifest of the release build and
+fails if any permission outside an exact allowlist (in `app/build.gradle.kts`) is ever pulled in
+transitively; it's wired into `./gradlew check`.
 
 ## Project Structure
 

@@ -12,7 +12,7 @@ The settings.json file configures:
 
 ## 🔒 Offline Configuration Note
 
-**RollaMusicPlayer is a fully offline application.** The configuration reflects this:
+**RollaMusicPlayer is privacy first, LAN sync only:** its only network use is custom tag list sync with the paired PC on the home network (`INTERNET`, declared by `:core:sync` alone). The configuration reflects this:
 - No network-related settings or configurations
 - No API endpoints or cloud service configurations
 - No analytics or tracking settings

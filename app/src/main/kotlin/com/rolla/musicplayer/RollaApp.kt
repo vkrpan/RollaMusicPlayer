@@ -1,11 +1,13 @@
 package com.rolla.musicplayer
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import com.rolla.musicplayer.artwork.NetworkImageRefusedInterceptor
 import com.rolla.musicplayer.artwork.SongArtworkInterceptor
 import com.rolla.musicplayer.core.data.artwork.SongArtworkCache
 import com.rolla.musicplayer.core.media.PlaybackController
@@ -38,8 +40,17 @@ class RollaApp : Application(), ImageLoaderFactory {
         )
     }
 
-    override fun newImageLoader(): ImageLoader =
-        ImageLoader.Builder(this)
-            .components { add(SongArtworkInterceptor(songArtworkCache)) }
-            .build()
+    override fun newImageLoader(): ImageLoader = rollaImageLoader(this, songArtworkCache)
 }
+
+/**
+ * The app's Coil loader: [NetworkImageRefusedInterceptor] first, so no http(s) data ever reaches Coil's OkHttp fetcher
+ * (Privacy first, LAN sync only), then [SongArtworkInterceptor].
+ */
+internal fun rollaImageLoader(context: Context, songArtworkCache: SongArtworkCache): ImageLoader =
+    ImageLoader.Builder(context)
+        .components {
+            add(NetworkImageRefusedInterceptor())
+            add(SongArtworkInterceptor(songArtworkCache))
+        }
+        .build()

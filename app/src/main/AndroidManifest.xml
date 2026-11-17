@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- No INTERNET permission: app is 100% offline -->
+    <!-- INTERNET is declared by :core:sync only, for LAN tag sync with the paired PC (rule "Privacy first, LAN sync only") -->
 
     <!--
          ACCESS_NETWORK_STATE is pulled in transitively by androidx.media3:media3-common (its
@@ -9,9 +9,9 @@
          confirmed via app/build/outputs/logs/manifest-merger-release-report.txt. RollaMusicPlayer
          never exercises Media3's HTTP/adaptive-streaming data sources (:core:media plays local
          content:// URIs only; no HttpDataSource/DefaultBandwidthMeter usage anywhere in the
-         codebase), so this permission is unused dead weight that contradicts the offline/privacy
+         codebase), so this permission is unused dead weight that contradicts the privacy
          architecture (see CLAUDE.md). Removed at manifest-merge time; enforced going forward by
-         :app:checkReleaseManifestNoInternet.
+         :app:checkReleaseManifestPermissions (an exact permission allowlist).
     -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"

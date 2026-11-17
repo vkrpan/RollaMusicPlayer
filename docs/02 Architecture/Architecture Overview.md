@@ -66,8 +66,8 @@ flowchart TB
 - Each module has an owning agent ([[Ownership map]], [[Agents]]).
 
 ## Cross-cutting
-- **Offline and privacy:** no network code, no `INTERNET` permission, storage permission only
-  ([[Offline and privacy first]], [[Permissions]]).
+- **Privacy:** no network code yet, no `INTERNET` permission, storage permission only. Planned: LAN tag sync with
+  the paired PC as the one network link ([[Privacy first, LAN sync only]], [[Permissions]]).
 - **DI:** Hilt, with module-local dispatcher qualifiers.
 - **Design system:** [[UI style guide]], [[One UI redesign decisions]].
 - **Static analysis:** detekt, Spotless, `checkNoNetwork`, `checkNoMaterialIcons` ([[Conventions]]).
