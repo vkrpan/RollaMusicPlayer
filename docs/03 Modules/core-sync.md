@@ -11,8 +11,9 @@ related: ["[[Modules]]", "[[Custom tags]]", "[[Privacy first, LAN sync only]]", 
 # core-sync
 
 `:core:sync` is the **only** module with network code: the client side of the LAN tag sync with the PC
-(YouTubePlaylistService, "YPS"). It was created by tag sync phase A (2026-11-17). It has no UI, and **nothing calls it
-until phase B**. It depends on `:core:model` only (`:core:tagio` was dropped as unused in the final fix wave). The wire format is authoritative in YPS's vault
+(YouTubePlaylistService, "YPS"). It was created by tag sync phase A (2026-11-17); phase B (2026-11-18) added the
+engine below, used by Manage tags and the pairing screen in [[feature-tageditor]]. It has no UI. It depends on
+`:core:model` and `:core:data`. The wire format is authoritative in YPS's vault
 (`YouTubePlaylistService Docs/04 API/Endpoints/Tag Sync API.md`); the cross-system contract is the hub note
 `../docs/04 Integration/Contracts/NTK Tag Sync API.md`.
 
@@ -81,3 +82,18 @@ until phase B**. It depends on `:core:model` only (`:core:tagio` was dropped as 
 ## Changes
 - 2026-11-17 (tag sync phase A, Tasks 0–5): module created; LAN probe (passed on the Motorola: HTTPS 401 with the
   pinned fingerprint, UDP unicast and broadcast answered); build checks; pinning; API client; discovery; pairing store.
+- 2026-11-18 (tag sync phase B, Task 4 and the final fix wave): **`TagSyncEngine`** (`@Singleton`): `syncNow()` is single
+  flight (a call during a running sync joins it); base = the stored revision; `ListsChanged` re-exports and retries from
+  the same base, at most 3 times (then `PcBusy`); `Unreachable`/`RefusedAddress` rediscover on the paired port and accept
+  only a reply with the pinned fingerprint, saving the new host only after the retry succeeds; any unexpected exception
+  ends the run as `Rejected` (class name logged only). `pair(pc, code)` completes the pairing, saves it and clears the
+  sync state under `NonCancellable`, then runs the first sync (base 0). `unpair()` clears the pairing and the sync state
+  (pending file updates kept). `isSyncing`, `observePaired()`, `lastOutcome`. `SyncOutcome`: `Synced(newCount, at)`,
+  `NotPaired`, `PcNotReachable`, `PairingInvalid` (401, clientId 403, pin mismatch), `PcNotSetUp` (409), `PcBusy` (429,
+  5xx, three `ListsChanged`), `Rejected`. `PairOutcome`: `Paired`, `WrongCode`, `CodeExpired`, `TooManyAttempts`,
+  `PcNotSetUp`, `PcNotReachable`, `Failed`. Interfaces `TagSyncApi`, `PcDiscovery` (+ `discoverAt(host)` for a typed
+  address, refusing a non-private result before sending), `PairingStore` for fakes; `deviceName(Build.MODEL)`.
+  `YpsDiscovery` is a `@Singleton` that spaces every discovery request app-wide by 1 200 ms (it waits, never fails;
+  YPS answers each sender at most once a second, timed on arrival, so the margin absorbs Wi-Fi jitter). Device
+  (owner walk with the real PC, 2026-11-18): pair, first and second sync, unpair passed; `PinMismatchOnDeviceTest` 2/2
+  (a wrong pin is refused by the phone's Conscrypt client; the right one reaches YPS).

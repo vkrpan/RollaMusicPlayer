@@ -47,3 +47,12 @@ related: ["[[Modules]]", "[[Tag editor]]", "[[Per-track artwork]]", "[[Tag write
   known IDs when the lists change (never on the lists' error fallback). The single editor reserves every ID it reads
   at load (`reserveIds`) and saves `(current − userUnticked) ∪ userTicked`, `current` read from a fresh copy of the
   original at save (final review fix; pruned IDs count as untouched). See [[Custom tags]].
+- 2026-11-18 (tag sync phase B, Tasks 5–6): `managetags/pairing`: `PairWithPcScreen`/`ViewModel`/`UiState` (route
+  `PairWithPc`, no mini-player): discovery list (address + first 4 fingerprint groups), "Enter address" → "Find"
+  (`PcDiscovery.discoverAt` in [[core-sync]]), confirm step with the **full** fingerprint in 16 groups of 4
+  (`Typography.fingerprint`, monospace), the 6-digit code, Pair. Back during an in-flight pairing closes the step only;
+  the pairing finishes and its result is still delivered ("Paired with your PC" via the back-stack hand-back, shown
+  once). Manage tags ⋮ gains "Pair with PC" / "Sync with PC" (kit `OneUiMenuItem(loading)` while a sync runs) /
+  "Unpair" (confirm; tags stay), and a status line: "Not paired with a PC", "Not synced yet", "Last synced HH:mm · N new
+  tags" (count part only when > 0), "PC not reachable", "Pair with the PC again", "The PC's tag list is not set up yet",
+  "Sync failed. Try again later". `:feature:tageditor` depends on `:core:sync`. See [[Custom tags]].

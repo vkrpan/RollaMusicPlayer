@@ -4,7 +4,10 @@ import com.rolla.musicplayer.core.sync.api.SyncEndpoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -18,6 +21,9 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.inject.Singleton
 
 class YpsDiscoveryTest {
 
@@ -256,6 +262,181 @@ class YpsDiscoveryTest {
                 runBlocking { discovery.discover(target = loopback, port = port, timeoutMillis = 500) }
             }
         }
+    }
+
+    // --- discoverAt (the pairing screen's "Enter address") ---
+
+    // A typed address literal gets a unicast request and its reply. Stub (returns nothing) → empty list → RED.
+    @Test
+    fun discoverAt_loopbackLiteral_findsTheResponder() = runTest {
+        val responder = responder(reply())
+
+        val found = YpsDiscovery(Dispatchers.IO).discoverAt("127.0.0.1", port = responder)
+
+        assertEquals(listOf(DiscoveredPc("127.0.0.1", 47321, fingerprint)), found)
+    }
+
+    // A typed name is trimmed and resolved here, in :core:sync, off the caller's thread (a DNS lookup on Android's main
+    // thread throws), then asked. Mutation: resolve before withContext → the lookup runs on the test thread → RED.
+    @Test
+    fun discoverAt_name_isTrimmedAndResolvedOnTheIoDispatcher() = runTest {
+        val responder = responder(reply())
+        val lookups = mutableListOf<Pair<String, String>>()
+        val discovery = YpsDiscovery(
+            Dispatchers.IO,
+            resolve = { name ->
+                lookups += name to Thread.currentThread().name
+                loopback
+            },
+        ) { DatagramSocket().also { sockets += it } }
+
+        val found = discovery.discoverAt("  my-pc.lan  ", port = responder)
+
+        assertEquals(listOf(DiscoveredPc("127.0.0.1", 47321, fingerprint)), found)
+        assertEquals("my-pc.lan", lookups.single().first)
+        assertTrue("resolved on ${lookups.single().second}", lookups.single().second.startsWith("DefaultDispatcher"))
+    }
+
+    // A public address is refused before anything is sent: no socket is even opened. Mutation: drop the
+    // PrivateAddresses check → a socket is opened → RED.
+    @Test
+    fun discoverAt_publicAddress_isRefusedWithoutSending() = runTest {
+        var opened = 0
+        val discovery = YpsDiscovery(Dispatchers.IO) {
+            opened++
+            DatagramSocket(0, loopback).also { sockets += it }
+        }
+
+        assertEquals(emptyList<DiscoveredPc>(), discovery.discoverAt("8.8.8.8"))
+        assertEquals("sockets opened", 0, opened)
+    }
+
+    // A name that resolves to a public address is refused the same way.
+    @Test
+    fun discoverAt_nameResolvingToPublicAddress_isRefusedWithoutSending() = runTest {
+        var opened = 0
+        val discovery = YpsDiscovery(Dispatchers.IO, resolve = { InetAddress.getByName("8.8.4.4") }) {
+            opened++
+            DatagramSocket(0, loopback).also { sockets += it }
+        }
+
+        assertEquals(emptyList<DiscoveredPc>(), discovery.discoverAt("somewhere.example"))
+        assertEquals("sockets opened", 0, opened)
+    }
+
+    // A name that does not resolve is "nothing answered", not an exception, and sends nothing.
+    @Test
+    fun discoverAt_unresolvableName_isEmptyWithoutSending() = runTest {
+        var opened = 0
+        val discovery = YpsDiscovery(Dispatchers.IO, resolve = { throw UnknownHostException("no such host") }) {
+            opened++
+            DatagramSocket(0, loopback).also { sockets += it }
+        }
+
+        assertEquals(emptyList<DiscoveredPc>(), discovery.discoverAt("nowhere.lan"))
+        assertEquals("sockets opened", 0, opened)
+    }
+
+    // InetAddress.getByName("") is the loopback address: a blank field must never be asked, nor resolved.
+    @Test
+    fun discoverAt_blank_isEmptyWithoutResolving() = runTest {
+        var lookups = 0
+        var opened = 0
+        val discovery = YpsDiscovery(
+            Dispatchers.IO,
+            resolve = {
+                lookups++
+                loopback
+            },
+        ) {
+            opened++
+            DatagramSocket(0, loopback).also { sockets += it }
+        }
+
+        assertEquals(emptyList<DiscoveredPc>(), discovery.discoverAt("   "))
+        assertEquals("lookups", 0, lookups)
+        assertEquals("sockets opened", 0, opened)
+    }
+
+    @Test
+    fun discoverAt_portOutside1To65535_isRefused() {
+        val discovery = YpsDiscovery(Dispatchers.IO)
+        listOf(0, 65_536).forEach { port ->
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { discovery.discoverAt("127.0.0.1", port = port) }
+            }
+        }
+    }
+
+    // --- spacing: one request per second, app-wide (YPS answers each sender IP at most once per second) ---
+
+    // Back to back, from discover and then discoverAt (Search, then Find): the second request waits, and is sent no
+    // sooner than 1 s after the first. Mutation: remove the guard → both sent at 0 ms → RED.
+    @Test
+    fun spacing_backToBackRequests_secondIsSentAtLeastOneSecondAfterTheFirst() = runTest {
+        val sentAt = mutableListOf<Long>()
+        val discovery = virtualTimeDiscovery(sentAt)
+
+        discovery.discover(target = loopback, port = 9, timeoutMillis = 500)
+        discovery.discoverAt("127.0.0.1", port = 9)
+
+        assertEquals(2, sentAt.size)
+        assertEquals("the first is not held", 0L, sentAt[0])
+        assertTrue("second sent ${sentAt[1] - sentAt[0]} ms after the first", sentAt[1] - sentAt[0] >= 1_000L)
+        assertEquals(DISCOVERY_REQUEST_SPACING_MILLIS, sentAt[1] - sentAt[0])
+    }
+
+    // Two callers at once (the pairing screen's search and the engine's rediscovery): one waits for the other's slot.
+    // Mutation: remove the guard → both sent at 0 ms → RED.
+    @Test
+    fun spacing_concurrentCallers_areSpacedToo() = runTest {
+        val sentAt = mutableListOf<Long>()
+        val discovery = virtualTimeDiscovery(sentAt)
+
+        val first = async { discovery.discover(target = loopback, port = 9, timeoutMillis = 500) }
+        val second = async { discovery.discover(target = loopback, port = 9, timeoutMillis = 500) }
+        first.await()
+        second.await()
+
+        assertEquals(listOf(0L, DISCOVERY_REQUEST_SPACING_MILLIS), sentAt)
+    }
+
+    // A request 2 s after the previous one is sent at once. Mutation: always wait the full spacing → sent at 2 000 +
+    // the spacing → RED.
+    @Test
+    fun spacing_requestTwoSecondsLater_doesNotWait() = runTest {
+        val sentAt = mutableListOf<Long>()
+        val discovery = virtualTimeDiscovery(sentAt)
+
+        discovery.discover(target = loopback, port = 9, timeoutMillis = 500)
+        delay(2_000L)
+        discovery.discoverAt("127.0.0.1", port = 9)
+
+        assertEquals(listOf(0L, 2_000L), sentAt)
+    }
+
+    // One instance app-wide: Hilt hands every caller (the pairing screen, each new one, and the engine) the same guard.
+    // Mutation: drop @Singleton → RED.
+    @Test
+    fun spacing_ypsDiscoveryIsASingleton() =
+        assertTrue(YpsDiscovery::class.java.isAnnotationPresent(Singleton::class.java))
+
+    /**
+     * A [YpsDiscovery] on this test's virtual time: the clock and the wait are the scheduler's, and each socket records
+     * when (virtual ms) it sends, then times out at once on receive (nothing answers).
+     */
+    private fun TestScope.virtualTimeDiscovery(sentAt: MutableList<Long>) = YpsDiscovery(
+        StandardTestDispatcher(testScheduler),
+        elapsedMillis = { testScheduler.currentTime },
+        pause = { delay(it) },
+    ) {
+        object : DatagramSocket(0, loopback) {
+            override fun send(p: DatagramPacket) {
+                sentAt += testScheduler.currentTime
+            }
+
+            override fun receive(p: DatagramPacket): Unit = throw SocketTimeoutException("nothing answers")
+        }.also { sockets += it }
     }
 
     // The stand-in must accept what YPS accepts, so the loopback tests above say something about the real service.

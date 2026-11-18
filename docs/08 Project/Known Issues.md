@@ -24,6 +24,9 @@ this note is the index by kind. Close an item here and in the Backlog together.
 | A tag chip's fill matches the selected-row highlight, so the pill edge vanishes | [[core-ui]] | [[Custom tags]] |
 | Manage tags delete asks consent for, and copies, M4A/WAV/OGG files it can never write | [[feature-tageditor]] | [[Custom tags]] |
 | The System UI resume card is unverified on stock Android and absent on One UI | [[core-media]] | [[One UI has no media resume card]] |
+| After Unpair and pairing again, the first sync is a union: a tag deleted on the phone since its last sync comes back from the PC (a new pairing is a new client with no snapshot; by design of the NTK sync) | [[core-sync]] | [[Custom tags]] |
+| An Import confirmed while a sync is running can be retried by that sync from the old base, so the tags the file lacks become deletions on the PC (stripped from YPS MP3s). Very unlikely with manual syncs; **fix before phase D** adds automatic syncs: run the import and its `clearSyncState` behind the engine's mutex | [[core-sync]], [[feature-tageditor]] | [[2026-11-17-tag-sync-roadmap]] |
+| Phase C must not let a pending file update write back a tag deleted on the phone: deleting a tag leaves pending rows that add its ID, and YPS never sends the phone its own strip (S6). Fix in phase C: Apply never adds an ID absent from the current list | [[core-sync]], [[feature-tageditor]] | [[2026-11-17-tag-sync-roadmap]] |
 
 ## Performance
 | Issue | Module | Detail |

@@ -3,6 +3,7 @@ package com.rolla.musicplayer.feature.tageditor.managetags
 import android.app.RecoverableSecurityException
 import android.os.Build
 import androidx.lifecycle.viewModelScope
+import com.rolla.musicplayer.core.data.repository.CustomTagRepository
 import com.rolla.musicplayer.core.data.repository.CustomTagRepositoryImpl
 import com.rolla.musicplayer.core.database.entity.SongCustomTagCrossRef
 import com.rolla.musicplayer.core.database.entity.SongEntity
@@ -47,6 +48,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.TimeZone
 
 private const val ITUNES_MEAN = "com.apple.iTunes"
 
@@ -79,6 +81,7 @@ class ManageCustomTagsViewModelTest {
     )
     private val rollaTagsFileIo: RollaTagsFileIo = spyk(RollaTagsFileIo())
     private val documents = FakeCustomTagListDocuments()
+    private val tagSync = FakeTagSync()
 
     /** Each library song's own file, by song id: what the resolver copies from and persists back to. */
     private val originals = mutableMapOf<String, File>()
@@ -109,14 +112,19 @@ class ManageCustomTagsViewModelTest {
         createdViewModels.forEach { viewModel -> viewModel.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
     }
 
-    private fun TestScope.newViewModel(): ManageCustomTagsViewModel = ManageCustomTagsViewModel(
+    private fun TestScope.newViewModel(
+        repository: CustomTagRepository = customTagRepository,
+    ): ManageCustomTagsViewModel = ManageCustomTagsViewModel(
         songRepository = fakeSongRepository,
         songFileResolver = songFileResolver,
         tagSaveFinalizer = tagSaveFinalizer,
-        customTagRepository = customTagRepository,
+        customTagRepository = repository,
         rollaTagsFileIo = rollaTagsFileIo,
         customTagListDocuments = documents,
         ioDispatcher = mainDispatcherRule.testDispatcher,
+        syncEngine = tagSync.engine,
+        tagSyncRepository = tagSync.repository,
+        timeZone = { TimeZone.getTimeZone("UTC") },
     ).also {
         createdViewModels += it
         advanceUntilIdle()
@@ -585,6 +593,67 @@ class ManageCustomTagsViewModelTest {
         assertNull(state.importConfirm)
         assertNull(state.message)
         assertEquals(listOf(ManagedTag(techno, 1)), state.tags)
+    }
+
+    // ── import while paired with the PC (final review I1) ──
+
+    // An import while paired must not reach the PC as a deletion of every entry the file lacks: once the lists are
+    // the file's, the sync base is forgotten (the next sync is a first sync, a union). The pending file updates are the
+    // repository's to keep. Mutation: drop the clearSyncState call → called 0 times → RED.
+    @Test
+    fun import_whilePaired_forgetsTheSyncBaseAfterTheImport() = runTest {
+        createEntries(CustomTagKind.TAG, "Acid", "Techno", "Deep", "Dub", "House")
+        tagSync.paired.value = true
+        var namesAtClear: List<String>? = null
+        tagSync.onClearSyncState = { namesAtClear = customTagRepository.exportLists().tags.map { it.name } }
+        documents.texts[IMPORT_URI] = CustomTagListJson.encode(CLASHING_FILE)
+        val viewModel = newViewModel()
+
+        viewModel.onImportDocumentChosen(IMPORT_URI)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { tagSync.repository.clearSyncState() }
+        viewModel.onImportConfirm()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { tagSync.repository.clearSyncState() }
+        assertEquals("cleared after the import", CLASHING_FILE.tags.map { it.name }, namesAtClear)
+        assertEquals("Tags imported", viewModel.uiState.value.message)
+    }
+
+    // Not paired: there is no sync base to forget. Mutation: clear whatever the pairing → called once → RED.
+    @Test
+    fun import_whileNotPaired_keepsTheSyncState() = runTest {
+        createEntries(CustomTagKind.TAG, "Techno")
+        documents.texts[IMPORT_URI] = CustomTagListJson.encode(CLASHING_FILE)
+        val viewModel = newViewModel()
+
+        viewModel.onImportDocumentChosen(IMPORT_URI)
+        advanceUntilIdle()
+        viewModel.onImportConfirm()
+        advanceUntilIdle()
+
+        assertEquals("Tags imported", viewModel.uiState.value.message)
+        coVerify(exactly = 0) { tagSync.repository.clearSyncState() }
+    }
+
+    // A failed import changed nothing, so the base still describes the lists. Mutation: clear before the import (or
+    // whatever its result) → called once → RED.
+    @Test
+    fun import_failed_keepsTheSyncState() = runTest {
+        createEntries(CustomTagKind.TAG, "Techno")
+        tagSync.paired.value = true
+        val failing = spyk(customTagRepository)
+        coEvery { failing.applyImport(any()) } throws IOException("disk full")
+        documents.texts[IMPORT_URI] = CustomTagListJson.encode(CLASHING_FILE)
+        val viewModel = newViewModel(repository = failing)
+
+        viewModel.onImportDocumentChosen(IMPORT_URI)
+        advanceUntilIdle()
+        viewModel.onImportConfirm()
+        advanceUntilIdle()
+
+        assertEquals("Couldn't read that file.", viewModel.uiState.value.message)
+        coVerify(exactly = 0) { tagSync.repository.clearSyncState() }
     }
 
     private companion object {

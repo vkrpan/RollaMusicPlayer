@@ -158,38 +158,81 @@ class CustomTagRepositoryImpl @Inject constructor(
 }
 
 /** A name as the rules leave it: trimmed and keyed, or refused with the result [CustomTagRepository] reports. */
-private sealed interface CheckedName {
+internal sealed interface CheckedName {
     data class Valid(val name: String, val key: String) : CheckedName
     data class Rejected(val result: CustomTagNameResult) : CheckedName
 }
 
-/** The one set of name rules for create, rename and import: trimmed, 1 to [CUSTOM_TAG_NAME_MAX_LENGTH] code points. */
-private fun checkName(name: String): CheckedName {
+/**
+ * The one set of name rules for create, rename, import and a sync answer ([TagSyncRepositoryImpl]): trimmed, 1 to
+ * [CUSTOM_TAG_NAME_MAX_LENGTH] code points.
+ */
+internal fun checkName(name: String): CheckedName {
     val trimmed = name.trim()
     return when {
         trimmed.isEmpty() -> CheckedName.Rejected(CustomTagNameResult.Blank)
         trimmed.codePointCount(0, trimmed.length) > CUSTOM_TAG_NAME_MAX_LENGTH ->
             CheckedName.Rejected(CustomTagNameResult.TooLong)
-        else -> CheckedName.Valid(name = trimmed, key = trimmed.lowercase(Locale.ROOT))
+        else -> CheckedName.Valid(name = trimmed, key = nameKeyOf(trimmed))
     }
 }
 
+/** [name]'s key, as [checkName] keys it: trimmed, in root-locale lower case. It does not check the name rules. */
+internal fun nameKeyOf(name: String): String = name.trim().lowercase(Locale.ROOT)
+
+/** The rules [importedEntities] checks. [description] names the rule only, never an entry, so it is safe to log. */
+internal enum class ImportRule(val description: String) {
+    ID_OUT_OF_RANGE("ID out of range"),
+    BLANK_NAME("blank name"),
+    NAME_TOO_LONG("name too long"),
+    DUPLICATE_ID("duplicate ID"),
+    DUPLICATE_NAME("duplicate name ignoring case"),
+}
+
+/** [importedEntities]' refusal: [rule] is broken in [kind]'s list. The message carries an ID at most, never a name. */
+internal class ImportRuleException(
+    val kind: CustomTagKind,
+    val rule: ImportRule,
+    message: String,
+) : IllegalArgumentException(message)
+
 /**
- * [entries] as [kind] rows for an import, each name trimmed and keyed by [checkName].
+ * [entries] as [kind] rows for an import or a sync answer ([TagSyncRepositoryImpl]), each name trimmed and keyed by
+ * [checkName].
  *
- * @throws IllegalArgumentException when a name breaks the name rules, an ID is outside 1..[MAX_CUSTOM_TAG_ID], or two
- *   entries share an ID or a name key.
+ * @throws ImportRuleException (an [IllegalArgumentException]) when a name breaks the name rules, an ID is outside
+ *   1..[MAX_CUSTOM_TAG_ID], or two entries share an ID or a name key.
  */
-private fun importedEntities(kind: CustomTagKind, entries: List<CustomTag>): List<CustomTagEntity> {
+internal fun importedEntities(kind: CustomTagKind, entries: List<CustomTag>): List<CustomTagEntity> {
     val rows = entries.map { entry ->
-        require(entry.id in 1..MAX_CUSTOM_TAG_ID) { "$kind ${entry.id} is outside 1..$MAX_CUSTOM_TAG_ID" }
-        val checked = checkName(entry.name)
-        require(checked is CheckedName.Valid) { "$kind ${entry.id} has an invalid name: $checked" }
+        ensure(entry.id in 1..MAX_CUSTOM_TAG_ID, kind, ImportRule.ID_OUT_OF_RANGE) {
+            "$kind ${entry.id} is outside 1..$MAX_CUSTOM_TAG_ID"
+        }
+        val checked = when (val result = checkName(entry.name)) {
+            is CheckedName.Valid -> result
+            is CheckedName.Rejected -> {
+                val rule = if (result.result == CustomTagNameResult.TooLong) {
+                    ImportRule.NAME_TOO_LONG
+                } else {
+                    ImportRule.BLANK_NAME
+                }
+                throw ImportRuleException(kind, rule, "$kind ${entry.id} has an invalid name: $result")
+            }
+        }
         CustomTagEntity(kind = kind, id = entry.id, name = checked.name, nameKey = checked.key)
     }
-    require(rows.distinctBy { it.id }.size == rows.size) { "Two $kind entries share an ID" }
-    require(rows.distinctBy { it.nameKey }.size == rows.size) { "Two $kind entries share a name ignoring case" }
+    ensure(rows.distinctBy { it.id }.size == rows.size, kind, ImportRule.DUPLICATE_ID) {
+        "Two $kind entries share an ID"
+    }
+    ensure(rows.distinctBy { it.nameKey }.size == rows.size, kind, ImportRule.DUPLICATE_NAME) {
+        "Two $kind entries share a name ignoring case"
+    }
     return rows
+}
+
+/** As `require`, throwing [ImportRuleException] for [rule] in [kind]'s list. */
+private inline fun ensure(condition: Boolean, kind: CustomTagKind, rule: ImportRule, message: () -> String) {
+    if (!condition) throw ImportRuleException(kind, rule, message())
 }
 
 /**

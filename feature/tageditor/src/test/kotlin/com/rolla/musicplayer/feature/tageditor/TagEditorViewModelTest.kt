@@ -1364,6 +1364,36 @@ class TagEditorViewModelTest {
         assertEquals(listOf("""{"tags":"2,3","subTags":""}"""), rollaTagsOnDisk(editableCopy))
     }
 
+    // Tag sync phase B (Task 6): a sync from Manage tags replaces both lists silently (no confirmation, unlike an
+    // import) while this editor is open. The sync's answer drops TAG 2, which the file carries and the user ticked at
+    // load (to the editor it is now an unknown ID), and brings in Dub (4) from the PC. The sync's transaction writes
+    // the same rows as an import (TagSyncDao.applySync replaces the lists as CustomTagDao.replaceAll does, song links
+    // kept), each in one custom_tags emission, so the phase 3 pattern's applyImport drives the same editor input. The
+    // user then ticks Dub and saves: 2 stays in the file. Control: the replacement pruned the tick and Dub is known.
+    // Mutation: count every loaded ID no longer ticked as unticked (drop "− pruned" in CustomTagChange.of) → written
+    // as {3,4} → RED.
+    @Test
+    fun syncReplacingListsDroppingTickedId_keepsItInTheFile() = runTest {
+        seedCustomTagLists()
+        writeFileIds(editableCopy, CustomTagIds(tagIds = setOf(2L, 3L), subTagIds = emptySet()))
+        val viewModel = loadedViewModel()
+        stubSuccessfulSave()
+
+        customTagRepository.applyImport(syncAnswerWithout2WithDub())
+        advanceUntilIdle()
+        assertEquals(
+            "the replacement pruned the tick (control)",
+            CustomTagIds(tagIds = setOf(3L), subTagIds = emptySet()),
+            viewModel.uiState.value.picker.selected,
+        )
+        assertTrue("Dub came in with the sync (control)", viewModel.uiState.value.picker.tags.any { it.id == 4L })
+        viewModel.onCustomTagToggle(CustomTagKind.TAG, 4L)
+        saveWithConsent(viewModel)
+
+        assertTrue("the save completes", viewModel.uiState.value.isSaved)
+        assertEquals(listOf("""{"tags":"2,3,4","subTags":""}"""), rollaTagsOnDisk(editableCopy))
+    }
+
     // Final fix round: a tick the lists pruned is not the user's edit, so it leaves the form clean and Save disabled
     // (Save would write nothing). Control: the tick was pruned. Mutation: compare the ticks with the load-time baseline
     // alone in the dirty check → dirty → RED.
@@ -1516,6 +1546,16 @@ internal class ListsFailingRepository(private val delegate: CustomTagRepository)
             list
         }
 }
+
+/** A sync answer's merged lists: the seeded lists without Techno (2), plus Dub (4) from the PC. */
+private fun syncAnswerWithout2WithDub(): CustomTagListFile = CustomTagListFile(
+    tags = listOf(
+        CustomTag(kind = CustomTagKind.TAG, id = 1L, name = "Acid"),
+        CustomTag(kind = CustomTagKind.TAG, id = 3L, name = "Peak time"),
+        CustomTag(kind = CustomTagKind.TAG, id = 4L, name = "Dub"),
+    ),
+    subTags = listOf(CustomTag(kind = CustomTagKind.SUBTAG, id = 1L, name = "Warm-up")),
+)
 
 /** The TAG list Acid (1) and Peak time (3) with the SUBTAG list Warm-up (1): the seeded lists without Techno (2). */
 private fun importWithout2(): CustomTagListFile = CustomTagListFile(

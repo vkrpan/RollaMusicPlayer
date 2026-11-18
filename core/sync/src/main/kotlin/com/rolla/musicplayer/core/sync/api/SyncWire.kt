@@ -3,6 +3,8 @@ package com.rolla.musicplayer.core.sync.api
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagKind
 import com.rolla.musicplayer.core.model.CustomTagListFile
+import com.rolla.musicplayer.core.model.FileOp
+import com.rolla.musicplayer.core.model.FileOpKind
 import com.rolla.musicplayer.core.model.MAX_CUSTOM_TAG_ID
 import com.rolla.musicplayer.core.sync.boolean
 import com.rolla.musicplayer.core.sync.long
@@ -48,12 +50,6 @@ data class SyncRequest(val clientId: String, val baseRevision: Long, val lists: 
 
 /** The master's ID counters: the last ID issued per kind (0 before the first). */
 data class SyncCounters(val tag: Long, val subTag: Long)
-
-/** What a file op does to the files carrying [FileOp.from]. */
-enum class FileOpKind { REMAP, STRIP }
-
-/** One file op: [REMAP][FileOpKind.REMAP] [from] to [to], or [STRIP][FileOpKind.STRIP] [from] ([to] is null). */
-data class FileOp(val kind: CustomTagKind, val op: FileOpKind, val from: Long, val to: Long?)
 
 /** `POST /tags/sync` answer: the merged [lists] at [revision], the [counters], and the [fileOps] for this phone. */
 data class SyncResponse(

@@ -29,3 +29,4 @@ decisions made while building; the big, user-facing ones are promoted to [[Decis
 | [[2026-11-11-custom-tags-phase3-managing rulings\|Custom tags phase 3 — managing]] | 2026-11-11 | 4 | 7 |
 | [[2026-11-12-custom-tags-phase4-finding rulings\|Custom tags phase 4 — finding and showing]] | 2026-11-12 | 9 | 9 |
 | [[2026-11-17-tag-sync-phaseA-network rulings\|Tag sync phase A — network foundation]] | 2026-11-17 | 12 | 8 |
+| [[2026-11-18-tag-sync-phaseB-pair-and-sync rulings\|Tag sync phase B — pair and sync by hand]] | 2026-11-18 | 16 | 9 |

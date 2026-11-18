@@ -49,6 +49,11 @@ data class BatchTagEditor(val songIds: List<Long>) : Route
 @Serializable
 data object ManageCustomTags : Route
 
+// "Pair with PC" (tag sync phase B): finds YoutubePlaylistService on the home network and pairs with it. Reached from
+// Manage tags' ⋮ only; a granted pairing pops back to Manage tags with "Paired with your PC".
+@Serializable
+data object PairWithPc : Route
+
 // Nullable-with-default per navigation-conventions.md: `query` becomes an optional query param
 // in both the type-safe route itself and the `navDeepLink<Search>` derived from it. A missing or
 // blank query never crashes -- SearchViewModel treats a null/blank query as its Idle state.

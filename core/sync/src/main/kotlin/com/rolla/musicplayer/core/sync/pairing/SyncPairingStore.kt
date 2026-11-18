@@ -16,6 +16,25 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 /**
+ * Where this phone's one [SyncPairing] is kept. [SyncPairingStore] is the real store (Hilt binds it); the
+ * engine's tests use a fake.
+ */
+interface PairingStore {
+
+    /** The saved pairing, or null when there is none. Never throws for the stored state. */
+    suspend fun load(): SyncPairing?
+
+    /**
+     * Replaces the saved pairing with [pairing] atomically. Throws [IOException] when it could not be saved; the
+     * previous pairing (if any) is then kept.
+     */
+    suspend fun save(pairing: SyncPairing)
+
+    /** Deletes the saved pairing; nothing happens when there is none. */
+    suspend fun clear()
+}
+
+/**
  * Keeps this phone's [SyncPairing] in one JSON file (in the app, `noBackupFilesDir/tag-sync-pairing.json`, so the
  * token never leaves the phone in a backup):
  * `{"version":1,"host":"…","port":47321,"fingerprint":"…","clientId":"…","token":"…","deviceName":"…"}`.
@@ -28,7 +47,7 @@ class SyncPairingStore internal constructor(
     private val dispatcher: CoroutineDispatcher,
     // Test seam: how the bytes reach AtomicFile's new file, so a test can make the write fail half-way.
     private val writeBytes: (FileOutputStream, ByteArray) -> Unit,
-) {
+) : PairingStore {
 
     constructor(file: File, dispatcher: CoroutineDispatcher) :
         this(file, dispatcher, { out, bytes -> out.write(bytes) })
@@ -40,7 +59,7 @@ class SyncPairingStore internal constructor(
      * [VERSION], misses a field or has one of another JSON type, or holds a pairing that breaks [SyncPairing]'s rules
      * (the fingerprint as saved, already normalised). Never throws for the file's state.
      */
-    suspend fun load(): SyncPairing? = withContext(dispatcher) {
+    override suspend fun load(): SyncPairing? = withContext(dispatcher) {
         mutex.withLock {
             val bytes = try {
                 AtomicFile(file).readFully()
@@ -58,7 +77,7 @@ class SyncPairingStore internal constructor(
      * show [pairing]. A failure never deletes or truncates the saved file: when the write or the rename failed, the
      * previous pairing (if any) stays, and the companion file holding the new one is deleted.
      */
-    suspend fun save(pairing: SyncPairing) {
+    override suspend fun save(pairing: SyncPairing) {
         val bytes = encode(pairing).toByteArray(Charsets.UTF_8)
         withContext(dispatcher) {
             mutex.withLock {
@@ -74,7 +93,7 @@ class SyncPairingStore internal constructor(
     }
 
     /** Deletes the saved pairing; nothing happens when there is none. */
-    suspend fun clear() {
+    override suspend fun clear() {
         withContext(dispatcher) {
             mutex.withLock { AtomicFile(file).delete() }
         }

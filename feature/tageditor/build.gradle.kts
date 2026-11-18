@@ -18,6 +18,9 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
     implementation(project(":core:tagio"))
+    // The "Pair with PC" screen: discovery (PcDiscovery) and pairing (TagSyncEngine). No java.net here: a typed
+    // address is resolved inside :core:sync (PcDiscovery.discoverAt).
+    implementation(project(":core:sync"))
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     implementation(libs.androidx.compose.ui)

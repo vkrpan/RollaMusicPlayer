@@ -96,12 +96,16 @@ import kotlinx.coroutines.flow.filter
  * Import the open prompt (`OpenDocument` for `application/json` or `text/plain`); the chosen document goes to
  * [ManageCustomTagsViewModel.onExportDocumentChosen] or [ManageCustomTagsViewModel.onImportDocumentChosen], and a
  * cancelled prompt does nothing. Neither prompt opens while the screen is busy.
+ *
+ * The ⋮'s "Pair with PC" calls [onPairWithPcClick] (the host pushes the pairing screen, which hands its "Paired with
+ * your PC" back through this entry's saved state; see [MANAGE_TAGS_MESSAGE_KEY]); not while the screen is busy.
  */
 // LongMethod: the two consent effects, the busy guard and the screen's event wiring, one flow.
 @Suppress("LongMethod")
 @Composable
 fun ManageCustomTagsRoute(
     onNavigateUp: () -> Unit,
+    onPairWithPcClick: () -> Unit,
     viewModel: ManageCustomTagsViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
 ) {
@@ -159,13 +163,19 @@ fun ManageCustomTagsRoute(
         onImportClick = { if (!viewModel.uiState.value.isBusy) importLauncher.launch(LIST_FILE_OPEN_TYPES) },
         onImportConfirm = remember(viewModel) { viewModel::onImportConfirm },
         onImportDismiss = remember(viewModel) { viewModel::onImportDismiss },
+        onPairWithPcClick = { if (!viewModel.uiState.value.isBusy) onPairWithPcClick() },
+        onSyncClick = remember(viewModel) { viewModel::onSyncClick },
+        onUnpairClick = remember(viewModel) { viewModel::onUnpairClick },
+        onUnpairConfirm = remember(viewModel) { viewModel::onUnpairConfirm },
+        onUnpairDismiss = remember(viewModel) { viewModel::onUnpairDismiss },
         modifier = modifier,
     )
 }
 
 /**
- * Manage tags: `OneUiDetailTopBar` "Manage tags" with a ⋮ (Export, Import), the "Tags" · "Subtags" tab row over a
- * two-page pager, and on each page, inside a [ContentPanel], its search field, a "New tag"/"New subtag" row and the
+ * Manage tags: `OneUiDetailTopBar` "Manage tags" with a ⋮ (Export, Import, and tag sync's items: see [ManageMenu]),
+ * tag sync's status line ([ManageCustomTagsUiState.syncStatus], when there is one), the "Tags" · "Subtags" tab row over
+ * a two-page pager, and on each page, inside a [ContentPanel], its search field, a "New tag"/"New subtag" row and the
  * entries the page's query matches ([filterCustomTags]; the ViewModel keeps only the query). Each entry shows its name
  * (wrapping, never ellipsized) over "N tracks"; tapping it renames it, and its ⋮ offers Rename and Delete. An empty
  * list says "No tags yet"/"No subtags yet", a query that matches nothing "No matches".
@@ -174,9 +184,11 @@ fun ManageCustomTagsRoute(
  * subtag" with "Rename" while [ManageCustomTagsUiState.renaming], else phase 2's "New tag"/"New subtag" with "Create"),
  * and the delete confirmation ("Delete "Hard"?", with the body "Remove "Hard" from 3 tracks?" only when tracks carry
  * it), and the import confirmation ([ManageCustomTagsUiState.importConfirm]: "Replace your tags?", the replace line
- * and any clash lines, "Cancel" and "Import"). While the delete's files are written, a progress line sits above the
- * tabs; [ManageCustomTagsUiState.message] ("Updated X of N tracks.", the export and import results) shows as a
- * snackbar, then [onDismissMessage].
+ * and any clash lines, "Cancel" and "Import"), and "Unpair from the PC?"
+ * ([ManageCustomTagsUiState.isUnpairConfirmOpen]: "Tags stay on this phone.", "Cancel" and "Unpair"). A running
+ * sync never blocks the screen: only its ⋮ item shows a progress ring. While the delete's files are written, a
+ * progress line sits above the tabs; [ManageCustomTagsUiState.message] ("Updated X of N tracks.", the export and
+ * import results, "Paired with your PC") shows as a snackbar, then [onDismissMessage].
  *
  * While [ManageCustomTagsUiState.isBusy] the screen cannot be left, so the delete's per-file loop, an export's write or
  * an import is never cancelled mid-way (files rewritten but never re-indexed, a half-written document): system Back is
@@ -209,6 +221,11 @@ fun ManageCustomTagsScreen(
     onImportClick: () -> Unit,
     onImportConfirm: () -> Unit,
     onImportDismiss: () -> Unit,
+    onPairWithPcClick: () -> Unit,
+    onSyncClick: () -> Unit,
+    onUnpairClick: () -> Unit,
+    onUnpairConfirm: () -> Unit,
+    onUnpairDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -230,10 +247,17 @@ fun ManageCustomTagsScreen(
                 onNavigateUp = onNavigateUp,
                 navigationEnabled = !uiState.isBusy,
                 actions = {
-                    ListFileMenu(
+                    ManageMenu(
                         enabled = !uiState.isBusy,
-                        onExportClick = onExportClick,
-                        onImportClick = onImportClick,
+                        isPaired = uiState.isPaired,
+                        isSyncing = uiState.isSyncing,
+                        actions = ManageMenuActions(
+                            onExportClick = onExportClick,
+                            onImportClick = onImportClick,
+                            onPairWithPcClick = onPairWithPcClick,
+                            onSyncClick = onSyncClick,
+                            onUnpairClick = onUnpairClick,
+                        ),
                     )
                 },
             )
@@ -247,6 +271,7 @@ fun ManageCustomTagsScreen(
                 .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars))
                 .fillMaxSize(),
         ) {
+            uiState.syncStatus?.let { SyncStatusLine(text = it) }
             uiState.progress?.let { DeleteProgress(progress = it) }
             ManageTabsAndPager(
                 uiState = uiState,
@@ -279,35 +304,8 @@ fun ManageCustomTagsScreen(
     uiState.importConfirm?.let { confirm ->
         ImportConfirmDialog(confirm = confirm, onConfirm = onImportConfirm, onDismiss = onImportDismiss)
     }
-}
-
-/** The bar's ⋮: Export and Import of the list file. Disabled while a delete runs. */
-@Composable
-private fun ListFileMenu(enabled: Boolean, onExportClick: () -> Unit, onImportClick: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OneUiIconButton(
-            icon = RollaIcons.More,
-            contentDescription = "More options",
-            onClick = { expanded = true },
-            enabled = enabled,
-        )
-        OneUiDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-            OneUiMenuItem(
-                text = "Export",
-                onClick = {
-                    expanded = false
-                    onExportClick()
-                },
-            )
-            OneUiMenuItem(
-                text = "Import",
-                onClick = {
-                    expanded = false
-                    onImportClick()
-                },
-            )
-        }
+    if (uiState.isUnpairConfirmOpen) {
+        UnpairConfirmDialog(onConfirm = onUnpairConfirm, onDismiss = onUnpairDismiss)
     }
 }
 
@@ -654,6 +652,16 @@ private fun PreviewManageCustomTagsScreenDeleting() {
 }
 
 @Suppress("UnusedPrivateMember")
+@Preview(name = "Manage Tags Synced - Light")
+@Preview(name = "Manage Tags Synced - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PreviewManageCustomTagsScreenSynced() {
+    PreviewManageCustomTags(
+        uiState = previewUiState().copy(isPaired = true, syncStatus = "Last synced 14:32 · 2 new tags"),
+    )
+}
+
+@Suppress("UnusedPrivateMember")
 @Preview(name = "Manage Tags Empty - Light")
 @Preview(name = "Manage Tags Empty - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -682,6 +690,11 @@ private fun PreviewManageCustomTags(uiState: ManageCustomTagsUiState) {
             onImportClick = {},
             onImportConfirm = {},
             onImportDismiss = {},
+            onPairWithPcClick = {},
+            onSyncClick = {},
+            onUnpairClick = {},
+            onUnpairConfirm = {},
+            onUnpairDismiss = {},
         )
     }
 }

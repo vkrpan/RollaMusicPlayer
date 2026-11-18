@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,7 +63,11 @@ import com.rolla.musicplayer.feature.settings.PrivacyRoute
 import com.rolla.musicplayer.feature.settings.SettingsRoute
 import com.rolla.musicplayer.feature.tageditor.BatchTagEditorRoute
 import com.rolla.musicplayer.feature.tageditor.TagEditorRoute
+import com.rolla.musicplayer.feature.tageditor.managetags.MANAGE_TAGS_MESSAGE_KEY
 import com.rolla.musicplayer.feature.tageditor.managetags.ManageCustomTagsRoute
+import com.rolla.musicplayer.feature.tageditor.managetags.ManageCustomTagsViewModel
+import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PairWithPcRoute
+import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PairWithPcViewModel
 import com.rolla.musicplayer.home.HomeRoute
 import com.rolla.musicplayer.navigation.About
 import com.rolla.musicplayer.navigation.AlbumDetail
@@ -76,6 +81,7 @@ import com.rolla.musicplayer.navigation.Home
 import com.rolla.musicplayer.navigation.Licenses
 import com.rolla.musicplayer.navigation.ManageCustomTags
 import com.rolla.musicplayer.navigation.NowPlayingPresence
+import com.rolla.musicplayer.navigation.PairWithPc
 import com.rolla.musicplayer.navigation.PlaylistDetail
 import com.rolla.musicplayer.navigation.Privacy
 import com.rolla.musicplayer.navigation.Search
@@ -87,6 +93,7 @@ import com.rolla.musicplayer.navigation.openFindTracks
 import com.rolla.musicplayer.navigation.openNowPlaying
 import com.rolla.musicplayer.navigation.openTagEditor
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -250,7 +257,7 @@ private fun RollaNavHost() {
  *   FolderDetail) pad their lists by homeListBottomPadding and scroll under the pill. On Search, Find tracks and the
  *   detail screens that is the pill plus the navigation bar; Home's area below its header ends at the bar, so there it
  *   is the pill alone.
- * - Equaliser, the tag editors, Manage tags, Settings, About, Licenses and Privacy hide the pill
+ * - Equaliser, the tag editors, Manage tags, Pair with PC, Settings, About, Licenses and Privacy hide the pill
  *   (MiniPlayerVisibility.routesWithoutMiniPlayer), so LocalMiniPlayerInset is 0 there; their Scaffolds own the
  *   navigation-bar inset.
  * - Now Playing owns contentWindowInsets = WindowInsets.navigationBars with the pill hidden.
@@ -359,12 +366,8 @@ internal fun NavGraphBuilder.appDestinations(
             onManageTagsClick = { navController.navigate(ManageCustomTags) { launchSingleTop = true } },
         )
     }
-    // Manage tags (custom tags phase 3) is a leaf pushed on top of whichever screen opened it: Home's ⋮ menu or the
-    // tag picker in either tag editor. navigateUp() only, no popUpTo, so back always returns to its caller (an open
-    // editor keeps its edits). launchSingleTop at each call site guards double-taps of the menu item and the link.
-    composable<ManageCustomTags> {
-        ManageCustomTagsRoute(onNavigateUp = { navController.navigateUp() })
-    }
+    // Manage tags and "Pair with PC" (see manageTagsDestinations).
+    manageTagsDestinations(navController)
     // Settings is reachable from the Home header's overflow menu (wired above). No popUpTo
     // here: navigateUp() always pops Settings and returns to Home, rather than a hard-coded
     // destination. launchSingleTop at the call site guards double-taps of the overflow menu's
@@ -470,6 +473,56 @@ internal fun NavGraphBuilder.findTracksDestination(
             onNavigateUp = { navController.navigateUp() },
             onEditTagsClick = { song -> navController.openTagEditor(song) },
             viewModel = provideViewModel(),
+        )
+    }
+}
+
+/**
+ * Manage tags and "Pair with PC".
+ *
+ * Manage tags (custom tags phase 3) is a leaf pushed on top of whichever screen opened it: Home's ⋮ menu or the tag
+ * picker in either tag editor. navigateUp() only, no popUpTo, so back always returns to its caller (an open editor
+ * keeps its edits). launchSingleTop at each call site guards double-taps of the menu item and the link.
+ *
+ * "Pair with PC" (tag sync phase B) is pushed from Manage tags' ⋮ only (launchSingleTop against double-taps); its back
+ * is navigateUp(). A granted pairing hands its line ("Paired with your PC") to Manage tags' entry under
+ * [MANAGE_TAGS_MESSAGE_KEY] (read here, cleared, and passed to `showMessage`, so it shows once as the snackbar), then
+ * pops back there. Both hide the pill
+ * (MiniPlayerVisibility).
+ *
+ * [provideManageViewModel] and [providePairViewModel] are the JVM tests' seams (ManageTagsDestinationsTest), as on
+ * [playlistDetailDestinations]; the graph keeps the Hilt defaults.
+ */
+internal fun NavGraphBuilder.manageTagsDestinations(
+    navController: NavHostController,
+    provideManageViewModel: @Composable () -> ManageCustomTagsViewModel = { hiltViewModel() },
+    providePairViewModel: @Composable () -> PairWithPcViewModel = { hiltViewModel() },
+) {
+    composable<ManageCustomTags> { entry ->
+        val viewModel = provideManageViewModel()
+        // The line Pair with PC handed back: shown once, then cleared from the entry so a re-created screen does not
+        // show it again. Read from the entry, not the ViewModel's own SavedStateHandle (one per ViewModel key).
+        LaunchedEffect(entry, viewModel) {
+            val handle = entry.savedStateHandle
+            handle.getStateFlow<String?>(MANAGE_TAGS_MESSAGE_KEY, null).filterNotNull().collect { line ->
+                handle[MANAGE_TAGS_MESSAGE_KEY] = null
+                viewModel.showMessage(line)
+            }
+        }
+        ManageCustomTagsRoute(
+            onNavigateUp = { navController.navigateUp() },
+            onPairWithPcClick = { navController.navigate(PairWithPc) { launchSingleTop = true } },
+            viewModel = viewModel,
+        )
+    }
+    composable<PairWithPc> {
+        PairWithPcRoute(
+            onNavigateUp = { navController.navigateUp() },
+            onPaired = { message ->
+                navController.previousBackStackEntry?.savedStateHandle?.set(MANAGE_TAGS_MESSAGE_KEY, message)
+                navController.navigateUp()
+            },
+            viewModel = providePairViewModel(),
         )
     }
 }

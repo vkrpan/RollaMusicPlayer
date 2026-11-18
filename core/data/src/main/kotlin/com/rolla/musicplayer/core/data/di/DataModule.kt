@@ -27,6 +27,8 @@ import com.rolla.musicplayer.core.data.repository.SongFinder
 import com.rolla.musicplayer.core.data.repository.SongFinderImpl
 import com.rolla.musicplayer.core.data.repository.SongRepository
 import com.rolla.musicplayer.core.data.repository.SongRepositoryImpl
+import com.rolla.musicplayer.core.data.repository.TagSyncRepository
+import com.rolla.musicplayer.core.data.repository.TagSyncRepositoryImpl
 import com.rolla.musicplayer.core.data.scanner.AndroidSongFileSource
 import com.rolla.musicplayer.core.data.scanner.FileTagPass
 import com.rolla.musicplayer.core.data.scanner.SongFileSource
@@ -62,6 +64,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindCustomTagRepository(impl: CustomTagRepositoryImpl): CustomTagRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTagSyncRepository(impl: TagSyncRepositoryImpl): TagSyncRepository
 
     @Binds
     @Singleton

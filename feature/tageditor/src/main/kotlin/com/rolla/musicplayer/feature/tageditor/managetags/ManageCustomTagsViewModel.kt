@@ -7,9 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.rolla.musicplayer.core.data.repository.CustomTagNameResult
 import com.rolla.musicplayer.core.data.repository.CustomTagRepository
 import com.rolla.musicplayer.core.data.repository.SongRepository
+import com.rolla.musicplayer.core.data.repository.TagSyncRepository
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagKind
 import com.rolla.musicplayer.core.model.Song
+import com.rolla.musicplayer.core.sync.TagSyncEngine
 import com.rolla.musicplayer.core.tagio.CustomTagListJson
 import com.rolla.musicplayer.core.tagio.RollaTagsFileIo
 import com.rolla.musicplayer.core.tagio.canWriteCustomTags
@@ -23,6 +25,7 @@ import com.rolla.musicplayer.feature.tageditor.refusalMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.TimeZone
 import javax.inject.Inject
 
 /** A confirmed delete in progress: the entry, the number of tracks carrying it, their songs, and the tally so far. */
@@ -107,12 +111,26 @@ private sealed interface CleanupOutcome {
  * file." and changes nothing. Otherwise [CustomTagRepository.previewImport] lists the clashes and
  * [ManageCustomTagsUiState.importConfirm] asks "Replace your tags?". Nothing is written before [onImportConfirm], which
  * runs [CustomTagRepository.applyImport] ("Tags imported"; a refusal there, which the strict decode makes unreachable,
- * reads as "Couldn't read that file." and writes nothing); [onImportDismiss] changes nothing. Each step holds
- * [ManageCustomTagsUiState.isBusy] while it runs and is ignored while another holds it.
+ * reads as "Couldn't read that file." and writes nothing); [onImportDismiss] changes nothing. An import applied while
+ * the phone is paired also forgets the sync state ([TagSyncRepository.clearSyncState]; the pending file updates stay),
+ * so the next sync is a first sync, a union: the entries the file lacks are never sent to the PC as deletions. Each
+ * step holds [ManageCustomTagsUiState.isBusy] while it runs and is ignored while another holds it.
+ *
+ * ## Tag sync (phase B)
+ * The engine's pairing ([TagSyncEngine.observePaired]), its running sync ([TagSyncEngine.isSyncing]) and its last
+ * outcome ([TagSyncEngine.lastOutcome]), with the stored sync state ([TagSyncRepository.observeState]; a failing table
+ * reads as none), give the ⋮'s sync items and the status line ([syncStatusLine], its time in the injected
+ * [ManageTagsTimeZone] zone). [onSyncClick] runs [TagSyncEngine.syncNow] (nothing blocks the screen meanwhile) and
+ * shows a failed sync's line as the one-shot message ([syncFeedback]); [onUnpairClick] asks first and
+ * [onUnpairConfirm] runs [TagSyncEngine.unpair], to the end even if the screen goes away meanwhile. "Pair with PC" is
+ * the screen's own navigation; the pairing screen hands its line back through the back-stack entry's saved state under
+ * [MANAGE_TAGS_MESSAGE_KEY], and the host passes it to [showMessage] once ([ManageCustomTagsUiState.message]). (This
+ * ViewModel's own SavedStateHandle is not the entry's: lifecycle keeps one per ViewModel key.)
  */
 // TooManyFunctions: one public handler per screen event plus the delete loop's steps, all one consent flow (as in
 // SelectionArtworkViewModel and BatchTagEditorViewModel). LongParameterList: the delete's four file collaborators, the
-// repository, the list file's documents and the IO dispatcher, each an injected seam the tests replace.
+// repository, the list file's documents and the IO dispatcher, then tag sync's engine, its state and the time zone,
+// each an injected seam the tests replace.
 @HiltViewModel
 @Suppress("TooManyFunctions", "LongParameterList")
 class ManageCustomTagsViewModel @Inject constructor(
@@ -123,6 +141,9 @@ class ManageCustomTagsViewModel @Inject constructor(
     private val rollaTagsFileIo: RollaTagsFileIo,
     private val customTagListDocuments: CustomTagListDocuments,
     @TagEditorIoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val syncEngine: TagSyncEngine,
+    private val tagSyncRepository: TagSyncRepository,
+    @ManageTagsTimeZone private val timeZone: @JvmSuppressWildcards () -> TimeZone,
 ) : ViewModel() {
 
     /** The same API 29 test seam the tag editors use. */
@@ -144,6 +165,20 @@ class ManageCustomTagsViewModel @Inject constructor(
                 customTagRepository.managedTags(CustomTagKind.SUBTAG),
             ) { tags, subTags -> tags to subTags }
                 .collect { (tags, subTags) -> _uiState.update { it.copy(tags = tags, subTags = subTags) } }
+        }
+        viewModelScope.launch {
+            combine(
+                syncEngine.observePaired(),
+                syncEngine.isSyncing,
+                syncEngine.lastOutcome,
+                tagSyncRepository.observeState().catch { emit(null) },
+            ) { paired, syncing, outcome, state ->
+                SyncView(paired, syncing, syncStatusLine(paired, outcome, state, timeZone()))
+            }.collect { view ->
+                _uiState.update {
+                    it.copy(isPaired = view.isPaired, isSyncing = view.isSyncing, syncStatus = view.statusLine)
+                }
+            }
         }
     }
 
@@ -319,6 +354,7 @@ class ManageCustomTagsViewModel @Inject constructor(
         viewModelScope.launch {
             // applyImport refuses only a file the codec would have refused; it then writes nothing.
             val imported = succeeds { customTagRepository.applyImport(confirm.file) }
+            if (imported) forgetSyncBaseIfPaired()
             val message = if (imported) TAGS_IMPORTED else COULD_NOT_READ
             _uiState.update { it.copy(isBusy = false, message = message) }
         }
@@ -327,6 +363,44 @@ class ManageCustomTagsViewModel @Inject constructor(
     /** "Cancel" in the import confirmation: closes it and changes nothing. */
     fun onImportDismiss() {
         _uiState.update { it.copy(importConfirm = null) }
+    }
+
+    /**
+     * "Sync with PC": asks the engine to sync, or joins the sync already running. The run lives in the engine's own
+     * scope, so leaving the screen never abandons it; how it ended reaches the status line through the engine. The menu
+     * closes before this acts, so a failure is also shown as the one-shot message ([syncFeedback]).
+     */
+    fun onSyncClick() {
+        viewModelScope.launch {
+            val feedback = syncFeedback(syncEngine.syncNow())
+            if (feedback != null) _uiState.update { it.copy(message = feedback) }
+        }
+    }
+
+    /** "Unpair": asks first ("Unpair from the PC?"). */
+    fun onUnpairClick() {
+        _uiState.update { it.copy(isUnpairConfirmOpen = true) }
+    }
+
+    /**
+     * "Unpair" in the confirmation: forgets the pairing and the sync state (after a running sync); tags stay. The
+     * engine's unpair waits behind a running sync, so it runs [NonCancellable]: leaving Manage tags meanwhile never
+     * drops an Unpair the owner confirmed.
+     */
+    fun onUnpairConfirm() {
+        if (!_uiState.value.isUnpairConfirmOpen) return
+        _uiState.update { it.copy(isUnpairConfirmOpen = false) }
+        viewModelScope.launch { withContext(NonCancellable) { syncEngine.unpair() } }
+    }
+
+    /** "Cancel" in the unpair confirmation: closes it and changes nothing. */
+    fun onUnpairDismiss() {
+        _uiState.update { it.copy(isUnpairConfirmOpen = false) }
+    }
+
+    /** Shows [line], handed back by a screen pushed from here ("Paired with your PC"), as the one-shot message. */
+    fun showMessage(line: String) {
+        _uiState.update { it.copy(message = line) }
     }
 
     /** Clears a shown [ManageCustomTagsUiState.message]. */
@@ -347,6 +421,17 @@ class ManageCustomTagsViewModel @Inject constructor(
         pendingRecovery = null
         _uiState.update { it.copy(recoveryRequest = null) }
         return recovery
+    }
+
+    /**
+     * After an applied import: while paired, forgets the sync base (final review I1), so the next sync merges the
+     * imported lists as a first sync and infers no deletion. A failure here is not the import's: it is ignored, and the
+     * import still reads as done.
+     */
+    private suspend fun forgetSyncBaseIfPaired() {
+        if (resultOrNull { syncEngine.observePaired().first() } == true) {
+            succeeds { tagSyncRepository.clearSyncState() }
+        }
     }
 
     /** Closes the dialog on a saved name (or a rename whose entry is gone), else shows the reason. */
@@ -483,6 +568,16 @@ private const val TAGS_EXPORTED = "Tags exported"
 private const val COULD_NOT_EXPORT = "Couldn't export the tags."
 private const val COULD_NOT_READ = "Couldn't read that file."
 private const val TAGS_IMPORTED = "Tags imported"
+
+/**
+ * The key a screen pushed from Manage tags sets in Manage tags' back-stack entry's `savedStateHandle` to have a
+ * one-shot line shown there as its snackbar ("Pair with PC" hands back "Paired with your PC"); the host reads it,
+ * clears it and calls [ManageCustomTagsViewModel.showMessage].
+ */
+const val MANAGE_TAGS_MESSAGE_KEY = "manage_tags_message"
+
+/** One combined reading of tag sync for the ⋮ and the status line. */
+private class SyncView(val isPaired: Boolean, val isSyncing: Boolean, val statusLine: String?)
 
 /** Retries only the persist step for a file whose copy is already edited (API 29 recovery). */
 @Suppress("TooGenericExceptionCaught")

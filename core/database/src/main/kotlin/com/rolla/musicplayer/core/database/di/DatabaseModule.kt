@@ -12,6 +12,7 @@ import com.rolla.musicplayer.core.database.dao.PlaybackQueueDao
 import com.rolla.musicplayer.core.database.dao.PlaylistDao
 import com.rolla.musicplayer.core.database.dao.SearchDao
 import com.rolla.musicplayer.core.database.dao.SongDao
+import com.rolla.musicplayer.core.database.dao.TagSyncDao
 import com.rolla.musicplayer.core.database.migration.ALL_MIGRATIONS
 import dagger.Module
 import dagger.Provides
@@ -62,4 +63,7 @@ object DatabaseModule {
 
     @Provides
     fun provideCustomTagDao(database: MusicDatabase): CustomTagDao = database.customTagDao()
+
+    @Provides
+    fun provideTagSyncDao(database: MusicDatabase): TagSyncDao = database.tagSyncDao()
 }

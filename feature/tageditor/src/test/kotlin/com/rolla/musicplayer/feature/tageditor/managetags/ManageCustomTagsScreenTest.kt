@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -16,7 +17,11 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -37,6 +42,7 @@ import com.rolla.musicplayer.core.model.CustomTagListFile
 import com.rolla.musicplayer.core.ui.customtags.CustomTagNameDialogState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -252,6 +258,95 @@ class ManageCustomTagsScreenTest {
         composeRule.onNodeWithText("Replace your tags?").assertDoesNotExist()
     }
 
+    // Not paired: the line under the top bar says so (above the tabs), and the ⋮ keeps Export and Import and offers
+    // "Pair with PC" alone. Stub: no line, no item → RED. Mutation: show "Sync with PC" when not paired → RED.
+    @Test
+    fun notPaired_lineAndMenuOfferPairWithPcOnly() {
+        val harness = Harness(listsState().copy(isPaired = false, syncStatus = "Not paired with a PC"))
+        setScreen(harness)
+
+        val line = composeRule.onNodeWithText("Not paired with a PC").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val bar = composeRule.onNodeWithText("Manage tags").getUnclippedBoundsInRoot()
+        val tabs = composeRule.onNodeWithText("Tags").getUnclippedBoundsInRoot()
+        assertTrue("the line sits under the top bar", line.top >= bar.bottom)
+        assertTrue("and above the tabs", line.bottom <= tabs.top)
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Export").assertIsDisplayed()
+        composeRule.onNodeWithText("Import").assertIsDisplayed()
+        composeRule.onNodeWithText("Sync with PC").assertDoesNotExist()
+        composeRule.onNodeWithText("Unpair").assertDoesNotExist()
+        composeRule.onNodeWithText("Pair with PC").performClick()
+        assertEquals("Pair with PC opens the pairing screen", 1, harness.pairClicks)
+    }
+
+    // Paired: "Sync with PC", "Pair with PC" (to pair again) and "Unpair"; while a sync runs, "Sync with PC" carries
+    // the progress ring, spoken as "Syncing", and the screen stays usable (no overlay: the tabs still move, Navigate up
+    // still works). Mutations: drop the ring (loading = false on the item) → no ring under "Sync with PC" → RED; drop
+    // its spoken label → no "Syncing" → RED.
+    @Test
+    fun paired_menuOffersSyncPairAndUnpair_withTheRingWhileSyncing() {
+        val harness = Harness(
+            listsState().copy(isPaired = true, isSyncing = true, syncStatus = "Last synced 14:32 · 2 new tags"),
+        )
+        setScreen(harness)
+
+        composeRule.onNodeWithText("Last synced 14:32 · 2 new tags").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        val ring = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
+        composeRule.onNode(ring and hasParent(hasText("Sync with PC"))).assertIsDisplayed()
+            .assert(hasContentDescription("Syncing"))
+        composeRule.onNodeWithText("Pair with PC").assertIsDisplayed()
+        composeRule.onNodeWithText("Unpair").assertIsDisplayed()
+        composeRule.onNodeWithText("Sync with PC").performClick()
+        assertEquals("Sync with PC syncs", 1, harness.syncClicks)
+
+        composeRule.onNodeWithText("Subtags").performClick()
+        assertEquals("the tabs still move while syncing", CustomTagKind.SUBTAG, harness.state.page)
+        composeRule.onNodeWithContentDescription("Navigate up").performClick()
+        assertEquals("Navigate up still works while syncing", 1, harness.navigateUps)
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(isSyncing = false) }
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Sync with PC").assertIsDisplayed()
+        composeRule.onNode(ring).assertDoesNotExist()
+    }
+
+    // Paired, never synced: the line says "Not synced yet" under the bar, and the menu is the paired one. Stub: the
+    // line not drawn → RED.
+    @Test
+    fun pairedNeverSynced_showsNotSyncedYet() {
+        val harness = Harness(listsState().copy(isPaired = true, syncStatus = "Not synced yet"))
+        setScreen(harness)
+
+        composeRule.onNodeWithText("Not synced yet").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Sync with PC").assertIsDisplayed()
+        composeRule.onNodeWithText("Unpair").assertIsDisplayed()
+    }
+
+    // "Unpair" opens "Unpair from the PC?" with "Tags stay on this phone."; Cancel closes it, its Unpair confirms.
+    // Stub: no dialog → title missing → RED.
+    @Test
+    fun unpair_confirmDialog() {
+        val harness = Harness(listsState().copy(isPaired = true, syncStatus = "Last synced 14:32"))
+        setScreen(harness)
+
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Unpair").performClick()
+        assertEquals("the item asks first", 1, harness.unpairClicks)
+        composeRule.onNodeWithText("Unpair from the PC?").assertIsDisplayed()
+        composeRule.onNodeWithText("Tags stay on this phone.").assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performClick()
+        assertEquals("Cancel dismisses", 1, harness.unpairDismisses)
+        composeRule.onNodeWithText("Unpair from the PC?").assertDoesNotExist()
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(isUnpairConfirmOpen = true) }
+        composeRule.onNode(hasText("Unpair") and hasAnyAncestor(isDialog())).performClick()
+        assertEquals("the dialog's Unpair confirms", 1, harness.unpairConfirms)
+        composeRule.onNodeWithText("Unpair from the PC?").assertDoesNotExist()
+    }
+
     private fun pressBack() {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
@@ -278,6 +373,11 @@ class ManageCustomTagsScreenTest {
         var navigateUps = 0
         var importConfirms = 0
         var importDismisses = 0
+        var pairClicks = 0
+        var syncClicks = 0
+        var unpairClicks = 0
+        var unpairConfirms = 0
+        var unpairDismisses = 0
     }
 
     // LongMethod: one lambda per screen event, each the ViewModel's state change.
@@ -327,6 +427,20 @@ class ManageCustomTagsScreenTest {
             onImportDismiss = {
                 harness.importDismisses++
                 harness.state = harness.state.copy(importConfirm = null)
+            },
+            onPairWithPcClick = { harness.pairClicks++ },
+            onSyncClick = { harness.syncClicks++ },
+            onUnpairClick = {
+                harness.unpairClicks++
+                harness.state = harness.state.copy(isUnpairConfirmOpen = true)
+            },
+            onUnpairConfirm = {
+                harness.unpairConfirms++
+                harness.state = harness.state.copy(isUnpairConfirmOpen = false)
+            },
+            onUnpairDismiss = {
+                harness.unpairDismisses++
+                harness.state = harness.state.copy(isUnpairConfirmOpen = false)
             },
         )
     }

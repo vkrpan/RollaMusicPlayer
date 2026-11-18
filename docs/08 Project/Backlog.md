@@ -15,13 +15,18 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
 ## In flight (2026-11-08)
 
 - [ ] **Tag sync with the PC** (NTK rollout step 3; [[2026-11-17-tag-sync-roadmap]]), branch `feat/tag-sync` from
-  `feat/oneui-redesign`. Phase A (network foundation, [[core-sync]]) built and reviewed 2026-11-17, not committed (the
-  user's call); `SyncPairingStoreDeviceTest` passed on the Motorola 2026-11-18. Next: the phase B plan (pair and sync
-  by hand). Carried into phase B:
-  - Pinned sync through the phone's Conscrypt client is not yet run on a device (JVM tests use SunJSSE); the first
-    phase B walk must include a real pinned sync and a deliberately wrong fingerprint.
-  - A cancelled HTTPS exchange is not interrupted (no overall deadline); discovery retries must be ≥ 1 s apart (YPS
-    answers each sender at most once a second).
+  `feat/oneui-redesign`. Phase A (network foundation, [[core-sync]]) committed `2eff352` (2026-11-18). Phase B (pair and
+  sync by hand: Room v8 queue, `TagSyncRepository`, `TagSyncEngine`, pairing screen, Manage tags menu and status line)
+  built, reviewed and walked by the user with the real PC on the Motorola (2026-11-18), waiting for the user's commit.
+  Next: the phase C plan (file updates: the banner, Apply with consent, the notification). Carried into phase C:
+  - Apply reads each file fresh and writes `(inFile − removed) ∪ added` (Room links can lag a file changed outside the
+    app until the rescan).
+  - Apply never adds an ID absent from the current list (a tag deleted on the phone after its pending row was queued must
+    not come back; YPS never sends the phone its own strip) — [[Known Issues]].
+  - A damaged pending row makes every sync roll back by design; phase C needs a recovery path (drop the row, report it).
+  - A cancelled HTTPS exchange is not interrupted (no overall deadline).
+  - Cross-system (hub): YPS `--pairing-code` prints the fingerprint ungrouped while the phone shows groups of 4; the
+    sync request carries no client counters.
   - Host names go to the system resolver before the private-address check; with Android Private DNS (strict) a typed
     name like `pc.lan` reaches a public resolver. Store the discovered literal at pairing; resolve a name only when the
     owner typed one (final review m4).

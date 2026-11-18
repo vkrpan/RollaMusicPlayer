@@ -18,7 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -220,6 +226,40 @@ class OneUiSurfacesTest {
         composeRule.runOnIdle { expanded = true }
         composeRule.onNodeWithText("Settings").performClick()
         assertEquals(1, clicks)
+    }
+
+    // Tag sync phase B: a loading item ("Sync with PC" while a sync runs) carries an indeterminate progress ring after
+    // its label, and stays a clickable item; a plain item has none. Trivial stub: loading ignored → no ring → RED.
+    @Test
+    fun menuItemLoadingShowsARing() {
+        var clicks = 0
+        composeRule.setContent {
+            RollaMusicPlayerTheme(darkTheme = true) {
+                Column {
+                    OneUiMenuItem(text = "Sync", onClick = { clicks++ }, loading = true)
+                    OneUiMenuItem(text = "Export", onClick = {})
+                }
+            }
+        }
+        // The ring is its own node (progressSemantics merges on its own) under the item's merged node.
+        val ring = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
+        composeRule.onNode(ring and hasParent(hasText("Sync"))).assertIsDisplayed()
+        composeRule.onNode(ring and hasParent(hasText("Export"))).assertDoesNotExist()
+        composeRule.onNodeWithText("Sync").performClick()
+        assertEquals(1, clicks)
+    }
+
+    // Tag sync phase B: TalkBack names the ring by its loadingDescription ("Syncing" on "Sync with PC"), so a running
+    // sync is spoken, not only drawn. Stub: the description ignored → the ring has none → RED.
+    @Test
+    fun menuItemLoadingRingCarriesItsDescription() {
+        composeRule.setContent {
+            RollaMusicPlayerTheme(darkTheme = true) {
+                OneUiMenuItem(text = "Sync", onClick = {}, loading = true, loadingDescription = "Syncing")
+            }
+        }
+        val ring = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
+        composeRule.onNode(ring and hasParent(hasText("Sync"))).assert(hasContentDescription("Syncing"))
     }
 
     // Per-track artwork Task 8: a destructive menu item ("Remove artwork") draws its label in destructiveText; a plain

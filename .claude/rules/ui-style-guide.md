@@ -50,8 +50,8 @@ in `:core:designsystem`; `ui-builder` and `widget-agent` build against it in `:c
 
 `MaterialTheme.typography` plus the semantic styles in `Type.kt`: `screenTitle`, `tabSelected`/`tabUnselected`,
 `songTitle`, `artistName`, `sectionHeader`, `metadata`, `chipLabel`, `caption`, `emptyState`, `miniPlayerTitle` and
-the Now Playing title styles. One sans-serif family (the system default). Never set a `fontSize` or `fontWeight` in a
-screen; pick the style.
+the Now Playing title styles. One sans-serif family (the system default), except `fingerprint`: monospace, only for
+a certificate fingerprint in groups of 4. Never set a `fontSize` or `fontWeight` in a screen; pick the style.
 
 ## 4. Shapes (spec §5.3)
 
@@ -83,7 +83,7 @@ rule; review enforces the rest.
 | Tab row | `OneUiTabRow` (centre-weighted, no indicator) | `ScrollableTabRow` directly |
 | Content panel | `ContentPanel` | an ad-hoc rounded `Box` |
 | Sort / control header | `SortHeader` with circle Shuffle and Play | |
-| Sheet, dialog, menu | `OneUiBottomSheet`, `OneUiDialog` + `OneUiTextButton` (`destructive = true` for Delete/Remove), `OneUiDropdownMenu`/`OneUiMenuItem` (`destructive = true` for Remove), `SheetActionRow` | `ModalBottomSheet`, `AlertDialog`, `TextButton`, `DropdownMenu` |
+| Sheet, dialog, menu | `OneUiBottomSheet`, `OneUiDialog` + `OneUiTextButton` (`destructive = true` for Delete/Remove), `OneUiDropdownMenu`/`OneUiMenuItem` (`destructive = true` for Remove, `loading = true` with a `loadingDescription` for TalkBack, e.g. "Sync with PC" read as "Syncing"), `SheetActionRow` | `ModalBottomSheet`, `AlertDialog`, `TextButton`, `DropdownMenu` |
 | Text entry | `OneUiTextField` (`isError`/`supportingText`/`trailingControl`), `OneUiDialogField` in dialogs, `OneUiSearchField` | `TextField`, `OutlinedTextField` |
 | Buttons | `OneUiPillButton` (filled or tonal, `loading`, `destructive` on a tonal pill), `OneUiIconButton`, the circle buttons | `Button`, `OutlinedButton` |
 | Toggles and selection | `OneUiSwitch`, `OneUiCheckbox` (round), `PillChip` | M3 `Switch`, `Checkbox`, `FilterChip` |

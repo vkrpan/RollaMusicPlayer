@@ -15,6 +15,8 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    // TagSyncEngine: CustomTagRepository.exportLists and TagSyncRepository.applySyncResult.
+    implementation(project(":core:data"))
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     // androidx.core.util.AtomicFile for the pairing file.

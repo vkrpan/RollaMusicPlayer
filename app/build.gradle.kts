@@ -136,6 +136,8 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     testImplementation(project(":core:testing"))
+    // ManageTagsDestinationsTest builds ManageCustomTagsViewModel from fakes; its constructor takes RollaTagsFileIo.
+    testImplementation(project(":core:tagio"))
 
     // Producer module: generates/bundles the Baseline Profile consumed by `benchmark`/`release`.
     baselineProfile(project(":baselineprofile"))

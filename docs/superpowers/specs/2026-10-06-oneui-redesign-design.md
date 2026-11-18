@@ -177,6 +177,9 @@ M3 base roles: `headlineMedium` = 22/Bold, `headlineSmall` = 21/Normal, `titleLa
 `labelLarge` = 14/Medium (buttons), `labelMedium` = 13/Medium, `labelSmall` = 11/Normal. Stock M3 components
 (dialogs, menus, buttons) then render at One UI sizes without overrides.
 
+Added 2026-11-18 (tag sync phase B): `Typography.fingerprint`, the only monospace style, for a certificate fingerprint
+shown in groups of 4 hex characters on the pairing screen (the owner compares it with the PC's character by character).
+
 ### 5.3 Shapes
 
 | Token | Radius | Applied to |

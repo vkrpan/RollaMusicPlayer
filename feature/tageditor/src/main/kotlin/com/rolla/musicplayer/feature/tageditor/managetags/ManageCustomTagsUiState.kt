@@ -7,13 +7,28 @@ import com.rolla.musicplayer.core.data.repository.ImportClash
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagKind
 import com.rolla.musicplayer.core.model.CustomTagListFile
+import com.rolla.musicplayer.core.model.TagSyncState
+import com.rolla.musicplayer.core.sync.SyncOutcome
 import com.rolla.musicplayer.core.ui.customtags.CustomTagNameDialogState
 import com.rolla.musicplayer.core.ui.tracksCountLabel
 import com.rolla.musicplayer.feature.tageditor.BatchProgress
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /** One row of Manage tags: a list entry and the number of tracks that carry it (its "N tracks" subtitle). */
 @Immutable
 data class ManagedTag(val tag: CustomTag, val songCount: Int)
+
+/** The ⋮'s item callbacks, one per item ([ManageMenu]). */
+internal class ManageMenuActions(
+    val onExportClick: () -> Unit,
+    val onImportClick: () -> Unit,
+    val onPairWithPcClick: () -> Unit,
+    val onSyncClick: () -> Unit,
+    val onUnpairClick: () -> Unit,
+)
 
 /** The open delete confirmation: the entry to delete and the number of tracks it will be removed from. */
 @Immutable
@@ -51,6 +66,9 @@ fun ImportClash.warningLine(): String =
  * - [isBusy]: true from a confirmed delete until it ends, and while an export writes, an import's file is read and
  *   previewed, or a confirmed import is applied; creating, renaming, deleting, exporting and importing are ignored
  *   meanwhile.
+ * - Tag sync (phase B): [isPaired] picks the ⋮'s sync items ("Pair with PC" alone, or "Sync with PC", "Pair with PC"
+ *   and "Unpair"); [isSyncing] shows the progress ring on "Sync with PC"; [syncStatus] is the line under the top bar
+ *   ([syncStatusLine]), null until the pairing is known; [isUnpairConfirmOpen] is the open "Unpair from the PC?".
  */
 @Immutable
 data class ManageCustomTagsUiState(
@@ -68,4 +86,69 @@ data class ManageCustomTagsUiState(
     val progress: BatchProgress? = null,
     val message: String? = null,
     val isBusy: Boolean = false,
+    val isPaired: Boolean = false,
+    val isSyncing: Boolean = false,
+    val syncStatus: String? = null,
+    val isUnpairConfirmOpen: Boolean = false,
 )
+
+/**
+ * The line under Manage tags' top bar (tag sync phase B):
+ * - not paired: "Not paired with a PC";
+ * - the last sync failed ([outcome], the engine's last outcome): "PC not reachable", "Pair with the PC again" (the PC
+ *   refused the pairing), "The PC's tag list is not set up yet", or "Sync failed. Try again later" (busy or rejected);
+ * - otherwise, once a sync was applied ([state]): "Last synced 14:32 · 2 new tags", the time as HH:mm in [timeZone]
+ *   (the device's), the count part only when the sync brought tags in ("1 new tag", "N new tags"); before the state
+ *   row is read back after a sync ([outcome] is [SyncOutcome.Synced], [state] still empty), the same line from the
+ *   outcome, so a first sync never flashes "Not synced yet";
+ * - paired but never synced (no sync state and no last outcome, e.g. the first sync's outcome gone with the process):
+ *   "Not synced yet".
+ * Null only on the screen's own initial state, before the pairing is known.
+ */
+internal fun syncStatusLine(
+    isPaired: Boolean,
+    outcome: SyncOutcome?,
+    state: TagSyncState?,
+    timeZone: TimeZone,
+): String =
+    if (!isPaired) {
+        NOT_PAIRED
+    } else {
+        outcome.failureLine()
+            ?: state?.let { synced -> synced.lastSyncedAt?.let { lastSyncedLine(it, synced.lastNewCount, timeZone) } }
+            ?: (outcome as? SyncOutcome.Synced)?.let { lastSyncedLine(it.at, it.newCount, timeZone) }
+            ?: NOT_SYNCED_YET
+    }
+
+/**
+ * What "Sync with PC" shows as a one-shot message when [outcome] is how it ended: a failure's status line ("PC not
+ * reachable", "Pair with the PC again", "The PC's tag list is not set up yet", "Sync failed. Try again later"); null
+ * for [SyncOutcome.Synced] (the status line itself changes) and [SyncOutcome.NotPaired].
+ */
+internal fun syncFeedback(outcome: SyncOutcome): String? = outcome.failureLine()
+
+/** The line of a sync that failed; null for a success, no sync yet, or NotPaired (see below). */
+private fun SyncOutcome?.failureLine(): String? = when (this) {
+    SyncOutcome.PcNotReachable -> "PC not reachable"
+    SyncOutcome.PairingInvalid -> "Pair with the PC again"
+    SyncOutcome.PcNotSetUp -> "The PC's tag list is not set up yet"
+    SyncOutcome.PcBusy, SyncOutcome.Rejected -> "Sync failed. Try again later"
+    // Synced is the state row's own sync. NotPaired while the pairing reads as present is a race (an unpair or a pair
+    // in between) that the next pairing emission settles.
+    is SyncOutcome.Synced, SyncOutcome.NotPaired, null -> null
+}
+
+/** "Last synced 14:32", plus " · 1 new tag" or " · N new tags" when [newCount] > 0; [at] is epoch milliseconds. */
+private fun lastSyncedLine(at: Long, newCount: Int, timeZone: TimeZone): String {
+    // HH:mm always (spec copy), with ASCII digits whatever the locale.
+    val time = SimpleDateFormat("HH:mm", Locale.ROOT).apply { this.timeZone = timeZone }.format(Date(at))
+    val count = when {
+        newCount <= 0 -> ""
+        newCount == 1 -> " · 1 new tag"
+        else -> " · $newCount new tags"
+    }
+    return "Last synced $time$count"
+}
+
+private const val NOT_PAIRED = "Not paired with a PC"
+private const val NOT_SYNCED_YET = "Not synced yet"

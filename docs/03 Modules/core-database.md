@@ -48,3 +48,13 @@ related: ["[[Modules]]", "[[Playback and queue]]", "[[Playlists]]", "[[Search]]"
   `insertNew` returning `null` at the ceiling (the last-ID race). No schema change (still v7). Device: 124/124.
 - 2026-11-12 (custom tags phase 4, Task 1): `CustomTagDao.observeAllSongCustomTagLinks()` (every link, unknown IDs
   included). No schema change (v7). Device: 125/125.
+- 2026-11-18 (tag sync phase B, Task 2): **v8** (`MIGRATION_7_8`, schema `8.json`): `tag_sync_state` (one row: revision,
+  last synced time, last new-tag count) and `sync_file_updates` (one row per song: removed/added tag and subtag IDs as
+  ascending comma lists, `created_at`; FK to `songs` with `ON DELETE CASCADE` — safe because `SongDao` upserts).
+  `TagSyncDao.applySync` is the all-or-nothing compare-and-swap of a sync answer: it checks the lists still equal what
+  was sent (kind, id, name), plans the per-song file updates **inside the transaction** from the links read there
+  (`FileUpdateQueue` + `TagFileUpdatePlanner`), upserts rows (keeping `created_at`), deletes cancelled ones, replaces
+  the lists, raises counters (never lowers; 0 ignored) and stores the state. A damaged pending row makes it throw and
+  roll back (the queue is never read as fewer IDs). Device (Motorola): 145/145; removing `@Transaction` turns
+  `applySync_isAllOrNothing` RED. Two device tests cannot fail on Android 16 (chunking under 32 766 variables; a
+  selection the planner masks) and are recorded as such.

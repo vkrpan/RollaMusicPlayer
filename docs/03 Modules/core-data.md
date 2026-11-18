@@ -51,3 +51,12 @@ related: ["[[Modules]]", "[[Home and library]]", "[[Per-track artwork]]", "[[Alb
 - 2026-11-12 (custom tags phase 4, Task 1): `CustomTagRepository.observeSongCustomTags()` (song ID → known
   `SongCustomTags`, library order; `@Suppress("TooManyFunctions")`), and `SongFinder.observeMatches(Flow<SongFilter>)`
   (in-memory AND filter over the library and the links, library order, live on link changes; bound in `DataModule`).
+- 2026-11-18 (tag sync phase B, Task 3): `TagSyncRepository` (+ `Impl`, bound in `DataModule`): `applySyncResult(sent,
+  merged, counters, revision, ops, now)` validates **only the merged lists** and the counters (0..`MAX_CUSTOM_TAG_ID`,
+  one ID per kind) with the import's rules (`importedEntities`/`checkName`, now `internal`), computes `newCount`
+  (merged IDs not in `sent`) and applies through `TagSyncDao.applySync` → `Applied(newCount)` / `ListsChanged` /
+  `InvalidLists` (one warning naming only the rule and the kind, never a tag name). `observeState`,
+  `observePendingFileUpdateCount`, `clearSyncState` (pending file updates kept). The phone's own `sent` list is not
+  checked against the naming rules (the DAO's compare-and-swap already checks it, and a later rule change must not fail
+  every sync), but the merged lists must still hold every ID the phone sent, per kind, unless a strip or remap of that
+  kind in the same answer accounts for it; otherwise `InvalidLists` (a sync never removes a phone tag silently).

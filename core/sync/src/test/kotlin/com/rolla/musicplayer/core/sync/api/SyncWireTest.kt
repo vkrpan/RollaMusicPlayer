@@ -3,6 +3,8 @@ package com.rolla.musicplayer.core.sync.api
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagKind
 import com.rolla.musicplayer.core.model.CustomTagListFile
+import com.rolla.musicplayer.core.model.FileOp
+import com.rolla.musicplayer.core.model.FileOpKind
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

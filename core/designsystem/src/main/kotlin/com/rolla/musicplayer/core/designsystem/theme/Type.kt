@@ -17,8 +17,13 @@ import androidx.compose.ui.unit.sp
  */
 private val RollaFontFamily = FontFamily.Default
 
-private fun rollaStyle(size: Int, weight: FontWeight, lineHeight: Int) = TextStyle(
-    fontFamily = RollaFontFamily,
+private fun rollaStyle(
+    size: Int,
+    weight: FontWeight,
+    lineHeight: Int,
+    family: FontFamily = RollaFontFamily,
+) = TextStyle(
+    fontFamily = family,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
@@ -52,6 +57,9 @@ internal val FeatureCardCountStyle = rollaStyle(12, FontWeight.Normal, 16)
 internal val FastScrollLetterStyle = rollaStyle(11, FontWeight.Normal, 13)
 internal val EmptyStateStyle = rollaStyle(17, FontWeight.Normal, 22)
 internal val TagChipLabelStyle = rollaStyle(11, FontWeight.Medium, 14)
+
+// The one monospace style: a certificate fingerprint, read group by group against the PC's.
+internal val FingerprintStyle = rollaStyle(14, FontWeight.Normal, 20, family = FontFamily.Monospace)
 
 /** M3 roles reset to One UI sizes so stock components (dialogs, menus, buttons) match without overrides. */
 val RollaTypography: Typography = Typography(
@@ -149,6 +157,14 @@ val Typography.emptyState: TextStyle
 val Typography.tagChipLabel: TextStyle
     @Composable @ReadOnlyComposable
     get() = TagChipLabelStyle
+
+/**
+ * A certificate fingerprint in 4-character hex groups (the "Pair with PC" screen): the system monospace family at the
+ * caption's 14 sp on a 20 sp line, so the groups line up in columns for comparing with the PC's.
+ */
+val Typography.fingerprint: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = FingerprintStyle
 
 // Convenience accessor kept for existing callers. It is a top-level property, not a MaterialTheme member: import
 // com.rolla.musicplayer.core.designsystem.theme.typographyTokens and write typographyTokens.songTitle, which is the

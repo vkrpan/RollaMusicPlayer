@@ -13,6 +13,7 @@ import com.rolla.musicplayer.core.database.dao.PlaybackQueueDao
 import com.rolla.musicplayer.core.database.dao.PlaylistDao
 import com.rolla.musicplayer.core.database.dao.SearchDao
 import com.rolla.musicplayer.core.database.dao.SongDao
+import com.rolla.musicplayer.core.database.dao.TagSyncDao
 import com.rolla.musicplayer.core.database.entity.CustomTagCounterEntity
 import com.rolla.musicplayer.core.database.entity.CustomTagEntity
 import com.rolla.musicplayer.core.database.entity.EqualizerPresetEntity
@@ -22,6 +23,8 @@ import com.rolla.musicplayer.core.database.entity.PlaylistEntity
 import com.rolla.musicplayer.core.database.entity.PlaylistSongCrossRef
 import com.rolla.musicplayer.core.database.entity.SongCustomTagCrossRef
 import com.rolla.musicplayer.core.database.entity.SongEntity
+import com.rolla.musicplayer.core.database.entity.SyncFileUpdateEntity
+import com.rolla.musicplayer.core.database.entity.TagSyncStateEntity
 
 @Database(
     entities = [
@@ -34,8 +37,10 @@ import com.rolla.musicplayer.core.database.entity.SongEntity
         CustomTagEntity::class,
         CustomTagCounterEntity::class,
         SongCustomTagCrossRef::class,
+        TagSyncStateEntity::class,
+        SyncFileUpdateEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 @TypeConverters(ShortListConverter::class)
@@ -71,6 +76,10 @@ abstract class MusicDatabase : RoomDatabase() {
     // columns, added by MIGRATION_5_6 (see CustomTagDao's KDoc), and songs.file_tags_generation, added by
     // MIGRATION_6_7.
     abstract fun customTagDao(): CustomTagDao
+
+    // The tag sync state and the per-song file-update queue. Comes with a schema change: the v8 tables, added by
+    // MIGRATION_7_8 (see TagSyncDao's KDoc).
+    abstract fun tagSyncDao(): TagSyncDao
 
     companion object {
         const val DATABASE_NAME = "music_database"

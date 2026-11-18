@@ -44,6 +44,14 @@ class MiniPlayerVisibilityTest {
         assertFalse(showsMiniPlayer(ManageCustomTags::class))
     }
 
+    // Tag sync phase B: "Pair with PC" is a settings-like screen pushed from Manage tags, so the pill is hidden there
+    // too, and its route is classified. Mutation: leave PairWithPc out of routesWithoutMiniPlayer → RED.
+    @Test
+    fun miniPlayer_hiddenOnPairWithPc() {
+        assertTrue("PairWithPc must be classified", PairWithPc::class in allRoutes)
+        assertFalse(showsMiniPlayer(PairWithPc::class))
+    }
+
     // Custom tags phase 4: Find tracks is a browsing screen (a track list you play from), so the pill shows there, and
     // its route is classified. Trivial stub / mutation: leave FindTracks out of allRoutes (routeClass() is null, the
     // pill hides) or add it to routesWithoutMiniPlayer → RED.
@@ -62,6 +70,6 @@ class MiniPlayerVisibilityTest {
     fun everyRouteIsClassified() {
         // Pins removals from allRoutes: dropping a route makes routeClass() return null for its destination, which
         // hides the pill there. RouteClassTest checks every destination of the real graph maps to its route.
-        assertEquals("routes in Routes.kt", 17, allRoutes.size)
+        assertEquals("routes in Routes.kt", 18, allRoutes.size)
     }
 }

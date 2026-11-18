@@ -530,6 +530,88 @@ class MigrationTest {
         migratedDb.close()
     }
 
+    // Tag sync phase B (Task 2): one row in every v7 table survives, and both new tables start empty with the shape
+    // Room validates (columns, defaults, the songs foreign key). Mutation: drop the `last_new_count` DEFAULT 0 or the
+    // ON DELETE CASCADE from the migration SQL → Room's validation fails ("Migration didn't properly handle") → RED.
+    @Test
+    fun migrate7To8_keepsEveryV7RowAndAddsTheSyncTables() {
+        helper.createDatabase(testDbName, 7).apply {
+            execSQL(
+                """
+                INSERT INTO songs (
+                    id, media_store_id, title, artist, album, album_id, duration_ms, track_number, year,
+                    content_uri, artwork_uri, date_modified, date_added, is_favorite, play_count, last_played,
+                    folder_path, genre, file_tags_read, file_tags_generation
+                ) VALUES (
+                    '1', 1, 'Test Song', 'Test Artist', 'Test Album', 10, 180000, 1, 2024,
+                    'content://media/external/audio/media/1', 'rolla-artwork://song/1?v=1500000000000',
+                    1500000000000, 1400000000000, 1, 7, 1600000000000, 'Music', 'Techno', 1, 3
+                )
+                """.trimIndent(),
+            )
+            execSQL("INSERT INTO playlists (id, name, created_at, updated_at) VALUES (5, 'Mix', 1, 2)")
+            execSQL("INSERT INTO playlist_songs (playlist_id, song_id, position, added_at) VALUES (5, '1', 0, 3)")
+            execSQL(
+                "INSERT INTO equalizer_presets (id, name, is_custom, gains_millibel, created_at) " +
+                    "VALUES (2, 'Mine', 1, '100,-200', 4)",
+            )
+            execSQL("INSERT INTO playback_queue (slot, song_id, shuffle_rank) VALUES (0, '1', 0)")
+            execSQL(
+                "INSERT INTO playback_state (id, current_slot, position_ms, shuffle_enabled, repeat_mode, saved_at) " +
+                    "VALUES (0, 0, 1234, 1, 'ALL', 5)",
+            )
+            execSQL("INSERT INTO custom_tags (kind, id, name, name_key) VALUES ('TAG', 2, 'Techno', 'techno')")
+            execSQL("INSERT INTO custom_tag_counters (kind, highest_id) VALUES ('TAG', 2)")
+            execSQL("INSERT INTO song_custom_tags (song_id, kind, tag_id) VALUES ('1', 'TAG', 2)")
+            close()
+        }
+
+        val migratedDb = helper.runMigrationsAndValidate(testDbName, 8, true, MIGRATION_7_8)
+
+        val songQuery =
+            "SELECT title, genre, file_tags_read, file_tags_generation, is_favorite FROM songs WHERE id = '1'"
+        migratedDb.query(songQuery).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Test Song", cursor.getString(0))
+            assertEquals("Techno", cursor.getString(1))
+            assertEquals(1, cursor.getInt(2))
+            assertEquals(3L, cursor.getLong(3))
+            assertEquals(1, cursor.getInt(4))
+        }
+        val kept = mapOf(
+            "SELECT name FROM playlists WHERE id = 5" to "Mix",
+            "SELECT song_id FROM playlist_songs WHERE playlist_id = 5" to "1",
+            "SELECT gains_millibel FROM equalizer_presets WHERE id = 2" to "100,-200",
+            "SELECT song_id FROM playback_queue WHERE slot = 0" to "1",
+            "SELECT repeat_mode FROM playback_state WHERE id = 0" to "ALL",
+            "SELECT name FROM custom_tags WHERE kind = 'TAG' AND id = 2" to "Techno",
+            "SELECT highest_id FROM custom_tag_counters WHERE kind = 'TAG'" to "2",
+            "SELECT tag_id FROM song_custom_tags WHERE song_id = '1'" to "2",
+        )
+        kept.forEach { (query, expected) ->
+            migratedDb.query(query).use { cursor ->
+                assertTrue(query, cursor.moveToFirst())
+                assertEquals(query, expected, cursor.getString(0))
+                assertFalse(query, cursor.moveToNext())
+            }
+        }
+        for (table in listOf("tag_sync_state", "sync_file_updates")) {
+            migratedDb.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(table, 0, cursor.getInt(0))
+            }
+        }
+        // The DEFAULT 0 the migration declares is the one a row without a count gets.
+        migratedDb.execSQL("INSERT INTO tag_sync_state (id, revision, last_synced_at) VALUES (1, 7, NULL)")
+        migratedDb.query("SELECT revision, last_synced_at, last_new_count FROM tag_sync_state").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(7L, cursor.getLong(0))
+            assertTrue(cursor.isNull(1))
+            assertEquals(0, cursor.getInt(2))
+        }
+        migratedDb.close()
+    }
+
     // Review Focus 2: the list DatabaseModule installs opens a v1 file at the current version. Mutation: drop
     // MIGRATION_4_5 from ALL_MIGRATIONS → "A migration from 1 to 5 was required but not found" → RED.
     @Test

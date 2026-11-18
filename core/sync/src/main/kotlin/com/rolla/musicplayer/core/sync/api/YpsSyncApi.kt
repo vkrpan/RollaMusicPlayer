@@ -61,21 +61,39 @@ sealed interface ApiResult<out T> {
 }
 
 /**
+ * The tag sync API's three calls. [YpsSyncApi] is the real client (Hilt binds it); the engine's tests use a fake. No
+ * call throws for a failed exchange: every outcome is an [ApiResult] (a [CancellationException] is the caller's
+ * cancellation and is rethrown).
+ */
+interface TagSyncApi {
+
+    /** `GET /tags/revision`: the cheap change check. */
+    suspend fun revision(endpoint: SyncEndpoint, token: String): ApiResult<RevisionResponse>
+
+    /** `POST /tags/sync`: sends the phone's lists and gets the merged ones back. */
+    suspend fun sync(endpoint: SyncEndpoint, token: String, request: SyncRequest): ApiResult<SyncResponse>
+
+    /** `POST /pairing/complete` with the owner's [code] (no token: the code is the credential). */
+    suspend fun completePairing(endpoint: SyncEndpoint, code: String, deviceName: String): ApiResult<PairingResponse>
+}
+
+/**
  * The phone's client of YoutubePlaylistService's tag sync API (`https://<pc>:<port>/api/v1`, wire format in YPS's
  * `04 API/Endpoints/Tag Sync API.md`) over the pinned [transport].
  */
-class YpsSyncApi @Inject constructor(private val transport: PinnedHttps) {
+class YpsSyncApi @Inject constructor(private val transport: PinnedHttps) : TagSyncApi {
 
     /** `GET /tags/revision`: the cheap change check. */
-    suspend fun revision(endpoint: SyncEndpoint, token: String): ApiResult<RevisionResponse> = authorized(token) {
-        call(SyncWire::decodeRevision) { transport.exchange(endpoint, "GET", "$BASE/tags/revision", token, null) }
-    }
+    override suspend fun revision(endpoint: SyncEndpoint, token: String): ApiResult<RevisionResponse> =
+        authorized(token) {
+            call(SyncWire::decodeRevision) { transport.exchange(endpoint, "GET", "$BASE/tags/revision", token, null) }
+        }
 
     /**
      * `POST /tags/sync`: sends the phone's lists and gets the merged ones back. A body over 4 MiB of UTF-8 (YPS's
      * request cap) is [ApiResult.Rejected] with 413 before any connection exists.
      */
-    suspend fun sync(endpoint: SyncEndpoint, token: String, request: SyncRequest): ApiResult<SyncResponse> =
+    override suspend fun sync(endpoint: SyncEndpoint, token: String, request: SyncRequest): ApiResult<SyncResponse> =
         authorized(token) {
             val body = SyncWire.encodeSyncRequest(request)
             if (body.toByteArray(Charsets.UTF_8).size > PinnedHttps.MAX_BODY_BYTES) {
@@ -92,7 +110,11 @@ class YpsSyncApi @Inject constructor(private val transport: PinnedHttps) {
      * ASCII digits, or a [deviceName] that breaks YPS's rule (1 to 64 characters, no control character; sent as given),
      * is [ApiResult.Rejected] with 400 before any connection exists.
      */
-    suspend fun completePairing(endpoint: SyncEndpoint, code: String, deviceName: String): ApiResult<PairingResponse> {
+    override suspend fun completePairing(
+        endpoint: SyncEndpoint,
+        code: String,
+        deviceName: String,
+    ): ApiResult<PairingResponse> {
         if (!SyncWire.isValidPairingCode(code) || !SyncWire.isValidDeviceName(deviceName)) {
             return ApiResult.Rejected(HTTP_BAD_REQUEST, null)
         }
