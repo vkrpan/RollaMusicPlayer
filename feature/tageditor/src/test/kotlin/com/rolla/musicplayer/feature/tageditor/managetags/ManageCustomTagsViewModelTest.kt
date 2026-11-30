@@ -31,6 +31,7 @@ import io.mockk.spyk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -125,6 +126,7 @@ class ManageCustomTagsViewModelTest {
         syncEngine = tagSync.engine,
         tagSyncRepository = tagSync.repository,
         timeZone = { TimeZone.getTimeZone("UTC") },
+        tagSyncNotifier = mockk(relaxed = true),
     ).also {
         createdViewModels += it
         advanceUntilIdle()
@@ -620,10 +622,14 @@ class ManageCustomTagsViewModelTest {
         assertEquals("Tags imported", viewModel.uiState.value.message)
     }
 
-    // Not paired: there is no sync base to forget. Mutation: clear whatever the pairing → called once → RED.
+    // Final review I2: the import never depends on reading the pairing; it always forgets the sync base, inside the
+    // engine's exclusive section. Not paired, there is no base to forget, and clearing none is harmless ("Tags
+    // imported"). Mutation: skip the clear while not paired → called 0 times → RED.
     @Test
-    fun import_whileNotPaired_keepsTheSyncState() = runTest {
+    fun import_whileNotPaired_stillForgetsTheSyncBase() = runTest {
         createEntries(CustomTagKind.TAG, "Techno")
+        var clearedExclusive: Boolean? = null
+        tagSync.onClearSyncState = { clearedExclusive = tagSync.isExclusive }
         documents.texts[IMPORT_URI] = CustomTagListJson.encode(CLASHING_FILE)
         val viewModel = newViewModel()
 
@@ -633,7 +639,29 @@ class ManageCustomTagsViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Tags imported", viewModel.uiState.value.message)
-        coVerify(exactly = 0) { tagSync.repository.clearSyncState() }
+        coVerify(exactly = 1) { tagSync.repository.clearSyncState() }
+        assertEquals("cleared inside the exclusive section", true, clearedExclusive)
+    }
+
+    // Final review I2: reading the pairing fails (a transient Keystore or EncryptedFile error in the store's lazy
+    // load) while the phone is paired. The import must still forget the sync base, or the next sync would send the
+    // imported lists with the old base and the PC would delete every entry the file lacks. Mutation: restore the
+    // `observePaired()` check (a failed read taken as unpaired) → called 0 times → RED.
+    @Test
+    fun import_pairingReadFails_stillForgetsTheSyncBase() = runTest {
+        createEntries(CustomTagKind.TAG, "Acid", "Techno", "Deep", "Dub", "House")
+        tagSync.paired.value = true
+        documents.texts[IMPORT_URI] = CustomTagListJson.encode(CLASHING_FILE)
+        val viewModel = newViewModel()
+        every { tagSync.engine.observePaired() } returns flow { throw IOException("keystore unavailable") }
+
+        viewModel.onImportDocumentChosen(IMPORT_URI)
+        advanceUntilIdle()
+        viewModel.onImportConfirm()
+        advanceUntilIdle()
+
+        assertEquals("Tags imported", viewModel.uiState.value.message)
+        coVerify(exactly = 1) { tagSync.repository.clearSyncState() }
     }
 
     // A failed import changed nothing, so the base still describes the lists. Mutation: clear before the import (or

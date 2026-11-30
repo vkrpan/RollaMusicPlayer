@@ -4,4 +4,10 @@
     <!-- LAN tag sync with YoutubePlaylistService only (Privacy first, LAN sync only). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The "Update N tracks for synced tag changes" notification (TagSyncNotifier); asked after pairing on 13+. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Automatic syncs run on Wi-Fi only: the Wi-Fi check (isOnWifi) and WorkManager's unmetered constraint. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
 </manifest>

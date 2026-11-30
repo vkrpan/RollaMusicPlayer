@@ -13,3 +13,7 @@ related: ["[[Knowledge]]", "[[Stale test XML fakes a RED]]"]
 
 **Fix:** `./gradlew --stop`. If that doesn't clear it (seen three times in Phase 6b), the lock is held by the separate
 idle **Kotlin compile daemon**, which `--stop` leaves running; end that process.
+
+**Quieter variant (tag sync phase C, 2026-11-26):** after a mutation run the lock does not fail the build. Gradle keeps
+the locked `classes.jar`, so the "restored" run still tests the mutant and stays red. Run `./gradlew --stop` after every
+mutation run, before the restored run.

@@ -60,3 +60,11 @@ related: ["[[Modules]]", "[[Home and library]]", "[[Per-track artwork]]", "[[Alb
   checked against the naming rules (the DAO's compare-and-swap already checks it, and a later rule change must not fail
   every sync), but the merged lists must still hold every ID the phone sent, per kind, unless a strip or remap of that
   kind in the same answer accounts for it; otherwise `InvalidLists` (a sync never removes a phone tag silently).
+- 2026-11-26 (tag sync phase C, Task 2): `TagSyncRepository.pendingFileUpdates()` (each a `PendingFileUpdate(diff,
+  token)`; the token is the row as read, never logged), `isFileUpdatePending(update)` and `completeFileUpdate(update,
+  fileIds)` (the DAO's compare-and-swap); `applySyncResult` returns `Applied(newCount, queuedSongs)`.
+- 2026-11-26 (tag sync phase D, Task 1): `applySyncResult` stores `listsHash` (SHA-256 lowercase hex over the stored
+  rows sorted by kind name then id, each `"KIND\tid\tname\n"`) with the sync state; **`hasUnsyncedListChanges()`** is
+  true when there is no state, no hash, or the current lists hash differently (a rename, create or delete since the
+  last applied sync; a change undone again reads as no change). `TagSyncTriggers` also reads it when a
+  list-change debounce fires (walk fix W1), so a sync's own apply requests no check. Device-walked on the Motorola (2026-11-27).

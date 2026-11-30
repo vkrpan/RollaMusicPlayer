@@ -58,3 +58,15 @@ related: ["[[Modules]]", "[[Playback and queue]]", "[[Playlists]]", "[[Search]]"
   roll back (the queue is never read as fewer IDs). Device (Motorola): 145/145; removing `@Transaction` turns
   `applySync_isAllOrNothing` RED. Two device tests cannot fail on Android 16 (chunking under 32 766 variables; a
   selection the planner masks) and are recorded as such.
+- 2026-11-26 (tag sync phase C, Tasks 2 and 4): no schema change (v8). `TagSyncDao.pendingRows()` returns the rows whose
+  ID lists decode and deletes a damaged row in the same transaction (one rule-only warning); `applySync` drops a damaged
+  row the same way instead of throwing (phase B's roll-back-forever gap closed) and returns `Int?` (null = the lists
+  changed, else the rows it inserted or changed; `FileUpdateQueue` no longer re-upserts unchanged rows).
+  **`completeFileUpdate(expected, fileIds)`** is a compare-and-swap on every column (song, lists, `created_at`) in one
+  `@Transaction`: it deletes the row only if unchanged, and then stores `fileIds` as the file pass would (links,
+  counters) and bumps `file_tags_generation`, so a file-pass read of the old file is dropped; `fileIds = null` (a format
+  that can't take the field) leaves the links. Device (Motorola, 2026-11-26): 153/153; comparing only `song_id` turns
+  `completeFileUpdate_rowChangedMeanwhile_*` and `completeFileUpdate_requeuedLater_*` RED.
+- 2026-11-26 (tag sync phase D, Task 1): **v9** (`MIGRATION_8_9`, schema `9.json`): `ALTER TABLE tag_sync_state ADD
+  COLUMN lists_hash TEXT` (`TagSyncStateEntity.listsHash: String? = null`). Additive; a migrated row has no hash and
+  reads as "sync needed". Device (Motorola, 2026-11-26): 154/154, `MigrationTest.migrate8To9_keepsTheStateRowWithNoHash` included.

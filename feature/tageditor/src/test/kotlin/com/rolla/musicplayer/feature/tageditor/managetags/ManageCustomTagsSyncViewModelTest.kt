@@ -66,6 +66,7 @@ class ManageCustomTagsSyncViewModelTest {
         syncEngine = tagSync.engine,
         tagSyncRepository = tagSync.repository,
         timeZone = { zone },
+        tagSyncNotifier = mockk(relaxed = true),
     ).also {
         createdViewModels += it
         advanceUntilIdle()

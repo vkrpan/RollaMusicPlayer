@@ -2,6 +2,8 @@ package com.rolla.musicplayer.core.sync.di
 
 import android.content.Context
 import android.util.Log
+import com.rolla.musicplayer.core.sync.PeriodicSyncCheck
+import com.rolla.musicplayer.core.sync.WorkManagerPeriodicSyncCheck
 import com.rolla.musicplayer.core.sync.api.TagSyncApi
 import com.rolla.musicplayer.core.sync.api.YpsSyncApi
 import com.rolla.musicplayer.core.sync.net.PcDiscovery
@@ -51,7 +53,7 @@ annotation class SyncScope
  * ([InetAddress.getByName]), the real direct opener ([PinnedHttps.openDirect]), a 3 s connect timeout and a 10 s read
  * timeout. Hilt cannot inject the transport's function-typed seams, hence `@Provides`. Provides the one
  * [SyncPairingStore], on `noBackupFilesDir/tag-sync-pairing.json` so the token is never in a backup, the engine's
- * [SyncClock] and its [SyncScope].
+ * [SyncClock], its [SyncScope] and the WorkManager [PeriodicSyncCheck].
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -86,6 +88,10 @@ object SyncModule {
     @Provides
     @SyncClock
     fun provideSyncClock(): () -> Long = System::currentTimeMillis
+
+    @Provides
+    fun providePeriodicSyncCheck(@ApplicationContext context: Context): PeriodicSyncCheck =
+        WorkManagerPeriodicSyncCheck(context)
 
     /**
      * Lives as long as the app and is never cancelled. The engine runs each sync with `async` and catches every

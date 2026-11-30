@@ -25,8 +25,10 @@ this note is the index by kind. Close an item here and in the Backlog together.
 | Manage tags delete asks consent for, and copies, M4A/WAV/OGG files it can never write | [[feature-tageditor]] | [[Custom tags]] |
 | The System UI resume card is unverified on stock Android and absent on One UI | [[core-media]] | [[One UI has no media resume card]] |
 | After Unpair and pairing again, the first sync is a union: a tag deleted on the phone since its last sync comes back from the PC (a new pairing is a new client with no snapshot; by design of the NTK sync) | [[core-sync]] | [[Custom tags]] |
-| An Import confirmed while a sync is running can be retried by that sync from the old base, so the tags the file lacks become deletions on the PC (stripped from YPS MP3s). Very unlikely with manual syncs; **fix before phase D** adds automatic syncs: run the import and its `clearSyncState` behind the engine's mutex | [[core-sync]], [[feature-tageditor]] | [[2026-11-17-tag-sync-roadmap]] |
-| Phase C must not let a pending file update write back a tag deleted on the phone: deleting a tag leaves pending rows that add its ID, and YPS never sends the phone its own strip (S6). Fix in phase C: Apply never adds an ID absent from the current list | [[core-sync]], [[feature-tageditor]] | [[2026-11-17-tag-sync-roadmap]] |
+| Tag sync's failure log lines (`W TagSync: … failed: <class>`) name the exception class only, and in minified builds (benchmark, release) that name is R8's short name (`sync ended: l`); map it back with the build's `mapping.txt` (tag sync phase D walk) | [[core-sync]] | [[Privacy first, LAN sync only]] |
+| On a Wi-Fi other than home, every automatic check (app start or resume, 5 s after a list change you made, the 15-minute worker) sends a revision poll, a sync attempt and a UDP discovery broadcast onto that network (pinned, no token or tag readable; tag sync phase D, a consequence of "automatic syncs on Wi-Fi only", any Wi-Fi). Fix if wanted: skip the automatic check when the last attempt on this network failed | [[core-sync]] | [[Privacy first, LAN sync only]] |
+| A pending file update whose file can't be copied (Apply's editable copy fails) fails at every Apply and stays pending, so the banner never clears for it (tag sync phase C, Task 1 Minor 5) | [[feature-tageditor]] | [[Custom tags]] |
+| If the library read at the start of a tag delete or Apply throws, the screen stays busy and the uncaught exception crashes the app (`ManageCustomTagsViewModel`, inherited by Apply; phase C final review M6). Fix: guard the read and show "Tracks not updated. They stay pending." | [[feature-tageditor]] | [[Custom tags]] |
 
 ## Performance
 | Issue | Module | Detail |
@@ -40,7 +42,7 @@ this note is the index by kind. Close an item here and in the Backlog together.
 | ------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------- |
 | The per-file write loop (consent, editable copy, API 29 recovery, finalizer) exists three times   | [[feature-tageditor]]               | [[Custom tags]]      |
 | Picker pager sync and empty state duplicated (~40 lines)                                          | [[feature-tageditor]] → [[core-ui]] | [[Custom tags]]      |
-| Absent and undecodable `ROLLA_TAGS` look the same in `RollaTagsFileIo.read`                       | [[core-tagio]]                      | [[ROLLA_TAGS field]] |
+| Absent and undecodable `ROLLA_TAGS` look the same in `RollaTagsFileIo.read`, so a non-JSON value is overwritten by the single editor's save and by tag sync Apply when its diff adds an ID (phase C final review R2). Fix: `read` tells them apart and the writers skip an undecodable file | [[core-tagio]]                      | [[ROLLA_TAGS field]] |
 | No R8 keep rule for `RollaTagsFileIo`'s jaudiotagger logger field                                 | [[core-tagio]]                      | [[Custom tags]]      |
 | The single editor's save-time fresh copy can stay in the cache after a cancellation or IO failure | [[feature-tageditor]]               | [[Custom tags]]      |
 | The release Baseline Profile still lists deleted album-cache classes                              | [[app]]                             | [[baselineprofile]]  |

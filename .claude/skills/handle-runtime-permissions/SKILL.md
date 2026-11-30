@@ -1,12 +1,12 @@
 ---
 name: handle-runtime-permissions
-description: "Step-by-step workflow for requesting and handling the local media permissions RollaMusicPlayer needs — READ_MEDIA_AUDIO on Android 13+, READ_EXTERNAL_STORAGE on older versions — with rationale UI, permanent-denial handling, and a Compose permission gate. Runtime permissions are storage-only; INTERNET (LAN tag sync, :core:sync) is a normal install-time permission."
+description: "Step-by-step workflow for requesting and handling the local media permissions RollaMusicPlayer needs — READ_MEDIA_AUDIO on Android 13+, READ_EXTERNAL_STORAGE on older versions — with rationale UI, permanent-denial handling, and a Compose permission gate. The gate is storage-only; INTERNET and ACCESS_NETWORK_STATE (LAN tag sync, :core:sync) are normal install-time permissions, and POST_NOTIFICATIONS (13+) is asked after a pairing, outside this gate."
 ---
 
 # Skill: Handle Runtime Permissions
 
 ## Overview
-A workflow for correctly requesting the only runtime permission RollaMusicPlayer needs: read access to local audio. The required permission differs by Android version (READ_MEDIA_AUDIO on API 33+, READ_EXTERNAL_STORAGE below), so this skill centralizes that branching, shows a rationale before requesting, handles permanent denial gracefully (route to Settings), and gates the library UI on the granted state. The only runtime permission is storage access; `INTERNET` (declared by `:core:sync` for LAN tag sync only) is granted at install and never requested.
+A workflow for correctly requesting the only runtime permission RollaMusicPlayer needs: read access to local audio. The required permission differs by Android version (READ_MEDIA_AUDIO on API 33+, READ_EXTERNAL_STORAGE below), so this skill centralizes that branching, shows a rationale before requesting, handles permanent denial gracefully (route to Settings), and gates the library UI on the granted state. This gate covers storage access only; `INTERNET` and `ACCESS_NETWORK_STATE` (declared by `:core:sync` for LAN tag sync only) are granted at install and never requested. The one other runtime permission, `POST_NOTIFICATIONS` (Android 13+, declared by `:core:sync` for tag sync's file-update notification), is asked once after a successful pairing (`PairingHandBack` in `MainActivity.kt`); a denial only means no notification.
 
 ## When to Use
 - First launch / before the first media scan

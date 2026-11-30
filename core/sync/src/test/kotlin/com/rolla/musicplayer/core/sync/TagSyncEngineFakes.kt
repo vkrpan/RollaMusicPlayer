@@ -4,6 +4,7 @@ import com.rolla.musicplayer.core.data.repository.ApplySyncResult
 import com.rolla.musicplayer.core.data.repository.CustomTagNameResult
 import com.rolla.musicplayer.core.data.repository.CustomTagRepository
 import com.rolla.musicplayer.core.data.repository.ImportClash
+import com.rolla.musicplayer.core.data.repository.PendingFileUpdate
 import com.rolla.musicplayer.core.data.repository.TagSyncRepository
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagIds
@@ -78,7 +79,7 @@ data class ApplyCall(
 
 /**
  * The compare-and-swap of the real repository, in memory: applies only when the phone's lists still equal what was
- * sent. [invalid] answers [ApplySyncResult.InvalidLists]; [applyFailure] throws (the real DAO's damaged pending row).
+ * sent. [invalid] answers [ApplySyncResult.InvalidLists]; [applyFailure] throws (a failure in the real DAO).
  */
 class FakeTagSyncRepository(private val phone: FakePhoneLists, private val log: EventLog) : TagSyncRepository {
     private val state = MutableStateFlow<TagSyncState?>(null)
@@ -89,6 +90,9 @@ class FakeTagSyncRepository(private val phone: FakePhoneLists, private val log: 
     var clearFailure: Exception? = null
     var clears = 0
 
+    /** What an applied answer reports as [ApplySyncResult.Applied.queuedSongs]. */
+    var queuedSongs = 0
+
     /** Runs inside [applySyncResult] before the compare-and-swap: the user acting while the answer is applied. */
     var beforeApply: (Int) -> Unit = {}
 
@@ -98,11 +102,23 @@ class FakeTagSyncRepository(private val phone: FakePhoneLists, private val log: 
 
     override fun observeState(): Flow<TagSyncState?> = state
 
-    override fun observePendingFileUpdateCount(): Flow<Int> = error("not used")
+    /** The whole file-update queue's row count (the banner's N). */
+    val pendingCount = MutableStateFlow(0)
+
+    override fun observePendingFileUpdateCount(): Flow<Int> = pendingCount
 
     override suspend fun state(): TagSyncState? {
         stateFailure?.let { throw it }
         return state.value
+    }
+
+    /** What [hasUnsyncedListChanges] answers; [unsyncedFailure] makes it throw instead. */
+    var unsyncedListChanges = false
+    var unsyncedFailure: Exception? = null
+
+    override suspend fun hasUnsyncedListChanges(): Boolean {
+        unsyncedFailure?.let { throw it }
+        return unsyncedListChanges
     }
 
     override suspend fun applySyncResult(
@@ -124,10 +140,17 @@ class FakeTagSyncRepository(private val phone: FakePhoneLists, private val log: 
                 phone.lists = merged
                 state.value = TagSyncState(revision = revision, lastSyncedAt = now, lastNewCount = newCount)
                 log.add("apply")
-                ApplySyncResult.Applied(newCount)
+                ApplySyncResult.Applied(newCount, queuedSongs)
             }
         }
     }
+
+    override suspend fun pendingFileUpdates(): List<PendingFileUpdate> = error("not used")
+
+    override suspend fun isFileUpdatePending(update: PendingFileUpdate): Boolean = error("not used")
+
+    override suspend fun completeFileUpdate(update: PendingFileUpdate, fileIds: CustomTagIds?): Boolean =
+        error("not used")
 
     override suspend fun clearSyncState() {
         clears++
@@ -199,8 +222,24 @@ class FakeTagSyncApi : TagSyncApi {
     var onSync: suspend (call: SyncCall, n: Int) -> ApiResult<SyncResponse> = { _, _ -> ApiResult.ServerError }
     var onPair: suspend (call: PairCall) -> ApiResult<PairingResponse> = { ApiResult.ServerError }
 
-    override suspend fun revision(endpoint: SyncEndpoint, token: String): ApiResult<RevisionResponse> =
-        error("not used")
+    /** Every `GET /tags/revision` as the engine sent it (endpoint and token). */
+    val revisionCalls = mutableListOf<Pair<SyncEndpoint, String>>()
+
+    /** What `GET /tags/revision` answers. */
+    var revisionResult: ApiResult<RevisionResponse> = ApiResult.ServerError
+
+    /** When set, the poll waits for it first, so a test can act while the poll is in flight. */
+    var revisionGate: CompletableDeferred<Unit>? = null
+
+    /** When set, the poll throws it (a bug past the API's own mapping). */
+    var revisionFailure: Exception? = null
+
+    override suspend fun revision(endpoint: SyncEndpoint, token: String): ApiResult<RevisionResponse> {
+        revisionCalls += endpoint to token
+        revisionGate?.await()
+        revisionFailure?.let { throw it }
+        return revisionResult
+    }
 
     override suspend fun sync(endpoint: SyncEndpoint, token: String, request: SyncRequest): ApiResult<SyncResponse> {
         val call = SyncCall(endpoint, token, request)

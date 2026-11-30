@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rolla.musicplayer.core.designsystem.component.ContentPanel
 import com.rolla.musicplayer.core.designsystem.component.InsetDivider
@@ -88,9 +89,9 @@ import kotlinx.coroutines.flow.filter
  * Stateful entry point for Manage tags (custom tags phase 3). It resolves the delete's write-permission prompts as the
  * tag editor routes do: [ManageCustomTagsUiState.consentRequest] through `MediaWriteRequester.ensureWritable` (one
  * prompt for every file carrying the entry) and API 29's [ManageCustomTagsUiState.recoveryRequest] through
- * `recoverAndRetry`. While a delete runs ([ManageCustomTagsUiState.isBusy]) the screen cannot be left (see
- * [ManageCustomTagsScreen]); the navigate-up callback also checks the live state, so a tap queued as the delete starts
- * cannot slip through either.
+ * `recoverAndRetry`. While a delete or an Apply runs ([ManageCustomTagsUiState.isBusy]) the screen cannot be left (see
+ * [ManageCustomTagsScreen]); the navigate-up callback also checks the live state, so a tap queued as either starts
+ * cannot slip through.
  *
  * The ⋮'s Export opens the system save prompt (`CreateDocument("application/json")`, suggesting `rolla-tags.json`) and
  * Import the open prompt (`OpenDocument` for `application/json` or `text/plain`); the chosen document goes to
@@ -99,6 +100,9 @@ import kotlinx.coroutines.flow.filter
  *
  * The ⋮'s "Pair with PC" calls [onPairWithPcClick] (the host pushes the pairing screen, which hands its "Paired with
  * your PC" back through this entry's saved state; see [MANAGE_TAGS_MESSAGE_KEY]); not while the screen is busy.
+ *
+ * The file-update banner's "Apply" ([ManageCustomTagsViewModel.onApplyClick]) asks for its write consent through the
+ * same [ManageCustomTagsUiState.consentRequest] and [ManageCustomTagsUiState.recoveryRequest] effects as the delete.
  */
 // LongMethod: the two consent effects, the busy guard and the screen's event wiring, one flow.
 @Suppress("LongMethod")
@@ -111,6 +115,12 @@ fun ManageCustomTagsRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val requester = rememberMediaWriteRequester()
+
+    // While resumed, the banner shows, so a sync that queues file updates posts no notification.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onForegroundChanged(true)
+        onPauseOrDispose { viewModel.onForegroundChanged(false) }
+    }
 
     LaunchedEffect(uiState.consentRequest) {
         val uris = uiState.consentRequest
@@ -168,31 +178,35 @@ fun ManageCustomTagsRoute(
         onUnpairClick = remember(viewModel) { viewModel::onUnpairClick },
         onUnpairConfirm = remember(viewModel) { viewModel::onUnpairConfirm },
         onUnpairDismiss = remember(viewModel) { viewModel::onUnpairDismiss },
+        onApplyClick = remember(viewModel) { viewModel::onApplyClick },
         modifier = modifier,
     )
 }
 
 /**
- * Manage tags: `OneUiDetailTopBar` "Manage tags" with a ⋮ (Export, Import, and tag sync's items: see [ManageMenu]),
- * tag sync's status line ([ManageCustomTagsUiState.syncStatus], when there is one), the "Tags" · "Subtags" tab row over
- * a two-page pager, and on each page, inside a [ContentPanel], its search field, a "New tag"/"New subtag" row and the
- * entries the page's query matches ([filterCustomTags]; the ViewModel keeps only the query). Each entry shows its name
- * (wrapping, never ellipsized) over "N tracks"; tapping it renames it, and its ⋮ offers Rename and Delete. An empty
- * list says "No tags yet"/"No subtags yet", a query that matches nothing "No matches".
+ * Manage tags: `OneUiDetailTopBar` "Manage tags" with a ⋮ (Export, Import, and tag sync's items: see [ManageMenu]), tag
+ * sync's status line ([ManageCustomTagsUiState.syncStatus], when there is one), tag sync's file-update banner
+ * ([FileUpdateBanner]: "Update N tracks for synced tag changes" and "Apply", while
+ * [ManageCustomTagsUiState.pendingFileUpdateCount] > 0, not busy and no sync running), the "Tags" · "Subtags" tab row
+ * over a two-page pager, and on each page, inside a [ContentPanel], its search field, a "New tag"/"New subtag" row and
+ * the entries the page's query matches ([filterCustomTags]; the ViewModel keeps only the query). Each entry shows its
+ * name (wrapping, never ellipsized) over "N tracks"; tapping it renames it, and its ⋮ offers Rename and Delete. An
+ * empty list says "No tags yet"/"No subtags yet", a query that matches nothing "No matches".
  *
- * Dialogs, all driven by [uiState]: the name dialog ([ManageCustomTagsUiState.nameDialog]; "Rename tag"/"Rename
- * subtag" with "Rename" while [ManageCustomTagsUiState.renaming], else phase 2's "New tag"/"New subtag" with "Create"),
- * and the delete confirmation ("Delete "Hard"?", with the body "Remove "Hard" from 3 tracks?" only when tracks carry
- * it), and the import confirmation ([ManageCustomTagsUiState.importConfirm]: "Replace your tags?", the replace line
- * and any clash lines, "Cancel" and "Import"), and "Unpair from the PC?"
- * ([ManageCustomTagsUiState.isUnpairConfirmOpen]: "Tags stay on this phone.", "Cancel" and "Unpair"). A running
- * sync never blocks the screen: only its ⋮ item shows a progress ring. While the delete's files are written, a
- * progress line sits above the tabs; [ManageCustomTagsUiState.message] ("Updated X of N tracks.", the export and
- * import results, "Paired with your PC") shows as a snackbar, then [onDismissMessage].
+ * Dialogs, all driven by [uiState]: the name dialog ([ManageCustomTagsUiState.nameDialog]; "Rename tag"/"Rename subtag"
+ * with "Rename" while [ManageCustomTagsUiState.renaming], else phase 2's "New tag"/"New subtag" with "Create"), and the
+ * delete confirmation ("Delete "Hard"?", with the body "Remove "Hard" from 3 tracks?" only when tracks carry it), and
+ * the import confirmation ([ManageCustomTagsUiState.importConfirm]: "Replace your tags?", the replace line and any
+ * clash lines, "Cancel" and "Import"), and "Unpair from the PC?" ([ManageCustomTagsUiState.isUnpairConfirmOpen]: "Tags
+ * stay on this phone. Tags you deleted here since the last sync may come back if you pair again.", "Cancel" and
+ * "Unpair"). A running sync never blocks the screen: only its ⋮ item shows a progress ring. While the delete's (or
+ * Apply's) files are written, a progress line sits above the tabs; [ManageCustomTagsUiState.message] ("Updated X of N
+ * tracks.", Apply's results, the export and import results, "Paired with your PC") shows as a snackbar, then
+ * [onDismissMessage].
  *
- * While [ManageCustomTagsUiState.isBusy] the screen cannot be left, so the delete's per-file loop, an export's write or
- * an import is never cancelled mid-way (files rewritten but never re-indexed, a half-written document): system Back is
- * swallowed by a [BackHandler] and the bar's Navigate up and ⋮ are disabled.
+ * While [ManageCustomTagsUiState.isBusy] the screen cannot be left, so the delete's or Apply's per-file loop, an
+ * export's write or an import is never cancelled mid-way (files rewritten but never re-indexed, a half-written
+ * document): system Back is swallowed by a [BackHandler] and the bar's Navigate up and ⋮ are disabled.
  *
  * The page and its search sync like the picker's: the owner holds [ManageCustomTagsUiState.page], a tab tap or the
  * page the pager rests on reports through [onPageChange], and each later change of the page moves the pager there.
@@ -226,6 +240,7 @@ fun ManageCustomTagsScreen(
     onUnpairClick: () -> Unit,
     onUnpairConfirm: () -> Unit,
     onUnpairDismiss: () -> Unit,
+    onApplyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -272,6 +287,11 @@ fun ManageCustomTagsScreen(
                 .fillMaxSize(),
         ) {
             uiState.syncStatus?.let { SyncStatusLine(text = it) }
+            // Hidden while busy (a delete or an Apply shows its progress line instead) and while a sync runs (it may
+            // change the queue); Apply would be ignored either way.
+            if (uiState.pendingFileUpdateCount > 0 && !uiState.isBusy && !uiState.isSyncing) {
+                FileUpdateBanner(count = uiState.pendingFileUpdateCount, onApplyClick = onApplyClick)
+            }
             uiState.progress?.let { DeleteProgress(progress = it) }
             ManageTabsAndPager(
                 uiState = uiState,
@@ -309,7 +329,7 @@ fun ManageCustomTagsScreen(
     }
 }
 
-/** The delete's files done of its total, inset like the list rows. */
+/** The delete's (or Apply's) files done of its total, inset like the list rows. */
 @Composable
 private fun DeleteProgress(progress: BatchProgress) {
     BatchSaveProgress(
@@ -657,7 +677,11 @@ private fun PreviewManageCustomTagsScreenDeleting() {
 @Composable
 private fun PreviewManageCustomTagsScreenSynced() {
     PreviewManageCustomTags(
-        uiState = previewUiState().copy(isPaired = true, syncStatus = "Last synced 14:32 · 2 new tags"),
+        uiState = previewUiState().copy(
+            isPaired = true,
+            syncStatus = "Last synced 14:32 · 2 new tags",
+            pendingFileUpdateCount = 14,
+        ),
     )
 }
 
@@ -695,6 +719,7 @@ private fun PreviewManageCustomTags(uiState: ManageCustomTagsUiState) {
             onUnpairClick = {},
             onUnpairConfirm = {},
             onUnpairDismiss = {},
+            onApplyClick = {},
         )
     }
 }

@@ -17,16 +17,28 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
 - [ ] **Tag sync with the PC** (NTK rollout step 3; [[2026-11-17-tag-sync-roadmap]]), branch `feat/tag-sync` from
   `feat/oneui-redesign`. Phase A (network foundation, [[core-sync]]) committed `2eff352` (2026-11-18). Phase B (pair and
   sync by hand: Room v8 queue, `TagSyncRepository`, `TagSyncEngine`, pairing screen, Manage tags menu and status line)
-  built, reviewed and walked by the user with the real PC on the Motorola (2026-11-18), waiting for the user's commit.
-  Next: the phase C plan (file updates: the banner, Apply with consent, the notification). Carried into phase C:
-  - Apply reads each file fresh and writes `(inFile − removed) ∪ added` (Room links can lag a file changed outside the
-    app until the rescan).
-  - Apply never adds an ID absent from the current list (a tag deleted on the phone after its pending row was queued must
-    not come back; YPS never sends the phone its own strip) — [[Known Issues]].
-  - A damaged pending row makes every sync roll back by design; phase C needs a recovery path (drop the row, report it).
+  built, reviewed and walked by the user with the real PC on the Motorola (2026-11-18), committed `5a99b72`. Phase C
+  (file updates: the banner, Apply with consent, the notification; [[2026-11-19-tag-sync-phaseC-file-updates]]) built,
+  reviewed, device-tested (Room 153/153) and walked by the user with a real strip from YPS (2026-11-26), **uncommitted**:
+  the user commits after phases C and D are both complete (stage by name; leave `docs/design/calibration/` out). Phase C
+  closed: Apply reads each file fresh and writes `(inFile − removed) ∪ (added ∩ known)`; a damaged pending row is
+  dropped with a warning; an import while paired runs under the engine's lock. Phase D (automatic syncs on Wi-Fi only,
+  the user's ruling 2026-11-26; [[2026-11-26-tag-sync-phaseD-automatic-sync]]; Room v9, `ACCESS_NETWORK_STATE`): Tasks
+  1–4 built and reviewed, final review and fix wave done (2026-11-26); device gate passed (Room 154/154, widget on
+  WorkManager 2.10.1, `tag-sync-check` in jobscheduler) and the owner's walk with the real PC passed (2026-11-27), after
+  walk fix W1 ([[2026-11-26-tag-sync-phaseD-automatic-sync rulings]]). **Uncommitted, complete: waiting for the
+  user's commit of phases C and D.** Follow-ups: the 20 deferred minors in that rulings note (none user-visible);
+  optional device check of the notification ask at the next pairing.
+  Carried into phase D:
+  - Phase D's triggers must share `TagSyncEngine.runExclusive` (not reentrant) and keep the paired import's lock.
+  - ~~Notification on Android 13+ needs `POST_NOTIFICATIONS`~~ done 2026-11-26: declared and asked after a pairing
+    ([[The app asks for notification permission after pairing]]); the ask is device-verified at the next pairing.
+  - Pairing's first sync may post the notification while Pair with PC covers Manage tags (API ≤ 32 only; product call).
+  - The paired import waits for a running sync with no progress line (phase C Task 5 Minor 2).
   - A cancelled HTTPS exchange is not interrupted (no overall deadline).
-  - Cross-system (hub): YPS `--pairing-code` prints the fingerprint ungrouped while the phone shows groups of 4; the
-    sync request carries no client counters.
+  - Cross-system (hub): the sync request carries no client counters. ~~YPS `--pairing-code` prints the fingerprint
+    ungrouped while the phone shows groups of 4~~ resolved by YPS KI-29 (YPS `6f37136`, committed, deployed and pushed
+    2026-11-24: 16 groups of 4, as the pairing screen shows it).
   - Host names go to the system resolver before the private-address check; with Android Private DNS (strict) a typed
     name like `pc.lan` reaches a public resolver. Store the discovered literal at pairing; resolve a name only when the
     owner typed one (final review m4).

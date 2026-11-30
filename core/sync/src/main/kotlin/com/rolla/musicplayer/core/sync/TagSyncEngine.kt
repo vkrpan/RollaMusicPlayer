@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,7 +43,8 @@ import javax.inject.Singleton
  *
  * - **Single flight:** [syncNow] called while a sync runs joins that run and returns its outcome; the run lives in the
  *   app-long [scope], so a caller that goes away (a closed screen) never abandons an answer the PC already merged.
- *   [pair] and [unpair] wait behind a running sync (one [Mutex] serialises runs, pairing and unpairing).
+ *   [pair], [unpair] and [runExclusive] wait behind a running sync (one [Mutex] serialises runs, pairing, unpairing
+ *   and [runExclusive]'s blocks).
  * - **Compare-and-swap:** the answer is applied only if the phone's lists still equal what was sent; when they changed,
  *   the sync is sent again from a fresh export with the **same** base revision (the phone has not merged anything),
  *   at most [MAX_ATTEMPTS] times in all.
@@ -54,10 +56,14 @@ import javax.inject.Singleton
  * failure of this phone's own store, or any other unexpected failure inside a sync run, maps to
  * [SyncOutcome.Rejected]). Once the PC issued a token, [pair] saves it and clears the old sync state even if its caller
  * is cancelled. Only outcome kinds and exception class names are logged, never a host, a fingerprint, a token, a
- * pairing code or an exception message.
+ * pairing code or an exception message. Each run's outcome (one per run, however many callers joined it) goes to
+ * [onSyncEnded], the [TagSyncNotifier] in this module, with the file-update queue's count when the run queued any; a
+ * failure there never fails the sync.
  */
 @Singleton
-@Suppress("LongParameterList") // The engine's collaborators plus its test seams (clock, scope, model name, log).
+// LongParameterList: the engine's collaborators plus its test seams (clock, scope, model name, log). TooManyFunctions:
+// one public entry per sync use (sync, pair, unpair, runExclusive) plus the run's steps.
+@Suppress("LongParameterList", "TooManyFunctions")
 class TagSyncEngine internal constructor(
     private val api: TagSyncApi,
     private val discovery: PcDiscovery,
@@ -68,6 +74,7 @@ class TagSyncEngine internal constructor(
     private val scope: CoroutineScope,
     private val deviceModel: String?,
     private val log: (String) -> Unit,
+    private val onSyncEnded: (SyncOutcome, Int) -> Unit,
 ) {
 
     @Inject
@@ -79,9 +86,12 @@ class TagSyncEngine internal constructor(
         sync: TagSyncRepository,
         @SyncClock clock: () -> Long,
         @SyncScope scope: CoroutineScope,
-    ) : this(api, discovery, store, tags, sync, clock, scope, Build.MODEL, { Log.w(LOG_TAG, it) })
+        notifier: TagSyncNotifier,
+    ) : this(
+        api, discovery, store, tags, sync, clock, scope, Build.MODEL, { Log.w(LOG_TAG, it) }, notifier::onSyncEnded,
+    )
 
-    /** Serialises sync runs, [pair] and [unpair]. */
+    /** Serialises sync runs, [pair], [unpair] and [runExclusive]. */
     private val mutex = Mutex()
 
     /** Guards [inFlight]: joining or starting a run is one step. */
@@ -109,6 +119,31 @@ class TagSyncEngine internal constructor(
     /** Syncs now, or joins the sync that is already running, and returns how it ended. */
     suspend fun syncNow(): SyncOutcome = joinOrStart().await()
 
+    /**
+     * One automatic check, the automatic triggers' only entry; null when nothing was needed or the phone is not
+     * paired. Not paired: nothing goes out and [lastOutcome] is untouched. No sync state yet, or lists changed since
+     * the last applied sync: [syncNow]. Otherwise it polls the PC's revision (a read, outside the lock): the same
+     * revision means up to date, and clears only the outcome it saw before polling, never a newer one; any other
+     * answer runs [syncNow], which maps every failure. A failure reading this phone's own store counts as "sync
+     * needed". Must not be called inside [runExclusive] (the lock is not reentrant).
+     */
+    @Suppress("ReturnCount") // One guard clause per step of the check reads clearer than a nested chain.
+    suspend fun syncIfNeeded(): SyncOutcome? {
+        val pairing = guarded("reading the pairing") { store.load() }.getOrElse { return syncNow() } ?: return null
+        val state = guarded("reading the sync state") { sync.state() }.getOrElse { return syncNow() }
+        if (state == null || guarded("comparing the lists") { sync.hasUnsyncedListChanges() }.getOrDefault(true)) {
+            return syncNow()
+        }
+        val seen = last.value
+        val poll = guarded("polling the revision") { api.revision(pairing.endpoint, pairing.token) }
+            .getOrElse { return syncNow() }
+        if (poll is ApiResult.Ok && poll.value.revision == state.revision) {
+            last.compareAndSet(seen, null)
+            return null
+        }
+        return syncNow()
+    }
+
     private fun joinOrStart(): Deferred<SyncOutcome> = synchronized(flightLock) {
         inFlight?.takeIf { it.isActive } ?: scope.async {
             syncing.value = true
@@ -117,7 +152,7 @@ class TagSyncEngine internal constructor(
                 // it as Rejected for every joined caller, instead of an exception rethrown by each await().
                 mutex.withLock {
                     guarded("the sync") { runSync() }.getOrDefault(SyncOutcome.Rejected).also { last.value = it }
-                }
+                }.also { notifyEnded(it) }
             } finally {
                 syncing.value = false
             }
@@ -151,6 +186,14 @@ class TagSyncEngine internal constructor(
             last.value = null
         }
     }
+
+    /**
+     * Runs [block] while no sync, pairing or unpairing runs: it waits for a running one to end, and one requested
+     * meanwhile starts only after [block] returns. Manage tags' Apply writes each file and its links inside it, so sync
+     * never plans between the two. [block] must not call [syncNow], [pair], [unpair] or [runExclusive] (the lock is
+     * not reentrant).
+     */
+    suspend fun <T> runExclusive(block: suspend () -> T): T = mutex.withLock { block() }
 
     // ------------------------------------------------------------------------------------------------------ sync
 
@@ -198,7 +241,8 @@ class TagSyncEngine internal constructor(
             sync.applySyncResult(sent, answer.lists, answer.counters.toIds(), answer.revision, answer.fileOps, now)
         }.getOrNull()
         return when (applied) {
-            is ApplySyncResult.Applied -> SyncOutcome.Synced(newCount = applied.newCount, at = now)
+            is ApplySyncResult.Applied ->
+                SyncOutcome.Synced(newCount = applied.newCount, at = now, queuedSongs = applied.queuedSongs)
             ApplySyncResult.ListsChanged -> {
                 run.attempts++
                 if (run.attempts >= MAX_ATTEMPTS) SyncOutcome.PcBusy else null
@@ -290,6 +334,18 @@ class TagSyncEngine internal constructor(
     }
 
     // ---------------------------------------------------------------------------------------------------- helpers
+
+    /**
+     * Hands the run's [outcome] to [onSyncEnded] with the whole file-update queue's count (the banner's N) when the run
+     * queued any, else 0. A failure there, reading the count or in the notifier, is logged by class name and never
+     * fails the sync: every joined caller still gets the outcome.
+     */
+    private suspend fun notifyEnded(outcome: SyncOutcome) {
+        guarded("notifying") {
+            val queued = (outcome as? SyncOutcome.Synced)?.queuedSongs ?: 0
+            onSyncEnded(outcome, if (queued > 0) sync.observePendingFileUpdateCount().first() else 0)
+        }
+    }
 
     /**
      * Runs a call into this phone's own store; any failure but cancellation is logged by class name and returned as

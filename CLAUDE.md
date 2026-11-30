@@ -130,7 +130,7 @@ them in shell commands.
 2. **Local Data Only**: All data persistence uses local storage (Room database, DataStore, file system)
 3. **Zero External Communication**: No analytics, crash reporting to external services, cloud services or online lookups
 4. **Privacy by Design**: User data never leaves the device, except the tag lists sent to the user's own paired PC
-5. **Minimal Permissions**: READ_MEDIA_AUDIO (Android 13+) or READ_EXTERNAL_STORAGE (older versions); INTERNET, for LAN tag sync with the paired PC only (`:core:sync`)
+5. **Minimal Permissions**: READ_MEDIA_AUDIO (Android 13+) or READ_EXTERNAL_STORAGE (older versions); INTERNET, for LAN tag sync with the paired PC only (`:core:sync`); ACCESS_NETWORK_STATE (install-time), so automatic tag syncs run on Wi-Fi only and WorkManager can wait for an unmetered network (tag sync phase D); POST_NOTIFICATIONS (Android 13+), for tag sync's file-update notification, asked after a pairing
 
 ### Data Storage Strategy
 
@@ -143,7 +143,8 @@ them in shell commands.
   (`SongArtworkCache`, `cacheDir/song_art`); albums, artists and folders have no artwork and show the placeholder
 - **Custom tags**: a track's tag and subtag IDs live in its own file's `ROLLA_TAGS` field (MP3, FLAC; M4A
   read-only); the two lists, per-list ID counters and the song links are in Room (v6; v7 adds a per-row read
-  generation; v8 adds the tag sync state and the per-song file-update queue), rebuilt from the files by the library scan
+  generation; v8 adds the tag sync state and the per-song file-update queue; v9 adds a hash of the lists last synced),
+  rebuilt from the files by the library scan
 - **Playback State**: The queue, current track, position, shuffle order and repeat mode are saved in Room (v5 `playback_queue`/`playback_state`) and restored, paused, on the next start; Play from a headset or Bluetooth resumes them without opening the app. A System UI media card that keeps the saved track after the process has died, with a Play that resumes the queue the same way, is designed for the stock-Android System UI (AOSP `MediaResumeListener`) and is **not yet device-verified** (`PlaybackService` is a `MediaLibraryService`; no library is browsable). On Samsung One UI (SM-S901B, Android 14) it is not delivered, because One UI never adds new apps to its media resume list, so on that phone the card disappears when the process dies
 
 ### Technical Implications
@@ -287,7 +288,7 @@ One UI redesign in Phases 1–7 (2026-10-06 to 2026-11-04). See `docs/08 Project
 - **Network**: LAN tag sync with the paired PC only (planned); every other feature works without connectivity
 - **Privacy**: No analytics, no crash reporting to external services, no data collection
 - **Local Storage**: All data stored on device; efficient caching and indexing strategies
-- **Permissions**: READ_MEDIA_AUDIO (Android 13+), READ_EXTERNAL_STORAGE (older versions) - storage only
+- **Permissions**: READ_MEDIA_AUDIO (Android 13+), READ_EXTERNAL_STORAGE (older versions); POST_NOTIFICATIONS (13+) for tag sync's notification only; INTERNET and ACCESS_NETWORK_STATE (install-time) for LAN tag sync only
 - **Scoped Storage**: Handle Android 10+ storage restrictions properly
 - **Battery Optimization**: Proper service lifecycle management for background playback
 - **Memory Management**: Efficient bitmap loading for artwork from the per-track cache

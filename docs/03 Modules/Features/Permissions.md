@@ -14,6 +14,9 @@ related: ["[[Features]]", "[[Offline and privacy first]]", "[[core-permissions]]
 - **Flow:** a rationale first, then the system dialog; a permanent denial routes to Settings.
 - **Where:** a Compose gate wraps Home's pager. Losing access clears the selection.
 - **Write access** for tag edits is asked at the moment of writing, per SDK ([[Tag writes go through a cache copy]]).
-- **`INTERNET`:** not held today. The planned LAN tag sync adds it (a normal, install-time permission; no prompt).
-  No other network permission ([[Privacy first, LAN sync only]]).
+- **Network (install-time, no prompt), LAN tag sync only, declared by [[core-sync]]:** `INTERNET` (tag sync phase A,
+  2026-11-17) and `ACCESS_NETWORK_STATE` (phase D, 2026-11-26: automatic syncs on Wi-Fi only, WorkManager's unmetered
+  constraint). No other network permission ([[Privacy first, LAN sync only]]).
+- **`POST_NOTIFICATIONS`** (13+): asked once after a pairing, outside the gate
+  ([[The app asks for notification permission after pairing]]).
 - **Module:** [[core-permissions]]. **Owner:** [[permissions-agent]].

@@ -14,8 +14,24 @@ import java.util.SortedSet
  */
 internal object FileUpdateQueue {
 
-    /** The rows to upsert and the song IDs whose rows to delete. */
+    /**
+     * The rows to upsert, each one new or changed (so their number is the batch's queued songs), and the song IDs
+     * whose rows to delete.
+     */
     data class Writes(val upserts: List<SyncFileUpdateEntity>, val deletes: List<String>)
+
+    /** [valid]: the rows whose ID lists decode, in their order; [damaged]: the song IDs of the rows that don't. */
+    data class Decoded(val valid: List<SyncFileUpdateEntity>, val damaged: List<String>)
+
+    /**
+     * Sets apart the rows whose ID lists [SyncFileUpdateEntity.toDiff] can't decode. Such a row is never read as
+     * fewer IDs (the queue drives file writes) and never thrown (it would fail every sync and every Apply): the DAO
+     * deletes it.
+     */
+    fun decode(rows: List<SyncFileUpdateEntity>): Decoded {
+        val (valid, damaged) = rows.partition { it.decodes() }
+        return Decoded(valid = valid, damaged = damaged.map { it.songId })
+    }
 
     /** Each kind's op `from`s; a kind without ops is absent. */
     fun fromsByKind(ops: List<FileOp>): Map<CustomTagKind, Set<Long>> =
@@ -39,9 +55,10 @@ internal object FileUpdateQueue {
 
     /**
      * Plans [ops] for the affected songs, the keys of [links] (each song's current links, [CustomTagIds.EMPTY] for
-     * none), composed onto their [pendingRows]: every planned diff becomes a row to upsert (a new row created at
-     * [now], an updated one keeping its `created_at`), and every affected song with a pending row the plan dropped
-     * (its diff cancelled out) a row to delete. Pending rows of songs not in [links] are left alone.
+     * none), composed onto their [pendingRows]: every planned diff that differs from the song's pending row becomes a
+     * row to upsert (a new row created at [now], an updated one keeping its `created_at`; a plan equal to the pending
+     * row is left alone), and every affected song with a pending row the plan dropped (its diff cancelled out) a row
+     * to delete. Pending rows of songs not in [links] are left alone. [pendingRows] must all decode ([decode]).
      */
     fun writes(
         ops: List<FileOp>,
@@ -52,11 +69,18 @@ internal object FileUpdateQueue {
         val affectedRows = pendingRows.filterKeys { it in links }
         val planned = TagFileUpdatePlanner.plan(ops, links, affectedRows.mapValues { (_, row) -> row.toDiff() })
         return Writes(
-            upserts = planned.values.sortedBy { it.songId }.map { diff ->
-                SyncFileUpdateEntity.of(diff, createdAt = affectedRows[diff.songId]?.createdAt ?: now)
-            },
+            upserts = planned.values.sortedBy { it.songId }
+                .map { diff -> SyncFileUpdateEntity.of(diff, createdAt = affectedRows[diff.songId]?.createdAt ?: now) }
+                .filter { row -> row != affectedRows[row.songId] },
             deletes = affectedRows.keys.filter { it !in planned }.sorted(),
         )
+    }
+
+    private fun SyncFileUpdateEntity.decodes(): Boolean = try {
+        toDiff()
+        true
+    } catch (ignored: NumberFormatException) {
+        false
     }
 
     private fun CustomTagIds.of(kind: CustomTagKind): Set<Long> = when (kind) {

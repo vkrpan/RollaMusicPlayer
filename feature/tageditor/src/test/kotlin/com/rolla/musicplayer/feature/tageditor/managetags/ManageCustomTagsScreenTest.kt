@@ -325,8 +325,10 @@ class ManageCustomTagsScreenTest {
         composeRule.onNodeWithText("Unpair").assertIsDisplayed()
     }
 
-    // "Unpair" opens "Unpair from the PC?" with "Tags stay on this phone."; Cancel closes it, its Unpair confirms.
-    // Stub: no dialog → title missing → RED.
+    // "Unpair" opens "Unpair from the PC?" with the body "Tags stay on this phone. Tags you deleted here since the last
+    // sync may come back if you pair again." (the re-pair limitation: a new pairing's first sync is a union); Cancel
+    // closes it, its Unpair confirms. Stub: no dialog → title missing → RED. Mutation: the old body "Tags stay on this
+    // phone." → the body missing → RED.
     @Test
     fun unpair_confirmDialog() {
         val harness = Harness(listsState().copy(isPaired = true, syncStatus = "Last synced 14:32"))
@@ -336,7 +338,9 @@ class ManageCustomTagsScreenTest {
         composeRule.onNodeWithText("Unpair").performClick()
         assertEquals("the item asks first", 1, harness.unpairClicks)
         composeRule.onNodeWithText("Unpair from the PC?").assertIsDisplayed()
-        composeRule.onNodeWithText("Tags stay on this phone.").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Tags stay on this phone. Tags you deleted here since the last sync may come back if you pair again.",
+        ).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals("Cancel dismisses", 1, harness.unpairDismisses)
         composeRule.onNodeWithText("Unpair from the PC?").assertDoesNotExist()
@@ -345,6 +349,51 @@ class ManageCustomTagsScreenTest {
         composeRule.onNode(hasText("Unpair") and hasAnyAncestor(isDialog())).performClick()
         assertEquals("the dialog's Unpair confirms", 1, harness.unpairConfirms)
         composeRule.onNodeWithText("Unpair from the PC?").assertDoesNotExist()
+    }
+
+    // Tag sync phase C: while files have queued updates, a banner above the tabs says how many, with an "Apply"
+    // action ("1 track" for one). It is hidden while the screen is busy (a delete running) and when nothing is
+    // pending. Stub: no banner → RED. Mutations: show it while busy → found → RED; "1 tracks" → RED.
+    @Test
+    fun fileUpdateBanner_countAndApply_hiddenWhileBusy() {
+        val harness = Harness(
+            listsState().copy(isPaired = true, syncStatus = "Last synced 14:32", pendingFileUpdateCount = 14),
+        )
+        setScreen(harness)
+
+        val banner = composeRule.onNodeWithText("Update 14 tracks for synced tag changes")
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        val line = composeRule.onNodeWithText("Last synced 14:32").getUnclippedBoundsInRoot()
+        val tabs = composeRule.onNodeWithText("Tags").getUnclippedBoundsInRoot()
+        assertTrue("the banner sits under the status line", banner.top >= line.bottom)
+        assertTrue("and above the lists' tabs", banner.bottom <= tabs.top)
+        composeRule.onNodeWithText("Apply").assertIsDisplayed().performClick()
+        assertEquals("Apply applies", 1, harness.applyClicks)
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(pendingFileUpdateCount = 1) }
+        composeRule.onNodeWithText("Update 1 track for synced tag changes").assertIsDisplayed()
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(isBusy = true) }
+        composeRule.onNode(hasText("synced tag changes", substring = true)).assertDoesNotExist()
+        composeRule.onNodeWithText("Apply").assertDoesNotExist()
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(isBusy = false, pendingFileUpdateCount = 0) }
+        composeRule.onNode(hasText("synced tag changes", substring = true)).assertDoesNotExist()
+    }
+
+    // Task 4 fix: a running sync may change the queue Apply would read, so the banner is hidden while it runs and
+    // comes back with the queue's count once it ends. Mutation: show the banner while syncing → found → RED.
+    @Test
+    fun bannerHiddenWhileSyncing() {
+        val harness = Harness(listsState().copy(isPaired = true, isSyncing = true, pendingFileUpdateCount = 14))
+        setScreen(harness)
+
+        composeRule.onNode(hasText("synced tag changes", substring = true)).assertDoesNotExist()
+        composeRule.onNodeWithText("Apply").assertDoesNotExist()
+
+        composeRule.runOnIdle { harness.state = harness.state.copy(isSyncing = false) }
+        composeRule.onNodeWithText("Update 14 tracks for synced tag changes").assertIsDisplayed()
     }
 
     private fun pressBack() {
@@ -378,6 +427,7 @@ class ManageCustomTagsScreenTest {
         var unpairClicks = 0
         var unpairConfirms = 0
         var unpairDismisses = 0
+        var applyClicks = 0
     }
 
     // LongMethod: one lambda per screen event, each the ViewModel's state change.
@@ -442,6 +492,7 @@ class ManageCustomTagsScreenTest {
                 harness.unpairDismisses++
                 harness.state = harness.state.copy(isUnpairConfirmOpen = false)
             },
+            onApplyClick = { harness.applyClicks++ },
         )
     }
 

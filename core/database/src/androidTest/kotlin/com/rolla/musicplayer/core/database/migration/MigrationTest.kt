@@ -612,6 +612,60 @@ class MigrationTest {
         migratedDb.close()
     }
 
+    // Tag sync phase D (Task 1): the v8 state row and a queue row survive, and the new `lists_hash` is null, so the
+    // phone's lists read as changed until the next sync. Mutation: drop the ALTER TABLE → Room's validation finds the
+    // column missing → RED.
+    @Test
+    fun migrate8To9_keepsTheStateRowWithNoHash() {
+        helper.createDatabase(testDbName, 8).apply {
+            execSQL(
+                """
+                INSERT INTO songs (
+                    id, media_store_id, title, artist, album, album_id, duration_ms, track_number, year,
+                    content_uri, artwork_uri, date_modified, date_added, is_favorite, play_count, last_played,
+                    folder_path, genre, file_tags_read, file_tags_generation
+                ) VALUES (
+                    '1', 1, 'Test Song', 'Test Artist', 'Test Album', 10, 180000, 1, 2024,
+                    'content://media/external/audio/media/1', 'rolla-artwork://song/1?v=1500000000000',
+                    1500000000000, 1400000000000, 1, 7, 1600000000000, 'Music', 'Techno', 1, 3
+                )
+                """.trimIndent(),
+            )
+            execSQL(
+                "INSERT INTO tag_sync_state (id, revision, last_synced_at, last_new_count) " +
+                    "VALUES (1, 7, 1700000000000, 2)",
+            )
+            execSQL(
+                "INSERT INTO sync_file_updates (song_id, removed_tag_ids, added_tag_ids, removed_sub_tag_ids, " +
+                    "added_sub_tag_ids, created_at) VALUES ('1', '2', '3', '', '5', 6)",
+            )
+            close()
+        }
+
+        val migratedDb = helper.runMigrationsAndValidate(testDbName, 9, true, MIGRATION_8_9)
+
+        val stateQuery = "SELECT revision, last_synced_at, last_new_count, lists_hash FROM tag_sync_state WHERE id = 1"
+        migratedDb.query(stateQuery).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(7L, cursor.getLong(0))
+            assertEquals(1_700_000_000_000L, cursor.getLong(1))
+            assertEquals(2, cursor.getInt(2))
+            assertTrue(cursor.isNull(3))
+            assertFalse(cursor.moveToNext())
+        }
+        val queueQuery = "SELECT removed_tag_ids, added_tag_ids, added_sub_tag_ids, created_at " +
+            "FROM sync_file_updates WHERE song_id = '1'"
+        migratedDb.query(queueQuery).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("2", cursor.getString(0))
+            assertEquals("3", cursor.getString(1))
+            assertEquals("5", cursor.getString(2))
+            assertEquals(6L, cursor.getLong(3))
+            assertFalse(cursor.moveToNext())
+        }
+        migratedDb.close()
+    }
+
     // Review Focus 2: the list DatabaseModule installs opens a v1 file at the current version. Mutation: drop
     // MIGRATION_4_5 from ALL_MIGRATIONS → "A migration from 1 to 5 was required but not found" → RED.
     @Test

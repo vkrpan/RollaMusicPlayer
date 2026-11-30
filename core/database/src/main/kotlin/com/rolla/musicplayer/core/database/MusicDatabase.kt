@@ -40,7 +40,7 @@ import com.rolla.musicplayer.core.database.entity.TagSyncStateEntity
         TagSyncStateEntity::class,
         SyncFileUpdateEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 @TypeConverters(ShortListConverter::class)

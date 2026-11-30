@@ -1,12 +1,15 @@
 package com.rolla.musicplayer
 
+import android.Manifest
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
@@ -29,6 +32,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -37,6 +41,7 @@ import androidx.navigation.navDeepLink
 import com.rolla.musicplayer.core.designsystem.theme.RollaMusicPlayerTheme
 import com.rolla.musicplayer.core.model.Song
 import com.rolla.musicplayer.core.model.ThemeMode
+import com.rolla.musicplayer.core.sync.TagSyncNotifier
 import com.rolla.musicplayer.core.ui.customtags.LocalSongCustomTags
 import com.rolla.musicplayer.core.ui.customtags.SongCustomTagsLookup
 import com.rolla.musicplayer.customtags.SongCustomTagsViewModel
@@ -66,6 +71,7 @@ import com.rolla.musicplayer.feature.tageditor.TagEditorRoute
 import com.rolla.musicplayer.feature.tageditor.managetags.MANAGE_TAGS_MESSAGE_KEY
 import com.rolla.musicplayer.feature.tageditor.managetags.ManageCustomTagsRoute
 import com.rolla.musicplayer.feature.tageditor.managetags.ManageCustomTagsViewModel
+import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PAIRED_MESSAGE
 import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PairWithPcRoute
 import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PairWithPcViewModel
 import com.rolla.musicplayer.home.HomeRoute
@@ -487,8 +493,12 @@ internal fun NavGraphBuilder.findTracksDestination(
  * "Pair with PC" (tag sync phase B) is pushed from Manage tags' ⋮ only (launchSingleTop against double-taps); its back
  * is navigateUp(). A granted pairing hands its line ("Paired with your PC") to Manage tags' entry under
  * [MANAGE_TAGS_MESSAGE_KEY] (read here, cleared, and passed to `showMessage`, so it shows once as the snackbar), then
- * pops back there. Both hide the pill
+ * pops back there. On API 33+ that line also asks for POST_NOTIFICATIONS (the file-update notification); the system
+ * shows nothing when it is already granted or denied for good. Both hide the pill
  * (MiniPlayerVisibility).
+ *
+ * Tag sync's file-update notification opens Manage tags through [TagSyncNotifier.MANAGE_TAGS_DEEP_LINK] (phase C); the
+ * NavController builds Home under it.
  *
  * [provideManageViewModel] and [providePairViewModel] are the JVM tests' seams (ManageTagsDestinationsTest), as on
  * [playlistDetailDestinations]; the graph keeps the Hilt defaults.
@@ -498,17 +508,11 @@ internal fun NavGraphBuilder.manageTagsDestinations(
     provideManageViewModel: @Composable () -> ManageCustomTagsViewModel = { hiltViewModel() },
     providePairViewModel: @Composable () -> PairWithPcViewModel = { hiltViewModel() },
 ) {
-    composable<ManageCustomTags> { entry ->
+    composable<ManageCustomTags>(
+        deepLinks = listOf(navDeepLink<ManageCustomTags>(basePath = TagSyncNotifier.MANAGE_TAGS_DEEP_LINK)),
+    ) { entry ->
         val viewModel = provideManageViewModel()
-        // The line Pair with PC handed back: shown once, then cleared from the entry so a re-created screen does not
-        // show it again. Read from the entry, not the ViewModel's own SavedStateHandle (one per ViewModel key).
-        LaunchedEffect(entry, viewModel) {
-            val handle = entry.savedStateHandle
-            handle.getStateFlow<String?>(MANAGE_TAGS_MESSAGE_KEY, null).filterNotNull().collect { line ->
-                handle[MANAGE_TAGS_MESSAGE_KEY] = null
-                viewModel.showMessage(line)
-            }
-        }
+        PairingHandBack(entry, viewModel)
         ManageCustomTagsRoute(
             onNavigateUp = { navController.navigateUp() },
             onPairWithPcClick = { navController.navigate(PairWithPc) { launchSingleTop = true } },
@@ -524,6 +528,27 @@ internal fun NavGraphBuilder.manageTagsDestinations(
             },
             viewModel = providePairViewModel(),
         )
+    }
+}
+
+/**
+ * The line Pair with PC handed back to Manage tags' [entry]: shown once, then cleared from the entry so a re-created
+ * screen does not show it again. Read from the entry, not the ViewModel's own SavedStateHandle (one per ViewModel key).
+ * The pairing's line also asks for POST_NOTIFICATIONS on API 33+; a denial needs no handling, because
+ * [TagSyncNotifier] checks the permission before every post.
+ */
+@Composable
+private fun PairingHandBack(entry: NavBackStackEntry, viewModel: ManageCustomTagsViewModel) {
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(entry, viewModel) {
+        val handle = entry.savedStateHandle
+        handle.getStateFlow<String?>(MANAGE_TAGS_MESSAGE_KEY, null).filterNotNull().collect { line ->
+            handle[MANAGE_TAGS_MESSAGE_KEY] = null
+            viewModel.showMessage(line)
+            if (line == PAIRED_MESSAGE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 }
 

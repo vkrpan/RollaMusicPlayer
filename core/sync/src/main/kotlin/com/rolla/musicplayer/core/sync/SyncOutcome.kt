@@ -3,8 +3,11 @@ package com.rolla.musicplayer.core.sync
 /** How one [TagSyncEngine.syncNow] run ended. No case carries the PC's address, its fingerprint or a token. */
 sealed interface SyncOutcome {
 
-    /** The PC's answer is applied: [newCount] entries of the merged lists were new here, at [at] (epoch ms). */
-    data class Synced(val newCount: Int, val at: Long) : SyncOutcome
+    /**
+     * The PC's answer is applied: [newCount] entries of the merged lists were new here, at [at] (epoch ms), and
+     * [queuedSongs] songs got a pending file update that is new or changed by this answer.
+     */
+    data class Synced(val newCount: Int, val at: Long, val queuedSongs: Int = 0) : SyncOutcome
 
     /** There is no pairing on this phone. */
     data object NotPaired : SyncOutcome

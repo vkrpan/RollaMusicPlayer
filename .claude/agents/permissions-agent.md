@@ -1,6 +1,6 @@
 ---
 name: permissions-agent
-description: Owner of the runtime permission flow and the permission/ package. Handles the version-aware media permission (READ_MEDIA_AUDIO on 13+, READ_EXTERNAL_STORAGE on older), rationale UI, permanent-denial routing to Settings, and the Compose permission gate. Storage-only — never requests INTERNET or WRITE permissions.
+description: Owner of the runtime permission flow and the permission/ package. Handles the version-aware media permission (READ_MEDIA_AUDIO on 13+, READ_EXTERNAL_STORAGE on older), rationale UI, permanent-denial routing to Settings, and the Compose permission gate. Storage-only — never requests INTERNET, ACCESS_NETWORK_STATE (both install-time, LAN tag sync in :core:sync) or WRITE permissions. The one other runtime permission, POST_NOTIFICATIONS (13+, tag sync's file-update notification), is asked once after a pairing in MainActivity's Manage tags destination, not by this agent's gate.
 tools: Read, Edit, Grep, Glob, Bash
 model: opus
 ---

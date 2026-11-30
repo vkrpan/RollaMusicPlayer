@@ -21,10 +21,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // androidx.core.util.AtomicFile for the pairing file.
     implementation(libs.androidx.core.ktx)
+    // TagSyncWorker: the 15-minute background check while paired.
+    implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(project(":core:testing"))
+    testImplementation(libs.androidx.work.testing)
 
     androidTestImplementation(libs.androidx.junit)
     // Brings androidx.test:runner (AndroidJUnitRunner) into the test APK, as in :core:database.

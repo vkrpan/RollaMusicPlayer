@@ -1,10 +1,14 @@
 package com.rolla.musicplayer.navigation
 
+import android.Manifest
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,6 +19,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rolla.musicplayer.core.data.repository.CustomTagRepositoryImpl
 import com.rolla.musicplayer.core.data.repository.TagSyncRepository
@@ -23,6 +28,7 @@ import com.rolla.musicplayer.core.model.TagSyncState
 import com.rolla.musicplayer.core.sync.PairOutcome
 import com.rolla.musicplayer.core.sync.SyncOutcome
 import com.rolla.musicplayer.core.sync.TagSyncEngine
+import com.rolla.musicplayer.core.sync.TagSyncNotifier
 import com.rolla.musicplayer.core.sync.net.DiscoveredPc
 import com.rolla.musicplayer.core.sync.net.PcDiscovery
 import com.rolla.musicplayer.core.tagio.RollaTagsFileIo
@@ -30,6 +36,7 @@ import com.rolla.musicplayer.core.testing.FakeCustomTagDao
 import com.rolla.musicplayer.core.testing.FakeSongRepository
 import com.rolla.musicplayer.feature.tageditor.managetags.MANAGE_TAGS_MESSAGE_KEY
 import com.rolla.musicplayer.feature.tageditor.managetags.ManageCustomTagsViewModel
+import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PAIRED_MESSAGE
 import com.rolla.musicplayer.feature.tageditor.managetags.pairing.PairWithPcViewModel
 import com.rolla.musicplayer.manageTagsDestinations
 import io.mockk.coEvery
@@ -38,11 +45,14 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.TimeZone
@@ -64,7 +74,7 @@ import java.util.TimeZone
 class ManageTagsDestinationsTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var navController: NavHostController
 
@@ -82,12 +92,11 @@ class ManageTagsDestinationsTest {
     private val discovery: PcDiscovery = mockk { coEvery { discover(any(), any(), any()) } returns listOf(pc) }
     private val tagSyncRepository: TagSyncRepository = mockk {
         every { observeState() } returns MutableStateFlow<TagSyncState?>(null)
+        every { observePendingFileUpdateCount() } returns MutableStateFlow(0)
     }
+    private val notifier = TagSyncNotifier(ApplicationProvider.getApplicationContext())
 
-    // LongMethod: the host, the push, the pairing and the way back, in one composition.
-    @Suppress("LongMethod")
-    @Test
-    fun pairWithPc_opensThePairingScreen_andAGrantedPairingReturnsWithTheMessageOnce() {
+    private fun setHost() {
         composeRule.setContent {
             navController = rememberNavController()
             RollaMusicPlayerTheme(darkTheme = true) {
@@ -105,6 +114,34 @@ class ManageTagsDestinationsTest {
                 }
             }
         }
+    }
+
+    /**
+     * Tag sync phase C, Task 6: the notification's deep link opens Manage tags, and while Manage tags is resumed the
+     * notifier knows (its banner shows, so no notification); a screen pushed on top clears that. Mutations: drop the
+     * deep link → the route stays Home → RED; drop the resume effect → the flag stays false → RED.
+     */
+    @Test
+    fun manageTagsDeepLink_opensManageTags_andWhileResumedTheNotifierHoldsBack() {
+        setHost()
+
+        composeRule.runOnIdle {
+            navController.handleDeepLink(Intent(Intent.ACTION_VIEW, Uri.parse(TagSyncNotifier.MANAGE_TAGS_DEEP_LINK)))
+        }
+        composeRule.waitForIdle()
+
+        assertTrue("the deep link opens Manage tags", currentRouteIs<ManageCustomTags>())
+        assertTrue("Manage tags is resumed", notifier.isManageTagsInForeground)
+        composeRule.runOnIdle { navController.navigate(PairWithPc) }
+        composeRule.waitForIdle()
+        assertFalse("Pair with PC covers Manage tags", notifier.isManageTagsInForeground)
+    }
+
+    // LongMethod: the push, the pairing and the way back, in one composition.
+    @Suppress("LongMethod")
+    @Test
+    fun pairWithPc_opensThePairingScreen_andAGrantedPairingReturnsWithTheMessageOnce() {
+        setHost()
         composeRule.runOnIdle { navController.navigate(ManageCustomTags) }
         composeRule.onNodeWithText("Not paired with a PC").assertExists("control: Manage tags is open, not paired")
 
@@ -150,6 +187,34 @@ class ManageTagsDestinationsTest {
         composeRule.onNodeWithText("Paired with your PC").assertDoesNotExist()
     }
 
+    /**
+     * POST_NOTIFICATIONS (2026-11-26): the pairing's hand-back line asks for it on API 33+ (Robolectric runs 34); any
+     * other line does not. Mutations: drop the launch → no request → RED; launch for every line → the control asks →
+     * RED.
+     */
+    @Test
+    fun pairedHandBack_asksForNotifications_otherLinesDoNot() {
+        setHost()
+        composeRule.runOnIdle { navController.navigate(ManageCustomTags) }
+        composeRule.waitForIdle()
+
+        handBack("x")
+        assertNull("control: another line asks nothing", shadowOf(composeRule.activity).lastRequestedPermission)
+
+        handBack(PAIRED_MESSAGE)
+        assertEquals(
+            listOf(Manifest.permission.POST_NOTIFICATIONS),
+            shadowOf(composeRule.activity).lastRequestedPermission?.requestedPermissions?.toList(),
+        )
+    }
+
+    private fun handBack(line: String) {
+        composeRule.runOnIdle {
+            navController.currentBackStackEntry?.savedStateHandle?.set(MANAGE_TAGS_MESSAGE_KEY, line)
+        }
+        composeRule.waitForIdle()
+    }
+
     private inline fun <reified T : Any> currentRouteIs(): Boolean =
         composeRule.runOnIdle { navController.currentBackStackEntry?.destination?.hasRoute<T>() == true }
 
@@ -173,5 +238,6 @@ class ManageTagsDestinationsTest {
         syncEngine = engine,
         tagSyncRepository = tagSyncRepository,
         timeZone = { TimeZone.getTimeZone("UTC") },
+        tagSyncNotifier = notifier,
     )
 }

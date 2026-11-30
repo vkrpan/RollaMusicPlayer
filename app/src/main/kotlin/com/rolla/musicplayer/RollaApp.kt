@@ -11,6 +11,7 @@ import com.rolla.musicplayer.artwork.NetworkImageRefusedInterceptor
 import com.rolla.musicplayer.artwork.SongArtworkInterceptor
 import com.rolla.musicplayer.core.data.artwork.SongArtworkCache
 import com.rolla.musicplayer.core.media.PlaybackController
+import com.rolla.musicplayer.core.sync.TagSyncTriggers
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -29,10 +30,19 @@ class RollaApp : Application(), ImageLoaderFactory {
     @Inject
     lateinit var songArtworkCache: SongArtworkCache
 
+    @Inject
+    lateinit var tagSyncTriggers: TagSyncTriggers
+
     override fun onCreate() {
         super.onCreate()
+        tagSyncTriggers.start()
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
+                // Every foreground, process start included: one automatic tag sync check (Wi-Fi only).
+                override fun onStart(owner: LifecycleOwner) {
+                    tagSyncTriggers.onAppStarted()
+                }
+
                 override fun onDestroy(owner: LifecycleOwner) {
                     playbackController.release()
                 }

@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.rolla.musicplayer.core.database.MusicDatabase
 import com.rolla.musicplayer.core.database.entity.CustomTagEntity
+import com.rolla.musicplayer.core.database.entity.SongCustomTagCrossRef
 import com.rolla.musicplayer.core.database.entity.SongEntity
 import com.rolla.musicplayer.core.database.entity.SyncFileUpdateEntity
 import com.rolla.musicplayer.core.database.entity.TagSyncStateEntity
@@ -26,7 +27,8 @@ import org.junit.runner.RunWith
 
 /**
  * The v8 tag sync state, the per-song file-update queue and the compare-and-swap [TagSyncDao.applySync], which plans
- * the file updates from the links and pending rows it reads inside its own transaction (tag sync phase B, Task 2).
+ * the file updates from the links and pending rows it reads inside its own transaction (tag sync phase B, Task 2), and
+ * Apply's queue maintenance: [TagSyncDao.pendingRows] and [TagSyncDao.completeFileUpdate] (phase C, Task 2).
  */
 @RunWith(AndroidJUnit4::class)
 class TagSyncDaoTest {
@@ -128,7 +130,8 @@ class TagSyncDaoTest {
         tagDao.insertNew(CustomTagKind.SUBTAG, "Peak", "peak")
         links("a", tags = setOf(1L))
         links("b", subTags = setOf(1L))
-        assertTrue(applyKeepingLists(state(revision = 3L), ops = listOf(remap(1L, 2L), remap(1L, 3L, SUB)), now = 1L))
+        val queued = applyKeepingLists(state(revision = 3L), ops = listOf(remap(1L, 2L), remap(1L, 3L, SUB)), now = 1L)
+        assertEquals(2, queued)
         assertEquals(seededRows, dao.pendingUpdates())
     }
 
@@ -160,7 +163,7 @@ class TagSyncDaoTest {
             now = 7L,
         )
 
-        assertFalse(applied)
+        assertNull(applied)
         assertEquals(listOf(tag(1L, "Techno"), tag(2L, "House")), tags())
         assertEquals(listOf(subTag(1L, "Peak")), subTags())
         assertEquals(2L to 1L, counters())
@@ -180,7 +183,7 @@ class TagSyncDaoTest {
             sentTags, sentSubTags, sentTags, sentSubTags, 0L, 0L, state(revision = 4L), listOf(strip(2L)), 7L,
         )
 
-        assertFalse(applied)
+        assertNull(applied)
         assertEquals(listOf(subTag(1L, "Peak time")), subTags())
         assertEquals(state(revision = 3L), dao.state())
         assertEquals(seededRows, dao.pendingUpdates())
@@ -199,7 +202,7 @@ class TagSyncDaoTest {
             sentTags, sentSubTags, sentTags, sentSubTags, 0L, 0L, state(revision = 4L), emptyList(), 7L,
         )
 
-        assertFalse(applied)
+        assertNull(applied)
         assertEquals(emptyList<CustomTagEntity>(), tags())
         assertEquals(state(revision = 3L), dao.state())
     }
@@ -219,7 +222,7 @@ class TagSyncDaoTest {
         val synced = state(revision = 12L, at = 5L, newCount = 2)
         val ops = listOf(remap(1L, 7L), strip(1L, SUB))
 
-        assertTrue(dao.applySync(tags(), subTags(), merged, mergedSub, 9L, 4L, synced, ops, 5L))
+        assertEquals(2, dao.applySync(tags(), subTags(), merged, mergedSub, 9L, 4L, synced, ops, 5L))
 
         assertEquals(merged + mergedSub, tags() + subTags())
         assertEquals(9L to 4L, counters())
@@ -272,7 +275,7 @@ class TagSyncDaoTest {
         links("a", tags = setOf(14L))
         links("a", tags = setOf(15L))
 
-        assertTrue(applyKeepingLists(state(revision = 1L), ops = listOf(remap(15L, 16L)), now = 3L))
+        assertEquals(1, applyKeepingLists(state(revision = 1L), ops = listOf(remap(15L, 16L)), now = 3L))
 
         assertEquals(listOf(row("a", "15", "16", createdAt = 3L)), dao.pendingUpdates())
     }
@@ -283,7 +286,7 @@ class TagSyncDaoTest {
     fun applySync_cancelledPendingRowIsDeleted() = runTest {
         seedSynced()
 
-        assertTrue(applyKeepingLists(state(revision = 5L), ops = listOf(remap(2L, 1L)), now = 9L))
+        assertEquals(0, applyKeepingLists(state(revision = 5L), ops = listOf(remap(2L, 1L)), now = 9L))
 
         assertEquals(listOf(seededRows[1]), dao.pendingUpdates())
         assertEquals(state(revision = 5L), dao.state())
@@ -295,11 +298,11 @@ class TagSyncDaoTest {
     fun applySync_affectedSongWithoutLinks_isReplanned() = runTest {
         songDao.upsertSongs(listOf(song("a")))
         links("a", tags = setOf(14L))
-        assertTrue(applyKeepingLists(state(revision = 1L), ops = listOf(remap(14L, 15L)), now = 2L))
+        assertEquals(1, applyKeepingLists(state(revision = 1L), ops = listOf(remap(14L, 15L)), now = 2L))
         assertEquals(listOf(row("a", "14", "15", createdAt = 2L)), dao.pendingUpdates())
         links("a")
 
-        assertTrue(applyKeepingLists(state(revision = 2L), ops = listOf(remap(15L, 16L)), now = 4L))
+        assertEquals(1, applyKeepingLists(state(revision = 2L), ops = listOf(remap(15L, 16L)), now = 4L))
 
         assertEquals(listOf(row("a", addedTags = "16", createdAt = 2L)), dao.pendingUpdates())
     }
@@ -310,7 +313,7 @@ class TagSyncDaoTest {
     fun applySync_keepsCreatedAtOfAnUpdatedRow() = runTest {
         seedSynced()
 
-        assertTrue(applyKeepingLists(state(revision = 4L), ops = listOf(remap(2L, 4L)), now = 9L))
+        assertEquals(1, applyKeepingLists(state(revision = 4L), ops = listOf(remap(2L, 4L)), now = 9L))
 
         assertEquals(listOf(row("a", "1", "4", createdAt = 1L), seededRows[1]), dao.pendingUpdates())
     }
@@ -322,7 +325,7 @@ class TagSyncDaoTest {
         links("a", tags = setOf(1L, 2L))
         links("c", subTags = setOf(1L))
 
-        assertTrue(applyKeepingLists(state(revision = 1L), ops = listOf(strip(1L), strip(2L)), now = 3L))
+        assertEquals(1, applyKeepingLists(state(revision = 1L), ops = listOf(strip(1L), strip(2L)), now = 3L))
 
         assertEquals(listOf(row("a", removedTags = "1,2", createdAt = 3L)), dao.pendingUpdates())
     }
@@ -334,7 +337,7 @@ class TagSyncDaoTest {
         links("a", tags = setOf(1L))
         links("z", tags = setOf(1_500L))
 
-        assertTrue(applyKeepingLists(state(revision = 1L), ops = (1L..1_500L).map { strip(it) }, now = 3L))
+        assertEquals(2, applyKeepingLists(state(revision = 1L), ops = (1L..1_500L).map { strip(it) }, now = 3L))
 
         assertEquals(
             listOf(row("a", removedTags = "1", createdAt = 3L), row("z", removedTags = "1500", createdAt = 3L)),
@@ -352,7 +355,7 @@ class TagSyncDaoTest {
             emptyList(), 1L,
         )
 
-        assertTrue(applied)
+        assertEquals(0, applied)
         assertEquals(20L, tagDao.highestId(CustomTagKind.TAG))
         assertNull("0 is ignored: no SUBTAG counter row", tagDao.highestId(CustomTagKind.SUBTAG))
     }
@@ -366,7 +369,7 @@ class TagSyncDaoTest {
             0L, 2L, state(revision = 1L), emptyList(), 1L,
         )
 
-        assertTrue(applied)
+        assertEquals(0, applied)
         assertEquals(11L to 6L, counters())
     }
 
@@ -375,7 +378,7 @@ class TagSyncDaoTest {
     fun applySync_secondSync_replacesTheStateRow() = runTest {
         seedSynced()
 
-        assertTrue(applyKeepingLists(state(revision = 8L, at = 2_000L, newCount = 3)))
+        assertEquals(0, applyKeepingLists(state(revision = 8L, at = 2_000L, newCount = 3)))
 
         assertEquals(state(revision = 8L, at = 2_000L, newCount = 3), dao.state())
         database.openHelper.writableDatabase.query("SELECT COUNT(*) FROM tag_sync_state").use { cursor ->
@@ -410,6 +413,148 @@ class TagSyncDaoTest {
         assertEquals(sentTags, tags())
         assertEquals(state(revision = 3L), dao.state())
         assertEquals(seededRows, dao.pendingUpdates())
+    }
+
+    // ── phase C: queue maintenance ───────────────────────────────────────────
+
+    // queuedSongs counts the rows an answer inserts or changes: "c" (links TAG 1) is new; "a" (links 1, pending −1 +2)
+    // is affected by 1→3 but its plan is the row it has; "b" is not affected. Mutation: count the unchanged row → 2 →
+    // RED.
+    @Test
+    fun applySync_queuedSongs_countsOnlyRowsInsertedOrChanged() = runTest {
+        seedSynced()
+        songDao.upsertSongs(listOf(song("c", mediaStoreId = 3L)))
+        links("c", tags = setOf(1L))
+
+        assertEquals(1, applyKeepingLists(state(revision = 4L), ops = listOf(remap(1L, 3L)), now = 9L))
+
+        assertEquals(seededRows + row("c", "1", "3", createdAt = 9L), dao.pendingUpdates())
+    }
+
+    // Phase B gap: "d"'s row does not decode ("3,x"). It used to throw and roll every sync back, for ever; now it is
+    // deleted inside the answer's transaction and the answer applies ("a" re-planned −1 +4).
+    // Mutation: throw instead of dropping a damaged row → the call throws → RED.
+    @Test
+    fun applySync_damagedPendingRow_isDroppedNotThrown() = runTest {
+        seedSynced()
+        songDao.upsertSongs(listOf(song("d", mediaStoreId = 4L)))
+        dao.upsertUpdates(listOf(row("d", removedTags = "3,x")))
+
+        assertEquals(1, applyKeepingLists(state(revision = 4L), ops = listOf(remap(2L, 4L)), now = 9L))
+
+        assertEquals(listOf(row("a", "1", "4", createdAt = 1L), seededRows[1]), dao.pendingUpdates())
+        assertEquals(state(revision = 4L), dao.state())
+    }
+
+    // Apply's read: the rows that decode; the damaged one is deleted, not thrown and not returned.
+    // Mutation: return pendingUpdates() as is → "d" returned and kept → RED.
+    @Test
+    fun pendingRows_damagedRow_isDeletedAndTheRestReturned() = runTest {
+        seedSynced()
+        songDao.upsertSongs(listOf(song("d", mediaStoreId = 4L)))
+        dao.upsertUpdates(listOf(row("d", addedSubTags = "1,,2")))
+
+        assertEquals(seededRows, dao.pendingRows())
+
+        assertEquals(seededRows, dao.pendingUpdates())
+        assertEquals(2, dao.observePendingCount().first())
+    }
+
+    // Apply wrote "a"'s file (TAG 2 and 30, SUBTAG 5) and its row is unchanged: deleted, "b"'s row stays, and in the
+    // same transaction "a"'s links become the file's IDs, its generation is bumped (a file pass read of the old file,
+    // queried at generation 0, is dropped) and the TAG counter rises to 30. "b"'s links and generation stay.
+    // Mutations: never delete → RED; don't replace the links → RED; don't bump the generation → the stale read applies
+    // → RED.
+    @Test
+    fun completeFileUpdate_unchanged_deletesAndSetsTheLinksToTheFile() = runTest {
+        seedSynced()
+        val read = dao.pendingRows().first()
+
+        assertTrue(dao.completeFileUpdate(read, fileIds = CustomTagIds(setOf(2L, 30L), setOf(5L))))
+
+        assertEquals(listOf(seededRows[1]), dao.pendingUpdates())
+        assertEquals(
+            // The query orders by kind as stored, text: SUBTAG before TAG.
+            listOf(
+                SongCustomTagCrossRef("a", SUB, 5L),
+                SongCustomTagCrossRef("a", CustomTagKind.TAG, 2L),
+                SongCustomTagCrossRef("a", CustomTagKind.TAG, 30L),
+            ),
+            tagDao.observeSongCustomTagIds("a").first(),
+        )
+        assertEquals(1L, tagDao.fileTagsGeneration("a"))
+        assertFalse(
+            "a read of the old file is dropped",
+            tagDao.applyFileTags("a", CustomTagIds(setOf(1L), emptySet()), null, expectedGeneration = 0L),
+        )
+        assertEquals(listOf(SongCustomTagCrossRef("b", SUB, 1L)), tagDao.observeSongCustomTagIds("b").first())
+        assertEquals(0L, tagDao.fileTagsGeneration("b"))
+        assertEquals(30L to 5L, counters())
+    }
+
+    // A format that can't take the field: the row is deleted, the links and the generation are left as they are.
+    @Test
+    fun completeFileUpdate_withoutFileIds_keepsTheLinks() = runTest {
+        seedSynced()
+        val read = dao.pendingRows().first()
+
+        assertTrue(dao.completeFileUpdate(read, fileIds = null))
+
+        assertEquals(listOf(seededRows[1]), dao.pendingUpdates())
+        assertEquals(
+            listOf(SongCustomTagCrossRef("a", CustomTagKind.TAG, 1L)),
+            tagDao.observeSongCustomTagIds("a").first(),
+        )
+        assertEquals(0L, tagDao.fileTagsGeneration("a"))
+    }
+
+    // Review Focus 3: a sync composed 2→4 onto "a" (same song, same created_at) after Apply read it. The newer row
+    // survives, and nothing else is written: the links and the generation stay.
+    // Mutations: compare only song_id in completeFileUpdate → deleted → RED; write the links before the check → RED.
+    @Test
+    fun completeFileUpdate_rowChangedMeanwhile_keepsItAndTheLinks() = runTest {
+        seedSynced()
+        val read = dao.pendingRows().first()
+        assertEquals(1, applyKeepingLists(state(revision = 4L), ops = listOf(remap(2L, 4L)), now = 9L))
+
+        assertFalse(dao.completeFileUpdate(read, fileIds = CustomTagIds(setOf(2L), emptySet())))
+
+        assertEquals(listOf(row("a", "1", "4", createdAt = 1L), seededRows[1]), dao.pendingUpdates())
+        assertEquals(
+            listOf(SongCustomTagCrossRef("a", CustomTagKind.TAG, 1L)),
+            tagDao.observeSongCustomTagIds("a").first(),
+        )
+        assertEquals(0L, tagDao.fileTagsGeneration("a"))
+    }
+
+    // After Apply read "a", a sync cancelled its row and a later one queued the same lists again at a later now: the
+    // row differs only in created_at, so it is a newer row and stays (phase C final review I1, Task 2 Minor 1).
+    // Mutation: leave created_at out of completeFileUpdate's comparison → deleted → RED.
+    @Test
+    fun completeFileUpdate_requeuedLater_keepsTheNewerRow() = runTest {
+        seedSynced()
+        val read = dao.pendingRows().first()
+        val requeued = read.copy(createdAt = 9L)
+        dao.upsertUpdates(listOf(requeued))
+
+        assertFalse(dao.completeFileUpdate(read, fileIds = CustomTagIds(setOf(2L), emptySet())))
+
+        assertEquals(listOf(requeued, seededRows[1]), dao.pendingUpdates())
+        assertEquals(0L, tagDao.fileTagsGeneration("a"))
+    }
+
+    // The song left the library after Apply read its row (the cascade deleted it): nothing to delete, false, and no
+    // link is inserted for a song that is gone (it would break the songs foreign key).
+    @Test
+    fun completeFileUpdate_rowGone_isFalse() = runTest {
+        seedSynced()
+        val read = dao.pendingRows().first()
+        songDao.deleteByMediaStoreIds(listOf(1L))
+
+        assertFalse(dao.completeFileUpdate(read, fileIds = CustomTagIds(setOf(2L), emptySet())))
+
+        assertEquals(listOf(seededRows[1]), dao.pendingUpdates())
+        assertEquals(emptyList<SongCustomTagCrossRef>(), tagDao.observeSongCustomTagIds("a").first())
     }
 
     // The queue describes the phone's files, so clearing the sync state (Unpair) keeps it.

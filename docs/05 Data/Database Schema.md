@@ -10,7 +10,7 @@ related: ["[[00 Home]]", "[[core-database]]", "[[data-layer-agent]]", "[[Data Fl
 
 # Database Schema
 
-Room database `MusicDatabase`, **version 7**, in [[core-database]] (owner: [[data-layer-agent]]). The exported schema
+Room database `MusicDatabase`, **version 9**, in [[core-database]] (owner: [[data-layer-agent]]). The exported schema
 JSON in `core/database/schemas/` is the source of truth; this note is the map. Settings are not here: they live in
 DataStore ([[Configuration]]). Artwork is not here either: it is a file cache ([[Per-track artwork]]).
 
@@ -102,6 +102,7 @@ erDiagram
 | `equalizer_presets` | `EqualizerPresetEntity` | named presets (gains as text) | [[EqualizerPreset]] |
 | `playback_queue`, `playback_state` | `PlaybackQueueEntity`, `PlaybackStateEntity` | the saved queue and its single state row (`id` 0) | [[SavedPlayback]] |
 | `custom_tags`, `custom_tag_counters`, `song_custom_tags` | `CustomTagEntity`, `CustomTagCounterEntity`, `SongCustomTagCrossRef` | the two tag lists, their ID counters, song links | [[CustomTag]] |
+| `tag_sync_state`, `sync_file_updates` | `TagSyncStateEntity`, `SyncFileUpdateEntity` | tag sync: the revision last merged (+ when, new count, lists hash) and the per-song file-update queue | `TagSyncState` ([[core-sync]]) |
 
 Albums, artists and folders have **no table**: they are `GROUP BY` views over `songs` ([[Album]], [[Artist]],
 [[Folder]]).
@@ -128,3 +129,5 @@ Albums, artists and folders have **no table**: they are `GROUP BY` views over `s
 | 5 | `playback_queue`, `playback_state` | [[Playback queue restore]] |
 | 6 | custom tag tables; `songs.genre`, `file_tags_read` | [[Custom tags]] phase 1 |
 | 7 | `songs.file_tags_generation` (stale-read guard) | [[Custom tags]] phase 2 |
+| 8 | `tag_sync_state` (one row), `sync_file_updates` (per-song queue, cascades with its song) | tag sync phase B ([[core-sync]]) |
+| 9 | `tag_sync_state.lists_hash` (SHA-256 of the lists the last applied sync left; null after a migration = "sync needed") | tag sync phase D |

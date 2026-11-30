@@ -56,3 +56,14 @@ related: ["[[Modules]]", "[[Tag editor]]", "[[Per-track artwork]]", "[[Tag write
   "Unpair" (confirm; tags stay), and a status line: "Not paired with a PC", "Not synced yet", "Last synced HH:mm · N new
   tags" (count part only when > 0), "PC not reachable", "Pair with the PC again", "The PC's tag list is not set up yet",
   "Sync failed. Try again later". `:feature:tageditor` depends on `:core:sync`. See [[Custom tags]].
+- 2026-11-26 (tag sync phase C, Tasks 1, 4, 5): **`SongTagRewriter`** (`managetags/`): the per-file write loop shared by
+  delete and Apply (editable copy, write, API 29 recovery), outcomes `Written(ids)`, `Unchanged(ids)`,
+  `CannotWriteFormat`, `Failed`, `NeedsRecovery`. Manage tags shows the banner "Update N tracks for synced tag changes"
+  with **Apply** while file updates are pending (hidden while busy or syncing). Apply asks one consent for every pending
+  file, then per song, under `TagSyncEngine.runExclusive`, rechecks the row, writes `(inFile − removed) ∪ (added ∩
+  known)` (`SongTagDiff.applyTo`: never adds an ID absent from the current list) and completes the row with the file's
+  IDs; result "Updated X of N tracks." (plus " M can't be updated (format)."), none on full success; a declined consent
+  writes nothing ("Tracks not updated. They stay pending."). An Import while paired always runs under
+  `withContext(NonCancellable) { runExclusive { … } }` and then clears the sync state, so the next sync is a union.
+  Unpair confirm: title "Unpair from the PC?". Device walk (2026-11-26): a tag deleted in YPS reached the phone as a
+  strip; Apply removed it from the track's file and chips. See [[Custom tags]].

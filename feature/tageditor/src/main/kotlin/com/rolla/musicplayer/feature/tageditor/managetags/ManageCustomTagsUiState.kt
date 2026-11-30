@@ -59,16 +59,21 @@ fun ImportClash.warningLine(): String =
  * - [deleteConfirm]: the open delete confirmation.
  * - [importConfirm]: the open import confirmation ("Replace your tags?"), with the file and its clashes.
  * - [consentRequest] / [recoveryRequest]: the one write-permission prompt covering every file that carries the entry
- *   being deleted, and API 29's per-file recovery prompt, resolved by the screen with `MediaWriteRequester`.
- * - [progress]: files done of the delete's files, while its per-file loop runs.
- * - [message]: a one-shot line ("Updated X of N tracks.", "Tags exported", "Couldn't export the tags.", "Couldn't
- *   read that file.", "Tags imported"); [ManageCustomTagsViewModel.dismissMessage] once shown.
- * - [isBusy]: true from a confirmed delete until it ends, and while an export writes, an import's file is read and
- *   previewed, or a confirmed import is applied; creating, renaming, deleting, exporting and importing are ignored
- *   meanwhile.
+ *   being deleted (or every file Apply updates), and API 29's per-file recovery prompt, resolved by the screen with
+ *   `MediaWriteRequester`.
+ * - [progress]: files done of the delete's (or Apply's) files, while its per-file loop runs.
+ * - [message]: a one-shot line ("Updated X of N tracks.", with " M can't be updated (format)." after an Apply, "Tracks
+ *   not updated. They stay pending.", "Tags exported", "Couldn't export the tags.", "Couldn't read that file.", "Tags
+ *   imported"); [ManageCustomTagsViewModel.dismissMessage] once shown.
+ * - [isBusy]: true from a confirmed delete or an Apply until it ends, and while an export writes, an import's file is
+ *   read and previewed, or a confirmed import is applied; creating, renaming, deleting, applying, exporting and
+ *   importing are ignored meanwhile.
  * - Tag sync (phase B): [isPaired] picks the ⋮'s sync items ("Pair with PC" alone, or "Sync with PC", "Pair with PC"
  *   and "Unpair"); [isSyncing] shows the progress ring on "Sync with PC"; [syncStatus] is the line under the top bar
  *   ([syncStatusLine]), null until the pairing is known; [isUnpairConfirmOpen] is the open "Unpair from the PC?".
+ * - Tag sync (phase C): [pendingFileUpdateCount] is the number of tracks whose file still has a synced tag change to
+ *   take; above 0, while the screen is not busy and no sync runs ([isSyncing]), the banner "Update N tracks for synced
+ *   tag changes · Apply" shows.
  */
 @Immutable
 data class ManageCustomTagsUiState(
@@ -90,6 +95,7 @@ data class ManageCustomTagsUiState(
     val isSyncing: Boolean = false,
     val syncStatus: String? = null,
     val isUnpairConfirmOpen: Boolean = false,
+    val pendingFileUpdateCount: Int = 0,
 )
 
 /**

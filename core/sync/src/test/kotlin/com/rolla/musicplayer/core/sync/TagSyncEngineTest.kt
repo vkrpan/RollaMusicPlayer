@@ -9,6 +9,7 @@ import com.rolla.musicplayer.core.model.FileOpKind
 import com.rolla.musicplayer.core.model.TagSyncState
 import com.rolla.musicplayer.core.sync.api.ApiResult
 import com.rolla.musicplayer.core.sync.api.PairingResponse
+import com.rolla.musicplayer.core.sync.api.RevisionResponse
 import com.rolla.musicplayer.core.sync.api.SyncCounters
 import com.rolla.musicplayer.core.sync.api.SyncEndpoint
 import com.rolla.musicplayer.core.sync.api.SyncResponse
@@ -68,7 +69,10 @@ class TagSyncEngineTest {
     private val api = FakeTagSyncApi()
     private val logs = mutableListOf<String>()
 
-    private fun TestScope.engine(deviceModel: String? = "Pixel 8") = TagSyncEngine(
+    private fun TestScope.engine(
+        deviceModel: String? = "Pixel 8",
+        onSyncEnded: (SyncOutcome, Int) -> Unit = { _, _ -> },
+    ) = TagSyncEngine(
         api = api,
         discovery = discovery,
         store = store,
@@ -78,6 +82,7 @@ class TagSyncEngineTest {
         scope = backgroundScope,
         deviceModel = deviceModel,
         log = { logs += it },
+        onSyncEnded = onSyncEnded,
     )
 
     /** YPS's merge as far as these tests need it: what was sent plus [serverTag], at [revision]. */
@@ -360,6 +365,69 @@ class TagSyncEngineTest {
     }
 
     @Test
+    fun syncNow_applied_carriesTheQueuedSongCount() = runTest {
+        sync.queuedSongs = 4
+        api.onSync = { call, _ -> merged(call) }
+
+        val outcome = engine().syncNow()
+
+        assertEquals(SyncOutcome.Synced(newCount = 1, at = epoch, queuedSongs = 4), outcome)
+    }
+
+    @Test
+    fun syncTwice_tellsTheRunsOutcomeOnce() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        api.onSync = { call, _ ->
+            gate.await()
+            merged(call)
+        }
+        val ended = mutableListOf<SyncOutcome>()
+        val engine = engine(onSyncEnded = { outcome, _ -> ended += outcome })
+
+        val first = async { engine.syncNow() }
+        runCurrent()
+        val second = async { engine.syncNow() }
+        runCurrent()
+        gate.complete(Unit)
+
+        assertEquals(listOf(first.await()), ended)
+        assertEquals(first.await(), second.await())
+    }
+
+    // Final review M2 (ruling): the notification's N is the whole queue after the sync, the banner's N, not the rows
+    // this sync queued; with nothing queued the count is not read and 0 is passed. Mutation: pass queuedSongs → 1 →
+    // RED.
+    @Test
+    fun syncEnded_queuedFileUpdates_tellsTheWholeQueuesCount() = runTest {
+        sync.queuedSongs = 1
+        sync.pendingCount.value = 15
+        api.onSync = { call, _ -> merged(call) }
+        val ended = mutableListOf<Pair<SyncOutcome, Int>>()
+        val engine = engine(onSyncEnded = { outcome, pending -> ended += outcome to pending })
+
+        val outcome = engine.syncNow()
+        sync.queuedSongs = 0
+        val second = engine.syncNow()
+
+        assertEquals(listOf(outcome to 15, second to 0), ended)
+    }
+
+    // Final review M1: the notifier failing never makes syncNow throw (nor any joined caller): the outcome is returned
+    // and only the exception's class name is logged. Mutation: call onSyncEnded without the catch → syncNow throws →
+    // RED.
+    @Test
+    fun syncEnded_notifierThrows_syncNowStillReturnsTheOutcome() = runTest {
+        api.onSync = { call, _ -> merged(call) }
+        val engine = engine(onSyncEnded = { _, _ -> throw IllegalStateException("channel at $host") })
+
+        val outcome = runCatching { engine.syncNow() }.getOrElse { it }
+
+        assertTrue("syncNow returns the outcome, never throws: $outcome", outcome is SyncOutcome.Synced)
+        assertEquals(1, sync.applyCalls.size)
+        assertEquals(listOf("notifying failed: IllegalStateException"), logs)
+    }
+
+    @Test
     fun firstCallerCancelled_theJoinedRunStillFinishes() = runTest {
         val gate = CompletableDeferred<Unit>()
         api.onSync = { call, _ ->
@@ -427,6 +495,61 @@ class TagSyncEngineTest {
         running.await()
         assertEquals(PairOutcome.Paired, pairs.await())
         assertEquals(listOf("apply", "save", "clearSyncState", "apply"), events.events)
+    }
+
+    // Phase C, Task 4 fix: Apply writes a file and its links inside runExclusive, so no sync plans between the two.
+    // Mutation: run the block without the mutex → it runs while the sync is held → RED.
+    @Test
+    fun runExclusive_waitsForARunningSync() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        api.onSync = { call, _ ->
+            gate.await()
+            merged(call)
+        }
+        val engine = engine()
+
+        val running = async { engine.syncNow() }
+        runCurrent()
+        val exclusive = async {
+            engine.runExclusive {
+                events.add("exclusive")
+                "the block's result"
+            }
+        }
+        runCurrent()
+        assertTrue("the block waits for the running sync", events.events.isEmpty())
+
+        gate.complete(Unit)
+        assertTrue(running.await() is SyncOutcome.Synced)
+
+        assertEquals("the block's result", exclusive.await())
+        assertEquals(listOf("apply", "exclusive"), events.events)
+    }
+
+    // The other way round: a sync requested while a block holds the engine is sent only once the block ends.
+    // Mutation: run the block without the mutex → the sync is sent while the block runs → RED.
+    @Test
+    fun syncDuringRunExclusive_waitsForTheBlock() = runTest {
+        api.onSync = { call, _ -> merged(call) }
+        val engine = engine()
+        val release = CompletableDeferred<Unit>()
+
+        val exclusive = async {
+            engine.runExclusive {
+                events.add("exclusive")
+                release.await()
+            }
+        }
+        runCurrent()
+        val sync = async { engine.syncNow() }
+        runCurrent()
+        assertTrue("the sync waits for the block", api.syncCalls.isEmpty())
+
+        release.complete(Unit)
+        exclusive.await()
+
+        assertTrue(sync.await() is SyncOutcome.Synced)
+        assertEquals(listOf("exclusive", "apply"), events.events)
     }
 
     // ------------------------------------------------------------------------------------------------------- pair
@@ -648,6 +771,179 @@ class TagSyncEngineTest {
         assertEquals(SyncOutcome.Rejected, engine.lastOutcome.value)
         assertFalse(engine.isSyncing.value)
         assertTrue(logs.any { it.contains("IllegalStateException") })
+        assertFalse(logs.any { it.contains("pairing file at") })
+        assertNoSecretsLogged()
+    }
+
+    // ------------------------------------------------------------------------------------- syncIfNeeded (phase D)
+
+    private val synced7 = TagSyncState(revision = 7, lastSyncedAt = epoch - 1, lastNewCount = 0)
+
+    private fun revisionOk(revision: Long) = ApiResult.Ok(RevisionResponse(revision, localFileOpsPending = false))
+
+    @Test
+    fun syncIfNeeded_notPaired_returnsNullAndCallsNothing() = runTest {
+        store.pairing = null
+        sync.unsyncedListChanges = true
+        val engine = engine()
+
+        assertNull(engine.syncIfNeeded())
+
+        assertTrue(api.revisionCalls.isEmpty())
+        assertTrue(api.syncCalls.isEmpty())
+        assertTrue(discovery.calls.isEmpty())
+        assertEquals(0, tags.exports)
+        assertNull(engine.lastOutcome.value)
+    }
+
+    @Test
+    fun syncIfNeeded_noState_syncsWithoutPoll() = runTest {
+        api.revisionResult = revisionOk(0)
+        api.onSync = { call, _ -> merged(call) }
+        val engine = engine()
+
+        val outcome = engine.syncIfNeeded()
+
+        assertTrue(api.revisionCalls.isEmpty())
+        assertEquals(0L, api.syncCalls.single().request.baseRevision)
+        assertTrue(outcome is SyncOutcome.Synced)
+        assertEquals(outcome, engine.lastOutcome.value)
+    }
+
+    @Test
+    fun syncIfNeeded_localChanges_syncsWithoutPoll() = runTest {
+        sync.setState(synced7)
+        sync.unsyncedListChanges = true
+        api.revisionResult = revisionOk(7)
+        api.onSync = { call, _ -> merged(call) }
+        val engine = engine()
+
+        val outcome = engine.syncIfNeeded()
+
+        assertTrue(api.revisionCalls.isEmpty())
+        assertEquals(7L, api.syncCalls.single().request.baseRevision)
+        assertTrue(outcome is SyncOutcome.Synced)
+    }
+
+    @Test
+    fun syncIfNeeded_sameRevision_returnsNullAndSendsNothing() = runTest {
+        sync.setState(synced7)
+        api.revisionResult = revisionOk(7)
+        val engine = engine()
+
+        assertNull(engine.syncIfNeeded())
+
+        assertEquals(pairing.endpoint to token, api.revisionCalls.single())
+        assertTrue(api.syncCalls.isEmpty())
+        assertEquals(0, tags.exports)
+        assertNull(engine.lastOutcome.value)
+        assertNoSecretsLogged()
+    }
+
+    @Test
+    fun syncIfNeeded_revisionMoved_syncs() = runTest {
+        sync.setState(synced7)
+        api.revisionResult = revisionOk(9)
+        api.onSync = { call, _ -> merged(call, revision = 9) }
+        val engine = engine()
+
+        val outcome = engine.syncIfNeeded()
+
+        assertEquals(1, api.revisionCalls.size)
+        assertEquals(7L, api.syncCalls.single().request.baseRevision)
+        assertTrue(outcome is SyncOutcome.Synced)
+        assertEquals(9L, sync.state()?.revision)
+    }
+
+    @Test
+    fun syncIfNeeded_pollUnreachable_endsAsSyncNowDoes() = runTest {
+        sync.setState(synced7)
+        api.revisionResult = ApiResult.Unreachable("ConnectException")
+        api.onSync = { _, _ -> ApiResult.Unreachable("ConnectException") }
+        val engine = engine()
+
+        assertEquals(SyncOutcome.PcNotReachable, engine.syncIfNeeded())
+
+        assertEquals(1, api.revisionCalls.size)
+        assertEquals(1, discovery.calls.size)
+        assertEquals(SyncOutcome.PcNotReachable, engine.lastOutcome.value)
+        assertNoSecretsLogged()
+    }
+
+    // Mutation: the poll outside guarded → the RuntimeException escapes syncIfNeeded → RED.
+    @Test
+    fun syncIfNeeded_pollThrows_runsSyncNowInsteadOfThrowing() = runTest {
+        sync.setState(synced7)
+        api.revisionFailure = RuntimeException("poll of $host")
+        api.onSync = { call, _ -> merged(call, revision = 9) }
+        val engine = engine()
+
+        val outcome = runCatching { engine.syncIfNeeded() }
+
+        assertTrue("syncIfNeeded threw: $outcome", outcome.getOrNull() is SyncOutcome.Synced)
+        assertEquals(1, api.revisionCalls.size)
+        assertEquals(1, api.syncCalls.size)
+        assertTrue(logs.any { it.contains("RuntimeException") })
+        assertFalse(logs.any { it.contains("poll of") })
+        assertNoSecretsLogged()
+    }
+
+    @Test
+    fun syncIfNeeded_upToDate_clearsAShownFailure() = runTest {
+        sync.setState(synced7)
+        api.onSync = { _, _ -> ApiResult.Unreachable("ConnectException") }
+        val engine = engine()
+        engine.syncNow()
+        assertEquals(SyncOutcome.PcNotReachable, engine.lastOutcome.value)
+        api.revisionResult = revisionOk(7)
+
+        assertNull(engine.syncIfNeeded())
+
+        assertNull(engine.lastOutcome.value)
+        assertEquals("no second sync", 1, api.syncCalls.size)
+    }
+
+    @Test
+    fun syncIfNeeded_upToDate_keepsANewerOutcome() = runTest {
+        sync.setState(synced7)
+        api.onSync = { _, _ -> ApiResult.Unreachable("ConnectException") }
+        val engine = engine()
+        engine.syncNow()
+        val gate = CompletableDeferred<Unit>()
+        api.revisionGate = gate
+        api.revisionResult = revisionOk(7)
+
+        val check = async { engine.syncIfNeeded() }
+        runCurrent()
+        assertEquals("the poll is in flight", 1, api.revisionCalls.size)
+        api.onSync = { _, _ -> ApiResult.ServerError }
+        assertEquals(SyncOutcome.PcBusy, engine.syncNow())
+        gate.complete(Unit)
+
+        assertNull(check.await())
+        assertEquals(SyncOutcome.PcBusy, engine.lastOutcome.value)
+    }
+
+    @Test
+    fun syncIfNeeded_storeOrRepositoryFailure_runsSyncNowInsteadOfThrowing() = runTest {
+        sync.setState(synced7)
+        api.revisionResult = revisionOk(7)
+        api.onSync = { call, _ -> merged(call) }
+        val engine = engine()
+
+        store.loadFailure = IllegalStateException("pairing file at $host")
+        assertEquals(SyncOutcome.Rejected, engine.syncIfNeeded())
+        store.loadFailure = null
+
+        sync.stateFailure = IllegalStateException("db")
+        assertEquals(SyncOutcome.Rejected, engine.syncIfNeeded())
+        sync.stateFailure = null
+
+        sync.unsyncedFailure = IllegalStateException("db")
+        assertTrue(engine.syncIfNeeded() is SyncOutcome.Synced)
+        assertEquals("the failing list check still synced", 1, api.syncCalls.size)
+
+        assertTrue("never polled on a failed read", api.revisionCalls.isEmpty())
         assertFalse(logs.any { it.contains("pairing file at") })
         assertNoSecretsLogged()
     }

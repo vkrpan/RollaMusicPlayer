@@ -13,6 +13,7 @@ Each decision carries an `adr:` number (ADR-001 … in date order); the next one
 
 ## Tag sync (2026-11-15)
 - [[Network is allowed for LAN tag sync only]] (ADR-028)
+- [[The app asks for notification permission after pairing]] (ADR-029, 2026-11-26)
 
 ## Vault (2026-11)
 - [[Numbered vault structure]] (ADR-027)

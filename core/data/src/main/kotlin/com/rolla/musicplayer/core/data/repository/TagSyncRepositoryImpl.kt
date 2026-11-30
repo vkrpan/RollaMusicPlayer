@@ -4,6 +4,7 @@ import android.util.Log
 import com.rolla.musicplayer.core.data.di.CoreDataIoDispatcher
 import com.rolla.musicplayer.core.database.dao.TagSyncDao
 import com.rolla.musicplayer.core.database.entity.CustomTagEntity
+import com.rolla.musicplayer.core.database.entity.SyncFileUpdateEntity
 import com.rolla.musicplayer.core.database.entity.TagSyncStateEntity
 import com.rolla.musicplayer.core.model.CustomTag
 import com.rolla.musicplayer.core.model.CustomTagIds
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
 import javax.inject.Inject
 
 /**
@@ -25,7 +27,9 @@ import javax.inject.Inject
  * warning level, naming the rule and the list but never a tag. The sent lists are not checked against the rules: the
  * DAO's compare-and-swap compares them with the stored rows, so a name saved under older rules cannot block every sync.
  * The compare-and-swap, the file-update planning and every write happen inside [TagSyncDao.applySync]'s one
- * transaction.
+ * transaction. A [PendingFileUpdate]'s token is the [SyncFileUpdateEntity] it was read from, which
+ * [TagSyncDao.completeFileUpdate] compares with the row in its own transaction (and [isFileUpdatePending] with the
+ * row it reads).
  */
 class TagSyncRepositoryImpl @Inject constructor(
     private val tagSyncDao: TagSyncDao,
@@ -38,6 +42,10 @@ class TagSyncRepositoryImpl @Inject constructor(
     override fun observePendingFileUpdateCount(): Flow<Int> = tagSyncDao.observePendingCount().distinctUntilChanged()
 
     override suspend fun state(): TagSyncState? = withContext(ioDispatcher) { tagSyncDao.state()?.toModel() }
+
+    override suspend fun hasUnsyncedListChanges(): Boolean = withContext(ioDispatcher) {
+        tagSyncDao.state()?.listsHash != listsHash(tagSyncDao.currentTags())
+    }
 
     override suspend fun applySyncResult(
         sent: CustomTagListFile,
@@ -55,19 +63,39 @@ class TagSyncRepositoryImpl @Inject constructor(
             }
         }
         val newCount = newEntryCount(sent, merged)
-        val applied = tagSyncDao.applySync(
+        val queuedSongs = tagSyncDao.applySync(
             expectedTags = sentEntities(CustomTagKind.TAG, sent.tags),
             expectedSubTags = sentEntities(CustomTagKind.SUBTAG, sent.subTags),
             newTags = checked.tags,
             newSubTags = checked.subTags,
             counterTag = checked.counterTag,
             counterSubTag = checked.counterSubTag,
-            state = TagSyncStateEntity(revision = revision, lastSyncedAt = now, lastNewCount = newCount),
+            state = TagSyncStateEntity(
+                revision = revision,
+                lastSyncedAt = now,
+                lastNewCount = newCount,
+                listsHash = listsHash(checked.tags + checked.subTags),
+            ),
             ops = ops,
             now = now,
         )
-        if (applied) ApplySyncResult.Applied(newCount) else ApplySyncResult.ListsChanged
+        if (queuedSongs != null) ApplySyncResult.Applied(newCount, queuedSongs) else ApplySyncResult.ListsChanged
     }
+
+    override suspend fun pendingFileUpdates(): List<PendingFileUpdate> = withContext(ioDispatcher) {
+        tagSyncDao.pendingRows().map { row -> PendingFileUpdate(diff = row.toDiff(), token = row) }
+    }
+
+    override suspend fun isFileUpdatePending(update: PendingFileUpdate): Boolean = withContext(ioDispatcher) {
+        val row = update.row()
+        tagSyncDao.pendingRow(row.songId) == row
+    }
+
+    override suspend fun completeFileUpdate(update: PendingFileUpdate, fileIds: CustomTagIds?): Boolean =
+        withContext(ioDispatcher) { tagSyncDao.completeFileUpdate(expected = update.row(), fileIds = fileIds) }
+
+    private fun PendingFileUpdate.row(): SyncFileUpdateEntity =
+        requireNotNull(token as? SyncFileUpdateEntity) { "not a token pendingFileUpdates made" }
 
     override suspend fun clearSyncState(): Unit = withContext(ioDispatcher) { tagSyncDao.clearState() }
 }
@@ -165,6 +193,17 @@ private fun newEntryCount(sent: CustomTagListFile, merged: CustomTagListFile): I
 private fun List<CustomTag>.countIdsNotIn(other: List<CustomTag>): Int {
     val otherIds = other.mapTo(mutableSetOf()) { it.id }
     return count { it.id !in otherIds }
+}
+
+/**
+ * SHA-256, lowercase hex, of [rows] sorted by kind name, then ID, each written `"KIND\tid\tname\n"` (UTF-8). Applied
+ * sync hashes the rows it writes, so the hash equals that of [TagSyncDao.currentTags] until the lists change.
+ */
+private fun listsHash(rows: List<CustomTagEntity>): String {
+    val text = rows.sortedWith(compareBy({ it.kind.name }, { it.id }))
+        .joinToString("") { "${it.kind.name}\t${it.id}\t${it.name}\n" }
+    return MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
 }
 
 private fun TagSyncStateEntity.toModel() =

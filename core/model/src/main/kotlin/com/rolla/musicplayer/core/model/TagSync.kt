@@ -12,9 +12,25 @@ data class FileOp(val kind: CustomTagKind, val op: FileOpKind, val from: Long, v
 /**
  * The custom tag change one song's file still has to get (tag sync, the per-song file-update queue): [removed] and
  * [added] are relative to the song's current Room links (which mirror its file), and never share an ID within a kind.
- * Applying it to a file writes `(inFile − removed) ∪ added`.
+ * Applying it to a file writes [applyTo]: `(inFile − removed) ∪ (added ∩ known)`.
  */
 data class SongTagDiff(val songId: String, val removed: CustomTagIds, val added: CustomTagIds)
+
+/**
+ * The custom tag IDs to write into a file that now carries [inFile], per kind: `(inFile − removed) ∪ (added ∩ known)`,
+ * where [known] holds the IDs in the current custom tag lists. Pure.
+ *
+ * `∩ known` exists because the diff was queued earlier: a tag deleted on the phone after its update was queued must
+ * stay deleted, so an added ID missing from the current list is never written. IDs the diff does not name are kept as
+ * they are, even ones missing from the list. Each kind is computed on its own.
+ *
+ * Idempotent: applying the result again gives the same IDs, so a write retried after a crash or a found-correct file
+ * changes nothing.
+ */
+fun SongTagDiff.applyTo(inFile: CustomTagIds, known: CustomTagIds): CustomTagIds = CustomTagIds(
+    tagIds = (inFile.tagIds - removed.tagIds) + (added.tagIds intersect known.tagIds),
+    subTagIds = (inFile.subTagIds - removed.subTagIds) + (added.subTagIds intersect known.subTagIds),
+)
 
 /**
  * Where this phone's tag sync stands: the master's [revision] it last merged, when that sync was applied

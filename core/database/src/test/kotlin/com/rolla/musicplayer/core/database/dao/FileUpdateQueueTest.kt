@@ -90,4 +90,46 @@ class FileUpdateQueueTest {
         assertEquals(listOf(row("a", addedTags = "16", createdAt = 2L)), writes.upserts)
         assertEquals(emptyList<String>(), writes.deletes)
     }
+
+    // Phase C: the upserts are exactly the rows this batch inserts or changes (`queuedSongs`). "a" (links {1}, pending
+    // −1 +2) is affected by 1→3 but its plan is the same row (before {2} has no 1); "b" is new; "c" (links {1, 7},
+    // pending −7 +8) changes to −1,7 +3,8. Mutation: keep the unchanged row → 3 upserts → RED.
+    @Test
+    fun writes_rowThePlanLeavesAsItWas_isNotRewritten() {
+        val links = mapOf("a" to ids(tags = setOf(1L)), "b" to ids(tags = setOf(1L)), "c" to ids(tags = setOf(1L, 7L)))
+        val pendingRows = mapOf("a" to row("a", "1", "2", createdAt = 2L), "c" to row("c", "7", "8", createdAt = 3L))
+
+        val writes = FileUpdateQueue.writes(listOf(remap(1L, 3L)), links, pendingRows, now = 9L)
+
+        assertEquals(listOf(row("b", "1", "3", createdAt = 9L), row("c", "1,7", "3,8", createdAt = 3L)), writes.upserts)
+        assertEquals(emptyList<String>(), writes.deletes)
+    }
+
+    // Phase C gap: a row whose lists don't decode is set apart by song ID, never thrown and never read as fewer IDs.
+    // Mutation: decode with an unguarded toDiff() → NumberFormatException → RED; treat a damaged row as valid → RED.
+    @Test
+    fun decode_setsRowsWhoseListsDoNotDecodeApart() {
+        val rows = listOf(
+            row("a", "1", "2"),
+            row("b", removedTags = "3,x"),
+            row("c", addedSubTags = ",4"),
+            row("d", removedSubTags = "5"),
+        )
+
+        val decoded = FileUpdateQueue.decode(rows)
+
+        assertEquals(listOf(row("a", "1", "2"), row("d", removedSubTags = "5")), decoded.valid)
+        assertEquals(listOf("b", "c"), decoded.damaged)
+    }
+
+    // Control: nothing damaged, nothing set apart, the order kept.
+    @Test
+    fun decode_allValid_keepsEveryRowInOrder() {
+        val rows = listOf(row("b", addedTags = "9"), row("a", "1", "2"))
+
+        val decoded = FileUpdateQueue.decode(rows)
+
+        assertEquals(rows, decoded.valid)
+        assertEquals(emptyList<String>(), decoded.damaged)
+    }
 }

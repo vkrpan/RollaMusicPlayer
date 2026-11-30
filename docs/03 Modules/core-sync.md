@@ -59,7 +59,8 @@ engine below, used by Manage tags and the pairing screen in [[feature-tageditor]
   `java.net.` and `javax.net.` imports fail unless the file's repo-relative path starts with `core/sync/src/`. Only
   import lines are scanned: a fully-qualified use without an import is not caught.
 - `checkReleaseManifestPermissions` (`:app`, part of `check`): every `uses-permission` in the merged release manifest
-  must be on the exact allowlist in `app/build.gradle.kts` (the 8 the app already had plus `INTERNET`). It replaced
+  must be on the exact allowlist in `app/build.gradle.kts` (the 8 the app already had plus `INTERNET`,
+  `POST_NOTIFICATIONS` and `ACCESS_NETWORK_STATE`). It replaced
   `checkReleaseManifestNoInternet` ([[Release build fails on INTERNET permission]]).
 - `checkReleaseNetworkLibraries` (`:app`, part of `check`): fails when the release runtime classpath holds a module of
   `com.squareup.retrofit2`, `com.squareup.okhttp3`, `io.ktor`, `com.google.firebase`, `com.android.volley` or
@@ -97,3 +98,40 @@ engine below, used by Manage tags and the pairing screen in [[feature-tageditor]
   YPS answers each sender at most once a second, timed on arrival, so the margin absorbs Wi-Fi jitter). Device
   (owner walk with the real PC, 2026-11-18): pair, first and second sync, unpair passed; `PinMismatchOnDeviceTest` 2/2
   (a wrong pin is refused by the phone's Conscrypt client; the right one reaches YPS).
+- 2026-11-26 (tag sync phase C, Tasks 2, 5, 6 and the final fix wave): `SyncOutcome.Synced(newCount, at, queuedSongs)`
+  (the songs the answer queued for a file update). **`runExclusive(block)`** runs `block` under the engine's sync mutex
+  (`mutex.withLock`, **not reentrant**: never call `syncNow`, `pair`, `unpair` or `runExclusive` inside it); Apply's
+  per-song write and the paired import's `clearSyncState` run under it, so no sync plans between a file write and its
+  links. `onSyncEnded` runs once per run, inside a catch. **`TagSyncNotifier`**: when a sync from outside Manage tags
+  queues songs (`queuedSongs > 0`), posts "Update N tracks for synced tag changes" (N = the queue's total pending count
+  after the sync) on channel `tag_sync` ("Tag sync", low importance), id 2001; the tap opens `rollamusic://managetags`.
+  No permission was added: without `POST_NOTIFICATIONS` it posts on API ≤ 32 only and is a no-op on 33+. Device
+  (Motorola, Android 16, 2026-11-26): nothing posted, as planned; the deep link from Home opens Manage tags.
+- 2026-11-26 ([[The app asks for notification permission after pairing]]): the manifest declares
+  `POST_NOTIFICATIONS` (on the release allowlist); Manage tags asks for it on API 33+ when a pairing hands back
+  "Paired with your PC". The notifier is unchanged: it still checks the permission before every post.
+- 2026-11-26 (tag sync phase D, automatic sync; [[2026-11-26-tag-sync-phaseD-automatic-sync]]; reviewed;
+  device-walked 2026-11-26/27; rulings [[2026-11-26-tag-sync-phaseD-automatic-sync rulings]]):
+  - **`TagSyncEngine.syncIfNeeded(): SyncOutcome?`**, the one automatic check: not paired → null (no network); no sync
+    state or `hasUnsyncedListChanges()` → `syncNow()` (no poll); else `GET /tags/revision` (inside `guarded`): the
+    stored revision → null, and a failure the status line showed is cleared by compare-and-set on the outcome seen
+    before the poll; anything else (moved, 401, unreachable, a throw) → `syncNow()`. Never inside `runExclusive`.
+  - **`TagSyncTriggers`** (`@Singleton`, started from `RollaApp.onCreate`; `onAppStarted()` from the process
+    lifecycle's `onStart`): app start/resume and a list change (both lists combined, Room's first emission and
+    identical lists ignored, debounced **5 s**; sent only when `hasUnsyncedListChanges()` is true then, or throws, so a
+    sync's own apply triggers nothing — walk fix W1, 2026-11-26: after a background worker run that follow-up poll hit
+    Android's network block on the cached process and left "PC not reachable") send a request to a conflated channel;
+    one consumer runs the check only
+    if `isOnWifi` (`net/WifiCheck.kt`: the active network has `TRANSPORT_WIFI`). It schedules the periodic check while
+    paired and cancels it on unpair. Every failure is logged by class name and never stops later checks.
+  - **`TagSyncWorker`** (`CoroutineWorker`, engine through a Hilt `@EntryPoint`, no `hilt-work`): unique periodic work
+    `tag-sync-check`, 15 min, `KEEP`, `NetworkType.UNMETERED`, plus its own Wi-Fi gate (`runPeriodicCheck`); always
+    `Result.success()`. WorkManager `work-runtime-ktx` 2.10.1 (Glance had pulled 2.7.1), default initializer.
+  - `ACCESS_NETWORK_STATE` declared here and on the release allowlist; the app manifest's old `tools:node="remove"` on
+    it is gone. Automatic syncs are silent: failures show only in Manage tags' status line.
+  - Device (Motorola, Android 16, benchmark build, owner's walk with the real PC): a tag created on the phone reached
+    the PC with no manual sync; a PC rename arrived on resume; with Rolla in the background the 15-minute worker
+    pulled a PC rename (job `tag-sync-check` in `dumpsys jobscheduler`, NOT_METERED); with Wi-Fi off nothing was sent,
+    and back on Wi-Fi the change synced on resume; YPS stopped → "PC not reachable", started → "Last synced"; a delete
+    on the phone reached the PC. After the W1 fix a background run ended with no `W TagSync` line (before it:
+    `discovery failed: IOException` 8 s after the worker). Widget unchanged on WorkManager 2.10.1.

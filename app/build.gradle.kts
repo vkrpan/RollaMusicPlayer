@@ -145,7 +145,8 @@ dependencies {
 
 // ── Privacy first, LAN sync only: the release manifest carries exactly these permissions ──
 // Copied from the merged release manifest on 2026-11-17, plus INTERNET (declared by :core:sync for LAN tag sync with
-// YoutubePlaylistService and nothing else). Any other permission a dependency merges in fails the build; adding one
+// YoutubePlaylistService and nothing else) and POST_NOTIFICATIONS (declared by :core:sync for the tag sync file-update
+// notification; the user's call, 2026-11-26). Any other permission a dependency merges in fails the build; adding one
 // is a deliberate edit here, never a side effect.
 val allowedReleasePermissions =
     setOf(
@@ -158,6 +159,10 @@ val allowedReleasePermissions =
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "com.rolla.musicplayer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
         "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        // 2026-11-26: declared by :core:sync for automatic tag sync's Wi-Fi check and WorkManager's unmetered
+        // constraint.
+        "android.permission.ACCESS_NETWORK_STATE",
     )
 
 // Wired via the Variant API (SingleArtifact.MERGED_MANIFEST) rather than a hardcoded

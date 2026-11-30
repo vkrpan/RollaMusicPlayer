@@ -10,6 +10,16 @@ related: ["[[00 Home]]", "[[Timeline]]", "[[Roadmap]]", "[[v1.0 release]]", "[[O
 
 Changes per version, user-visible first. Dated phase-by-phase history: [[Timeline]].
 
+## Unreleased (`feat/tag-sync`, from `feat/oneui-redesign`)
+### Tag sync with the PC (2026-11-17 → 2026-11-27, `2eff352`, `5a99b72`; phases C and D uncommitted)
+- Pair with the PC (YouTubePlaylistService) on the home network and sync the tag lists from Manage tags
+  ([[Custom tags]], [[core-sync]], [[Privacy first, LAN sync only]]).
+- Tag changes from the PC update the tracks' files: a banner with Apply, one consent, and a notification after a
+  background sync.
+- Automatic syncs on Wi-Fi only: on app start and resume, after a list change, and every 15 minutes in the background.
+- New permissions: `INTERNET` and `ACCESS_NETWORK_STATE` (install-time), `POST_NOTIFICATIONS` (asked after a
+  pairing). Room v8 and v9 ([[Database Schema]]).
+
 ## Unreleased (`feat/oneui-redesign`, pushed, waiting for the user's merge)
 ### Custom tags (2026-11-09 → 2026-11-12, `dce76dd`, `eb9ebcb`, `7f26949`, `1cb705b`)
 - Tags and subtags, stored as IDs in each file's `ROLLA_TAGS` field (MP3 and FLAC written, M4A read)

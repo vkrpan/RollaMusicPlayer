@@ -19,6 +19,15 @@ related: ["[[Knowledge]]", "[[Motorola edge 70]]", "[[Device safety]]"]
   coordinates (3.0 px/dp).
 - **`am kill` only ends a cached process.** Right after Home the app isn't cached yet; wait ≈15 s (procState 15).
   Swiping from Recents leaves it cached but discards saved instance state (the tab resets by design).
+- **WorkManager periodic work can't be forced** (tag sync phase D walk, 2026-11-26). It shows in
+  `dumpsys jobscheduler` as `androidx.work.systemjobscheduler:u0a453/<id>`; the id changes after every run.
+  `cmd jobscheduler run -f -n androidx.work.systemjobscheduler com.rolla.musicplayer <id>` (flags before the package)
+  starts the job, but WorkManager refuses periodic work run early ("executed before schedule"). Wait for the natural
+  run.
+- **Android 16 blocks network for a cached background process** once its job ends: a request the app sends after
+  the worker returns fails with `IOException` (found by the phase D walk, W1 in [[core-sync]]).
+- **Logcat keeps only a few hours,** and a lost USB link loses what you didn't read. For a long wait, stream it to a
+  file (`adb logcat -v time -s <tags> > file`) so the lines up to the disconnect are kept.
 - **Read-only probes that work:**
   - `content query --uri content://media/external/audio/media --projection _id:title:album:album_id:_data`
   - `content read --uri <content uri> > file`

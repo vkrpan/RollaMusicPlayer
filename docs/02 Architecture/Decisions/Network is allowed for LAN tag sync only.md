@@ -17,9 +17,10 @@ related: ["[[Decisions]]", "[[Privacy first, LAN sync only]]", "[[Offline and pr
 - **Sync:**
   - "Sync with PC" sits in Manage tags ⋮.
   - Automatic triggers: app start and resume, after a local tag change (debounced), and every 15 minutes via WorkManager on unmetered Wi-Fi. A cheap revision poll comes first.
+  - **Automatic syncs run on Wi-Fi only** (user, 2026-11-26, phase D brainstorming): off Wi-Fi (mobile data, a foreign network) no automatic trigger reaches out, so no discovery broadcast goes onto a network that is not home. "Sync with PC" by hand works on any network.
   - The result is applied silently through the existing import path, without the clash dialog (the PC's merge already resolved clashes), followed by `reserveIds`. Manage tags shows a "Last synced …" line.
 - **Merge rule:** the phone keeps its IDs. The PC renumbers its own entries and rewrites PC files.
-- **File updates** the PC asks for (an ID remap, or an ID strip after a PC-side delete) are stored in Room. They wait for the user's write consent: "Update N tracks · Apply" banner, plus a notification only if notification permission is already granted.
+- **File updates** the PC asks for (an ID remap, or an ID strip after a PC-side delete) are stored in Room. They wait for the user's write consent: "Update N tracks · Apply" banner, plus a notification only if notification permission is already granted (since 2026-11-26 the app asks for it after a pairing: [[The app asks for notification permission after pairing]]).
 
 **Why:** the user wants tags created in AFE or YPS to appear on the phone without copying list files by hand. YPS runs all the time on the PC.
 
