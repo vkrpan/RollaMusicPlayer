@@ -11,7 +11,7 @@ related: ["[[00 Home]]", "[[Timeline]]", "[[Roadmap]]", "[[v1.0 release]]", "[[O
 Changes per version, user-visible first. Dated phase-by-phase history: [[Timeline]].
 
 ## Unreleased (`feat/tag-sync`, from `feat/oneui-redesign`)
-### Tag sync with the PC (2026-11-17 → 2026-11-27, `2eff352`, `5a99b72`; phases C and D uncommitted)
+### Tag sync with the PC (2026-11-17 → 2026-11-27, `2eff352`, `5a99b72`, `68ce865`)
 - Pair with the PC (YouTubePlaylistService) on the home network and sync the tag lists from Manage tags
   ([[Custom tags]], [[core-sync]], [[Privacy first, LAN sync only]]).
 - Tag changes from the PC update the tracks' files: a banner with Apply, one consent, and a notification after a

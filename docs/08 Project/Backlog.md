@@ -19,15 +19,14 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   sync by hand: Room v8 queue, `TagSyncRepository`, `TagSyncEngine`, pairing screen, Manage tags menu and status line)
   built, reviewed and walked by the user with the real PC on the Motorola (2026-11-18), committed `5a99b72`. Phase C
   (file updates: the banner, Apply with consent, the notification; [[2026-11-19-tag-sync-phaseC-file-updates]]) built,
-  reviewed, device-tested (Room 153/153) and walked by the user with a real strip from YPS (2026-11-26), **uncommitted**:
-  the user commits after phases C and D are both complete (stage by name; leave `docs/design/calibration/` out). Phase C
+  reviewed, device-tested (Room 153/153) and walked by the user with a real strip from YPS (2026-11-26). Phase C
   closed: Apply reads each file fresh and writes `(inFile − removed) ∪ (added ∩ known)`; a damaged pending row is
   dropped with a warning; an import while paired runs under the engine's lock. Phase D (automatic syncs on Wi-Fi only,
   the user's ruling 2026-11-26; [[2026-11-26-tag-sync-phaseD-automatic-sync]]; Room v9, `ACCESS_NETWORK_STATE`): Tasks
   1–4 built and reviewed, final review and fix wave done (2026-11-26); device gate passed (Room 154/154, widget on
   WorkManager 2.10.1, `tag-sync-check` in jobscheduler) and the owner's walk with the real PC passed (2026-11-27), after
-  walk fix W1 ([[2026-11-26-tag-sync-phaseD-automatic-sync rulings]]). **Uncommitted, complete: waiting for the
-  user's commit of phases C and D.** Follow-ups: the 20 deferred minors in that rulings note (none user-visible);
+  walk fix W1 ([[2026-11-26-tag-sync-phaseD-automatic-sync rulings]]). **Phases C and D committed together
+  `68ce865` and pushed (2026-11-30).** Follow-ups: the 20 deferred minors in that rulings note (none user-visible);
   optional device check of the notification ask at the next pairing.
   Carried into phase D:
   - Phase D's triggers must share `TagSyncEngine.runExclusive` (not reentrant) and keep the paired import's lock.
