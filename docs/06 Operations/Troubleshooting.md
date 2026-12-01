@@ -24,6 +24,10 @@ edit with the Edit/Write tools. → [[Spotless and line endings]]
 **Cause:** a Gradle or Kotlin compile daemon holds the file. **Fix:** `./gradlew --stop`, then end the Kotlin daemon.
 → [[Windows Gradle daemon locks]]
 
+### After a vault move, a hook, grep or plugin finds nothing, but Obsidian shows no broken links
+**Cause:** wikilinks resolve by name; path references in `CLAUDE.md`, hooks, comments and plugin settings do not.
+**Fix:** grep the old paths across the repository and rewrite them. → [[Moving vault notes breaks path references, not wikilinks]]
+
 ### detekt `LongMethod` or `TooManyFunctions` after a small change
 **Cause:** tight thresholds (30 lines; 12/15/20 functions). **Fix:** split the file or use the in-file suppression idiom.
 → [[Detekt thresholds and BOMs]]

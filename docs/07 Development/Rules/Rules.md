@@ -38,7 +38,8 @@ Standing instructions from the user. Every session obeys them; a conflict with a
 - [[Judge motion on a release-like build]] — animation verdicts come from `assembleBenchmark`.
 
 ## Tools and devices
-- [[Edit files with Write and Edit, not the shell]] — no `sed -i`; no source through heredocs.
+- [[Edit files with Write and Edit, not the shell]] — no `sed -i`; no source through heredocs; shell writes to `.md`
+  files refused by a hook.
 - [[Device safety]] — what may and may not be done to the user's phones.
 - [[Device tests run on the Motorola]] — serial `ZY22MBNVB4`; installing there is allowed.
 - [[Commit staging excludes local artefacts]] — the exact staging command.

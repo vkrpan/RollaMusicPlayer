@@ -18,6 +18,7 @@ Traps and facts learned the hard way. Each note: symptom, cause, fix. By symptom
 - [[git commit hook needs a long timeout]]
 - [[Shell heredocs fail on large files]]
 - [[Edit replace_all matches deeper indentation]]
+- [[Moving vault notes breaks path references, not wikilinks]]
 
 ## Tests
 - [[Robolectric screens and pixel tests]]

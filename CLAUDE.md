@@ -122,7 +122,7 @@ them in shell commands.
 
 ## 🔒 Privacy Architecture (LAN sync only)
 
-**RollaMusicPlayer is a privacy-first application.** The former offline rule was replaced on 2026-11-15 by "privacy first, LAN sync only" (`docs/07 Development/Rules/Privacy first, LAN sync only.md`): the only network traffic allowed is custom tag list sync with the paired PC (YouTubePlaylistService) on the home network. Design: `../docs/08 Project/Specs/2026-11-15-ntk-tag-sync-design.md` (NTK hub). All network code lives in `:core:sync` (tag sync phase A, 2026-11-17: pinned HTTPS client, discovery, pairing store; nothing calls it until phase B). `checkNoNetwork` allows `java.net`/`javax.net` imports only under `core/sync/src/`, and `checkReleaseManifestPermissions` fails the build on any release permission outside an exact allowlist (`app/build.gradle.kts`; `INTERNET` is on it), and `checkReleaseNetworkLibraries` fails on a network-library module in the release runtime classpath (except Coil's OkHttp; Coil's `ImageLoader` refuses `http`/`https` data). Roadmap: `docs/superpowers/plans/2026-11-17-tag-sync-roadmap.md`.
+**RollaMusicPlayer is a privacy-first application.** The former offline rule was replaced on 2026-11-15 by "privacy first, LAN sync only" (`docs/07 Development/Rules/Privacy first, LAN sync only.md`): the only network traffic allowed is custom tag list sync with the paired PC (YouTubePlaylistService) on the home network. Design: `../docs/08 Project/Specs/2026-11-15-ntk-tag-sync-design.md` (NTK hub). All network code lives in `:core:sync` (pinned HTTPS client, discovery, pairing store, sync client; tag sync phases A–D, 2026-11-17 to 2026-11-27, `docs/03 Modules/core-sync.md`). `checkNoNetwork` allows `java.net`/`javax.net` imports only under `core/sync/src/`, and `checkReleaseManifestPermissions` fails the build on any release permission outside an exact allowlist (`app/build.gradle.kts`; `INTERNET` is on it), and `checkReleaseNetworkLibraries` fails on a network-library module in the release runtime classpath (except Coil's OkHttp; Coil's `ImageLoader` refuses `http`/`https` data). Roadmap: `docs/superpowers/plans/2026-11-17-tag-sync-roadmap.md`.
 
 ### Architectural Principles
 
@@ -285,7 +285,7 @@ One UI redesign in Phases 1–7 (2026-10-06 to 2026-11-04). See `docs/08 Project
 
 ## Important Considerations
 
-- **Network**: LAN tag sync with the paired PC only (planned); every other feature works without connectivity
+- **Network**: LAN tag sync with the paired PC only; every other feature works without connectivity
 - **Privacy**: No analytics, no crash reporting to external services, no data collection
 - **Local Storage**: All data stored on device; efficient caching and indexing strategies
 - **Permissions**: READ_MEDIA_AUDIO (Android 13+), READ_EXTERNAL_STORAGE (older versions); POST_NOTIFICATIONS (13+) for tag sync's notification only; INTERNET and ACCESS_NETWORK_STATE (install-time) for LAN tag sync only
@@ -312,10 +312,18 @@ One UI redesign in Phases 1–7 (2026-10-06 to 2026-11-04). See `docs/08 Project
   device-walked and committed (`1cb705b`, 2026-11-12). All four phases are on `feat/oneui-redesign`, pushed 2026-11-12. Spec
   `docs/superpowers/specs/2026-11-09-custom-tags-design.md`, roadmap `docs/superpowers/plans/2026-11-09-custom-tags-roadmap.md`,
   status `docs/03 Modules/Features/Custom tags.md`.
+- **Tag sync with the PC** (NTK roadmap step 3) phases A–D are complete on `feat/tag-sync`, branched from
+  `feat/oneui-redesign`. The branch is pushed and waits for the user's merge.
+  - Phase A, the network foundation: `2eff352`.
+  - Phase B, pair and sync by hand: `5a99b72`.
+  - Phases C (file updates) and D (automatic syncs on Wi-Fi only): `68ce865`.
+  - Phases B, C and D were walked with the real YPS.
+  - Roadmap: `docs/superpowers/plans/2026-11-17-tag-sync-roadmap.md`.
+  - Status: `docs/03 Modules/core-sync.md` and `docs/03 Modules/Features/Custom tags.md`.
 - Backlog, review follow-ups and next steps: `docs/08 Project/Backlog.md`. History by date:
   `docs/08 Project/History/Timeline.md`.
 
-**Last Updated**: 2026-11-13 (knowledge vault restructured into the numbered layout)
+**Last Updated**: 2026-12-01 (tag sync phases A–D complete on `feat/tag-sync`)
 
 ## Notes
 
