@@ -107,6 +107,10 @@ engine below, used by Manage tags and the pairing screen in [[feature-tageditor]
   after the sync) on channel `tag_sync` ("Tag sync", low importance), id 2001; the tap opens `rollamusic://managetags`.
   No permission was added: without `POST_NOTIFICATIONS` it posts on API ≤ 32 only and is a no-op on 33+. Device
   (Motorola, Android 16, 2026-11-26): nothing posted, as planned; the deep link from Home opens Manage tags.
+- 2026-12-02 (hub NTK-KI-14, [[A tag deleted on the phone is stripped from its files at once]]): a sync answer never
+  carries the phone's own delete strip (YPS filters ops by origin). Nothing in this module handles that: Manage tags'
+  delete has already stripped the files before the sync. The accepted gap is YPS rulings Y10/Y5.1 (a joined tag kept
+  by YPS is not given back to the files the delete stripped). Pinned by `TagFileUpdatePlannerTest.ownDelete_*`.
 - 2026-11-26 ([[The app asks for notification permission after pairing]]): the manifest declares
   `POST_NOTIFICATIONS` (on the release allowlist); Manage tags asks for it on API 33+ when a pairing hands back
   "Paired with your PC". The notifier is unchanged: it still checks the permission before every post.

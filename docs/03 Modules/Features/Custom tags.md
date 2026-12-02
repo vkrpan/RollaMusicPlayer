@@ -142,6 +142,7 @@ lists) committed `7f26949` (2026-11-12). Phase 4 (finding and showing: Find trac
 | 2026-11-26 | Phase C complete, uncommitted (rulings [[2026-11-19-tag-sync-phaseC-file-updates rulings]]). Task 6: the "Update N tracks for synced tag changes" notification after a sync outside Manage tags, tap opens Manage tags (`rollamusic://managetags`); no permission added, so it posts on Android ≤ 12L only. Final review: ready with fixes; the fix wave made the paired import always take the lock and the clear. Room suite on the Motorola 153/153 (a song-only compare-and-swap caught). **The walk with the real PC passed:** a throwaway tag ticked on one track and synced, deleted in YPS, then a sync on the phone → the banner → Apply → consent → the tag gone from the track's file and chips. On Android 16 no notification is posted (as planned); the deep link opens Manage tags. Next: commit (the user's call, after phase D), then phase D (automatic syncs) |
 | 2026-11-27 | Phase D complete, uncommitted (rulings [[2026-11-26-tag-sync-phaseD-automatic-sync rulings]]). Automatic syncs on Wi-Fi only: on app start and resume, 5 s after a list change you made, and every 15 minutes in the background (WorkManager `tag-sync-check`, unmetered); a check polls `GET /tags/revision` and syncs only when something changed; silent, the status line shows the result. Room v9 (`lists_hash`), `ACCESS_NETWORK_STATE`. Room suite on the Motorola 154/154. **The walk with the real PC passed:** a tag made on the phone reached the PC, PC renames arrived on resume and in the background, nothing sent off Wi-Fi, YPS stopped → "PC not reachable" → "Last synced", a delete reached the PC. The walk found W1 (a sync's own apply triggered a poll that, after a background run, left a false "PC not reachable"), fixed and re-walked. Next: the user's commit of phases C and D |
 | 2026-11-30 | Phases C and D committed together on `feat/tag-sync` (`68ce865`) and pushed. Tag sync (roadmap phases A–D) is complete on the branch |
+| 2026-12-02 | Hub NTK-KI-14 checked: the phone's own delete strip is never echoed by YPS; Manage tags already strips at delete time, which follows the answer's remaps in effect and survives a lost answer. The Y10/Y5.1 gap (a joined tag YPS kept is not given back to stripped files) is accepted by the user; three planner tests pin it; no code change ([[A tag deleted on the phone is stripped from its files at once]]) |
 
 ## Next: LAN sync with the PC (planned, 2026-11-15)
 
@@ -181,7 +182,9 @@ The source is the hub design `docs/08 Project/Specs/2026-11-15-ntk-tag-sync-desi
   "Manage tags" link. Tags | Subtags tabs with search; each row shows its track count (links in Room, unknown IDs
   included). Tap a row to rename; ⋮ Delete asks "Remove … from N tracks?", then asks write consent and removes the ID
   from every MP3/FLAC carrying it; M4A/WAV/OGG count as not updated ("Updated X of N tracks."). A declined consent still
-  deletes the entry; the files keep the ID as unknown.
+  deletes the entry; the files keep the ID as unknown. The strip happens here, paired or not, because a sync answer
+  never brings the phone's own delete back ([[A tag deleted on the phone is stripped from its files at once]],
+  NTK-KI-14).
 - **Export / import** (⋮ on the screen): the lists as one JSON file through the system file picker (`CustomTagListJson`
   in [[core-tagio]], `CustomTagListFile` in [[core-model]]). Import replaces both lists after a warning naming every ID
   whose name changes or disappears, with its track count; a malformed file changes nothing. While paired (tag sync

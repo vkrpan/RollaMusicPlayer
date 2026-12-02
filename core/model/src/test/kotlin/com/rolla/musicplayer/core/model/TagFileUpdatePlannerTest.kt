@@ -205,4 +205,50 @@ class TagFileUpdatePlannerTest {
         assertEquals(mapOf(diff("a", removed = ids(tags = setOf(3)), added = ids(tags = setOf(15)))), twice)
         assertNotEquals(once, twice)
     }
+
+    // NTK-KI-14: YPS never echoes this phone's own delete back (its strip is filtered by origin). Manage tags strips
+    // the deleted ID from the files at delete time, so the later answer can only carry other clients' remaps of it.
+
+    @Test
+    fun ownDelete_fileStrippedAtDeleteTime_remapOfTheDeletedIdQueuesNothing() {
+        // Song "a" carried 5; the delete rewrote its file and dropped its link. Another client's remap 5→12 arrives.
+        val plan = TagFileUpdatePlanner.plan(
+            ops = listOf(remap(from = 5, to = 12)),
+            links = mapOf("a" to ids(tags = setOf(2))),
+            pending = emptyMap(),
+        )
+
+        assertEquals(emptyMap<String, SongTagDiff>(), plan)
+    }
+
+    @Test
+    fun ownDelete_pendingAddRemappedOntoTheDeletedMappedId_isNeverWritten() {
+        // A queued add of 5 survives the delete (the file did not carry 5 yet). The answer remaps 5→12, and YPS
+        // deleted 12 (the mapped ID), so 12 is not in the lists: Apply's ∩ known keeps it out of the file.
+        val plan = TagFileUpdatePlanner.plan(
+            ops = listOf(remap(from = 5, to = 12)),
+            links = mapOf("a" to ids(tags = setOf(2))),
+            pending = mapOf(diff("a", removed = ids(), added = ids(tags = setOf(5)))),
+        )
+
+        assertEquals(mapOf(diff("a", removed = ids(), added = ids(tags = setOf(12)))), plan)
+        val known = ids(tags = setOf(2))
+        assertEquals(ids(tags = setOf(2)), plan.getValue("a").applyTo(inFile = ids(tags = setOf(2)), known))
+    }
+
+    @Test
+    fun ownDelete_mappedIdStillLive_pendingAddIsWrittenButAStrippedFileIsNotRestored() {
+        // Y10 / Y5.1: another client joined 5 into 12, which this phone kept, so YPS skipped the delete and 12 stays
+        // in the lists. A queued add of 5 lands on 12. A file the delete already stripped of 5 is not given 12 back:
+        // the known limit recorded for NTK-KI-14 (the phone user's delete wins on this phone's files).
+        val plan = TagFileUpdatePlanner.plan(
+            ops = listOf(remap(from = 5, to = 12)),
+            links = mapOf("pending" to ids(tags = setOf(2)), "stripped" to ids(tags = setOf(2))),
+            pending = mapOf(diff("pending", removed = ids(), added = ids(tags = setOf(5)))),
+        )
+
+        val known = ids(tags = setOf(2, 12))
+        assertEquals(setOf("pending"), plan.keys)
+        assertEquals(ids(tags = setOf(2, 12)), plan.getValue("pending").applyTo(inFile = ids(tags = setOf(2)), known))
+    }
 }
