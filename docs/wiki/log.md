@@ -62,3 +62,14 @@ updated: 2026-11-09
   ([[one-ui-design-system]]); "last commit `15821b4`" ([[development-history]]). New, minor: the schema scopes name
   uniqueness to "the `docs/` vault" while the vault is now the repo root ([[llm-wiki]]). Older log entries keep the
   paths that were true when written.
+
+## [2026-12-02] ingest | .claude/agents/vault-keeper.md, CLAUDE.md
+- New agent `vault-keeper` (2026-12-02); `CLAUDE.md` gained its dispatch lines (Knowledge vault, the ownership quick
+  map).
+- Created: [[vault-keeper-definition]], [[agent-vault-keeper]].
+- Updated: [[claude-md]] (vault-keeper line, mentions), [[knowledge-vault]] (who writes the vault),
+  [[agent-module-ownership]] (`docs/` row), index.
+- Not touched: [[llm-wiki]] (`reviewed: true`); it could mention that vault-keeper never edits the wiki.
+- Contradictions: the `docs/` → vault-keeper row is in `CLAUDE.md` only, not the [[ownership-map]]. Older drift found:
+  [[claude-md]] and [[offline-privacy-architecture]] still say fully offline; `CLAUDE.md` says LAN tag sync with
+  `:core:sync` since 2026-11-15. A full `CLAUDE.md` re-ingest is due.

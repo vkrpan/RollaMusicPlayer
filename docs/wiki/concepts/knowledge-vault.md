@@ -3,8 +3,8 @@ type: concept
 summary: "The authored Obsidian vault in docs/, in a numbered layout (00 Home … 99 Meta): rules, decisions, modules, interfaces, data, operations, history and backlog."
 aliases: ["docs vault", "Project memory", "Knowledge vault"]
 tags: [process, memory]
-sources: ["[[sources/claude-md]]"]
-updated: 2026-11-13
+sources: ["[[sources/claude-md]]", "[[sources/vault-keeper-definition]]"]
+updated: 2026-12-02
 ---
 # Knowledge vault (docs/)
 
@@ -36,6 +36,10 @@ symptom; a finished phase → `08 Project/History/`, the Timeline and the Change
 Backlog, plus Roadmap and Known Issues when it changes them. Compaction summaries are saved to
 `docs/08 Project/History/sessions/` by a hook and then distilled into the entity notes.
 
+**Who writes it:** subagents report the entities they touched; the controller (main session) writes the vault, itself
+or by dispatching [[agent-vault-keeper]] with that list before reporting the task done (since 2026-12-02).
+vault-keeper also distils `to-distill` compaction notes. Neither edits this wiki by hand ([[llm-wiki]]).
+
 **Point, don't copy:** `.claude/rules/`, `.claude/agents/` and `.claude/skills/` stay where the harness loads them;
 vault notes link to them.
 
@@ -43,4 +47,4 @@ vault notes link to them.
 [[ownership-map]]); the vault is written as work happens. Code and `CLAUDE.md` win over the wiki ([[llm-wiki]]).
 
 ## Related
-[[claude-md]], [[llm-wiki]], [[ownership-map]], [[development-history]]
+[[claude-md]], [[llm-wiki]], [[ownership-map]], [[development-history]], [[agent-vault-keeper]]

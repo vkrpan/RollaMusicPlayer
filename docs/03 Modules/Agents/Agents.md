@@ -26,5 +26,6 @@ Plugin agents used alongside them: general-purpose (builder checks, reviews), Ex
 | [[tag-editor-agent]] | [[feature-tageditor]] |
 | [[test-writer]] | [[core-testing]] |
 | [[ui-builder]] | [[core-ui]], [[feature-library]], [[feature-search]], [[feature-player]], [[feature-playlists]], [[feature-settings]], [[feature-tageditor]], [[app]] |
+| [[vault-keeper]] | — (the `docs/` vault, not `docs/wiki/`) |
 | [[viewmodel-architect]] | [[feature-library]], [[feature-search]], [[feature-player]], [[feature-playlists]], [[feature-settings]] |
 | [[widget-agent]] | [[feature-widget]] |

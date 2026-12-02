@@ -103,7 +103,7 @@ them in shell commands.
 - **Every change reaches every involved entity.** When code or an `.md` file is created, modified or removed, update
   every vault note that describes it — its feature, module, agent, decision, rule, guide, backlog and timeline notes —
   before reporting the work done. A change with no vault update is unfinished. Subagents report the entities they
-  touched; the controller writes the vault.
+  touched; the controller writes the vault, itself or by dispatching `vault-keeper` with that list.
 - **After every compaction**, before resuming: a PostCompact hook saves the summary to
   `docs/08 Project/History/sessions/` (`status: to-distill`); distil each such note into the entity notes, then mark
   it `status: distilled` (`docs/07 Development/Rules/Save compaction summaries to the vault.md`).
@@ -265,6 +265,7 @@ core never depends on a feature; no cycles. Cross-feature flows go through `:cor
 - `:feature:tageditor` IO and `:core:tagio` → tag-editor-agent · `:feature:*` ViewModels → viewmodel-architect
 - `:app` NavHost + per-feature nav entries → navigation-agent
 - `build-logic/`, root Gradle, version catalog, `:baselineprofile` → build-tooling-agent
+- `docs/` vault (not `docs/wiki/`) → vault-keeper: dispatch it before reporting done any task that changed code or docs
 - `:core:model` is a shared contract — settle model names once (the codebase uses **`Song`**, not `Track`)
 
 ## Development history

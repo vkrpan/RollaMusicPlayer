@@ -136,6 +136,9 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   - `CLAUDE.md` Current Status still calls `15821b4` the redesign's last commit; the branch is at `e129f3e`.
 - [ ] **Agent tools:** `tag-editor-agent` (and the other project agents with `tools: Read, Edit, Grep, Glob, Bash`) have
   no Write tool, so a new file is made with `touch` then Edit (custom tags phase 3 final fix). Add `Write` if wanted.
+- [ ] **[[vault-keeper]] first real run** (added 2026-12-02): no dispatch has run it yet, so its `skills:` preload of
+  `obsidian:obsidian-markdown` is unverified in practice (the field itself is valid: `AgentDefinition.skills` takes
+  plugin-qualified names). Check on the first dispatch that the skill loads and the vault-only scope holds.
 - [ ] **Hooks block**: the compaction hooks live in `.claude/settings.local.json`; move them into the committed
   `.claude/settings.json` if the user wants them shared.
 

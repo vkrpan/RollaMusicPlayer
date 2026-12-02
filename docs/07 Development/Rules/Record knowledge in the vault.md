@@ -38,4 +38,5 @@ recorded here, in every note the change touches. Claude's private auto-memory on
   ([[Vault conventions]]).
 - **Point, don't copy.** `.claude/rules`, `.claude/agents` and `.claude/skills` stay the source of truth for what they
   hold; specs and plans stay in `docs/superpowers/`.
-- **Subagents** that change code report which entities their change touches; the controller writes the vault updates.
+- **Subagents** that change code report which entities their change touches; the controller writes the vault updates,
+  itself or by dispatching [[vault-keeper]] with that list (user ruling, 2026-12-02). No other subagent writes the vault.

@@ -1,7 +1,7 @@
 ---
 type: index
 summary: "Entry point of the LLM wiki: every page, one line each."
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # Rolla Music wiki — index
@@ -18,8 +18,10 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[custom-tags-roadmap]] — The four-phase roadmap for custom tags.
 - [[custom-tags-spec]] — The approved design for user-defined tags and subtags stored in each file's ROLLA_TAGS field.
 - [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files.
+- [[vault-keeper-definition]] — The vault-keeper agent definition: writes the docs/ vault after a change and distils compaction notes.
 
 ## Entities
+- [[agent-vault-keeper]] — Subagent that keeps the docs/ vault true to the code after a change, and distils to-distill compaction notes.
 - [[module-app]] — App shell: Application, MainActivity, the NavHost, the DI root and the Home screen.
 - [[module-baselineprofile]] — Macrobenchmark and Baseline Profile generator (a test module).
 - [[module-build-logic]] — Convention plugins (an included build) plus the version catalog and root Gradle files.

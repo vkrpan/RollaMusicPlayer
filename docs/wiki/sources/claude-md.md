@@ -4,7 +4,7 @@ summary: "The project memory file every agent loads: overview, architecture, rul
 aliases: ["CLAUDE.md"]
 tags: [source]
 sources: []
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 # Source: CLAUDE.md
 
@@ -28,6 +28,9 @@ tree, the agent-to-module quick map, key design decisions and the current status
 - Every change reaches every vault note it touches, routed by kind: rules, decisions (ADRs), knowledge plus a
   Troubleshooting line, history plus Timeline and Changelog, Backlog plus Roadmap and Known Issues
   ([[knowledge-vault]]).
+- Since 2026-12-02 subagents report the entities they touched and the controller writes the vault, itself or by
+  dispatching [[agent-vault-keeper]]; the quick map gives `docs/` (not `docs/wiki/`) to vault-keeper
+  ([[agent-module-ownership]]).
 
 ## Mentions
 [[module-app]], [[module-core-model]], [[module-core-common]], [[module-core-database]], [[module-core-datastore]],
@@ -37,7 +40,7 @@ tree, the agent-to-module quick map, key design decisions and the current status
 [[module-feature-tageditor]], [[module-feature-settings]], [[module-feature-widget]], [[module-baselineprofile]],
 [[module-build-logic]], [[offline-privacy-architecture]], [[multi-module-architecture]], [[agent-module-ownership]],
 [[song-not-track]], [[per-track-artwork]], [[playback-queue-restore]], [[custom-tags]], [[one-ui-design-system]],
-[[tech-stack]], [[development-history]], [[knowledge-vault]], [[llm-wiki]], [[ownership-map]]
+[[tech-stack]], [[development-history]], [[knowledge-vault]], [[llm-wiki]], [[ownership-map]], [[agent-vault-keeper]]
 
 ## Related
 [[knowledge-vault]], [[llm-wiki]], [[offline-privacy-architecture]], [[multi-module-architecture]], [[tech-stack]],
@@ -45,6 +48,10 @@ tree, the agent-to-module quick map, key design decisions and the current status
 [[agent-module-ownership]], [[ownership-map]], [[development-history]]
 
 ## Disagreements & open questions
+- **Not re-ingested in full since 2026-11-13.** `CLAUDE.md` now says "privacy first, LAN sync only" (2026-11-15) with a
+  `:core:sync` module and tag sync with the PC (phases A–D); this page and [[offline-privacy-architecture]] still say
+  fully offline with no network layer, and the wiki has no `module-core-sync` page. `CLAUDE.md` wins; a full re-ingest
+  is due.
 - The Notes line "Use Material Design 3 components throughout" conflicts with the kit-only rule
   ([[one-ui-design-system]]).
 - Current Status names `15821b4` as the redesign's last commit while the branch has moved on (`1cb705b`, custom
