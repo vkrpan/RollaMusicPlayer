@@ -32,6 +32,10 @@ Integration/Contracts/NTK Tag Sync API.md` § Behaviour (NTK hub, outside this r
   rename or create answer, takes nothing from this phone's files. (AFE strips after the answer and records this case as
   a known issue.)
 
+**Device check (owner walk, 2026-12-02, passed):** a throwaway tag ticked on a copied track and synced, then deleted
+in Manage tags with write consent: the track's chip was gone, its file's `ROLLA_TAGS` no longer held the ID, and the
+next sync brought no "Update N tracks" banner while YPS showed the tag deleted.
+
 **Known limit (accepted):** **skip the strip when the mapped ID is still live** (YPS rulings Y10, Y5.1) is not met. When
 another client joined the deleted tag into a tag this phone kept, YPS skips the delete and keeps the joined tag; this
 phone's files that carried the deleted ID have already lost it and do not get the kept ID. Only a queued add of the

@@ -30,8 +30,8 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   optional device check of the notification ask at the next pairing.
   NTK-KI-14 checked 2026-12-02 (YPS never echoes a client's own delete strip): Rolla strips its files at delete time,
   so it follows the remaps in effect and a lost answer takes nothing; the Y10/Y5.1 over-strip is accepted, no code
-  change, three planner tests pin it ([[A tag deleted on the phone is stripped from its files at once]]). Owner walk
-  on the phone pending.
+  change, three planner tests pin it ([[A tag deleted on the phone is stripped from its files at once]]); committed
+  `21a0c6e` and pushed. The owner walk on the phone passed (2026-12-02).
   Carried into phase D:
   - Phase D's triggers must share `TagSyncEngine.runExclusive` (not reentrant) and keep the paired import's lock.
   - ~~Notification on Android 13+ needs `POST_NOTIFICATIONS`~~ done 2026-11-26: declared and asked after a pairing
