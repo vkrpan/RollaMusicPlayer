@@ -4,7 +4,7 @@ summary: "Convention plugins (an included build) plus the version catalog and ro
 aliases: ["build-logic"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-11-09
+updated: 2026-12-02
 ---
 # build-logic
 
@@ -15,7 +15,10 @@ Convention plugins (`RollaAndroidApplicationPlugin`, `RollaAndroidLibraryPlugin`
 `minSdk 24` and `targetSdk 34` ([[tech-stack]]).
 
 - **Owner:** build-tooling-agent ([[agent-module-ownership]]).
-- Enforces the no-network rule at build level ([[offline-privacy-architecture]]).
+- Enforces "LAN sync only" at build level ([[offline-privacy-architecture]]): the root `checkNoNetwork` allows
+  `java.net` / `javax.net` imports only under `core/sync/src/` ([[module-core-sync]]); `app/build.gradle.kts` adds
+  `checkReleaseManifestPermissions` (exact allowlist, `INTERNET` on it) and `checkReleaseNetworkLibraries` (no
+  network-library module in the release runtime classpath except Coil's OkHttp), both wired into `check`.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[tech-stack]], [[agent-module-ownership]], [[offline-privacy-architecture]]
+[[claude-md]], [[ownership-map]], [[tech-stack]], [[agent-module-ownership]], [[offline-privacy-architecture]], [[module-core-sync]]

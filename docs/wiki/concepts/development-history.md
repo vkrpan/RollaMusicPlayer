@@ -1,10 +1,10 @@
 ---
 type: concept
-summary: "v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7 (Oct–Nov 2026); per-track artwork; custom tags in four phases (Nov 2026), all on feat/oneui-redesign."
+summary: "v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7, per-track artwork and custom tags (Oct–Nov 2026) on feat/oneui-redesign; tag sync with the PC, phases A–D (Nov 2026), on feat/tag-sync."
 aliases: ["Timeline"]
 tags: [history]
 sources: ["[[sources/claude-md]]", "[[sources/custom-tags-roadmap]]"]
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 # Development history
 
@@ -17,15 +17,21 @@ v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7 (Oct�
 - **Custom tags** (cut from v1.0, asked for again 2026-11-09), built in four phases ([[custom-tags]],
   [[custom-tags-roadmap]]): foundation `dce76dd` (2026-11-10), assigning `eb9ebcb` (2026-11-11), managing `7f26949`
   and finding `1cb705b` (2026-11-12), each device-walked; all four pushed 2026-11-12.
-- Everything after v1.0 sits on `feat/oneui-redesign`, waiting for the user's merge into `main`.
+- **Tag sync with the PC** (NTK roadmap step 3), phases A–D on `feat/tag-sync`, branched from `feat/oneui-redesign`:
+  A, the network foundation `2eff352`; B, pair and sync by hand `5a99b72`; C (file updates) and D (automatic syncs on
+  Wi-Fi only) together `68ce865`. B, C and D were walked with the real YouTubePlaylistService. Pushed, waiting for the
+  user's merge ([[module-core-sync]], [[custom-tags]], [[offline-privacy-architecture]]).
+- Everything after v1.0 sits on `feat/oneui-redesign` (and tag sync on `feat/tag-sync` above it), waiting for the
+  user's merge into `main`.
 - Full dated history: `docs/08 Project/History/Timeline.md`; changes per version: `docs/08 Project/Changelog.md`
   (both in the authored [[knowledge-vault]]).
 
 ## Related
 [[claude-md]], [[one-ui-design-system]], [[per-track-artwork]], [[custom-tags]], [[custom-tags-roadmap]],
-[[knowledge-vault]]
+[[knowledge-vault]], [[module-core-sync]]
 
 ## Disagreements & open questions
 - [[claude-md]]'s Current Status still calls `15821b4` the redesign's "last commit"; the branch has since moved on
   (`e129f3e` per-track artwork, then the custom-tags commits up to `1cb705b`). True for the redesign itself, but easy
-  to misread.
+  to misread. Still so on 2026-12-02.
+- `CLAUDE.md`'s "Last Updated" line says 2026-12-01, although its agent lines changed on 2026-12-02.

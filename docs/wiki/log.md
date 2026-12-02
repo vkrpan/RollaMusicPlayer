@@ -73,3 +73,20 @@ updated: 2026-11-09
 - Contradictions: the `docs/` → vault-keeper row is in `CLAUDE.md` only, not the [[ownership-map]]. Older drift found:
   [[claude-md]] and [[offline-privacy-architecture]] still say fully offline; `CLAUDE.md` says LAN tag sync with
   `:core:sync` since 2026-11-15. A full `CLAUDE.md` re-ingest is due.
+
+## [2026-12-02] ingest | CLAUDE.md
+- Full re-ingest: the wiki had missed "privacy first, LAN sync only" (2026-11-15), `:core:sync`, tag sync phases A–D
+  and Room v8–v9.
+- Correction to the entry above: [[llm-wiki]] is not protected; `reviewed: true` appears only in its body text, not
+  its frontmatter. Updated this time.
+- Created: [[module-core-sync]].
+- Updated: [[claude-md]] (rewritten), [[offline-privacy-architecture]] (rewritten as "Privacy first, LAN sync only";
+  slug kept), [[custom-tags]] (sync with the PC), [[multi-module-architecture]] (`:core:sync`, `:core:tagio`),
+  [[development-history]] (tag sync), [[llm-wiki]] (vault-keeper), [[module-core-database]] (v9),
+  [[module-core-data]] (`TagSyncRepository`), [[module-build-logic]] (the three network checks, checked in
+  `app/build.gradle.kts`), [[module-core-permissions]], [[module-app]] (`POST_NOTIFICATIONS`),
+  [[module-core-datastore]], [[module-feature-search]], [[module-feature-equalizer]], index.
+- Contradictions: the old `checkReleaseManifestNoInternet` no longer exists (code wins:
+  `checkReleaseManifestPermissions`). Open: "No Retrofit/OkHttp" vs Coil's OkHttp allowed by the release check (both
+  hold); `:core:sync` has no owner agent; "last commit `15821b4`" and "Last Updated 2026-12-01" stale; M3-components
+  line vs the kit-only rule.

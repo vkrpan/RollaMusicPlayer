@@ -4,7 +4,7 @@ summary: "App shell: Application, MainActivity, the NavHost, the DI root and the
 aliases: [":app"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]"]
-updated: 2026-11-12
+updated: 2026-12-02
 ---
 # :app
 
@@ -20,9 +20,12 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
 - **Custom tags phase 3:** route `ManageCustomTags` (no mini-player) and the Home ⋮ "Manage tags" item
   ([[custom-tags-phase3-plan]]).
 - **Custom tags phase 4:** provides `LocalSongCustomTags`; route `FindTracks` ([[custom-tags-phase4-plan]]).
+- **Tag sync:** `MainActivity`'s Manage tags destination asks for `POST_NOTIFICATIONS` (API 33+) once after a pairing,
+  for the file-update notification; a denial needs no handling ([[module-core-sync]],
+  [[offline-privacy-architecture]]).
 
 ## Related
-[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]]
+[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]], [[module-core-sync]]
 
 ## Disagreements & open questions
 - [[ownership-map]] lists `:app/.../di/AppModule.kt` and `:app/.../di/**` (DatabaseModule, MediaModule,

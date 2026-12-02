@@ -4,7 +4,7 @@ summary: "Repositories, the MediaStore scanner and the per-track artwork cache."
 aliases: [":core:data"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]"]
-updated: 2026-11-12
+updated: 2026-12-02
 ---
 # :core:data
 
@@ -26,6 +26,8 @@ rescan) and `SongArtworkCache`, the per-track artwork disk cache ([[per-track-ar
 - **Custom tags phase 3:** `CustomTagRepository` gains delete, link counts, export, import preview/apply (with
   `ImportClash.songCount`) and `reserveIds` ([[custom-tags-phase3-plan]]).
 - **Custom tags phase 4:** the song-to-tags map and `SongFinder` (in-memory AND filter, library order) ([[custom-tags-phase4-plan]]).
+- **Tag sync:** `TagSyncRepository` (`TagSyncRepositoryImpl`) holds the sync state, applies a sync result and keeps the
+  per-song file-update queue; [[module-core-sync]]'s `TagSyncEngine` calls it and `CustomTagRepository.exportLists`.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[multi-module-architecture]]
+[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[multi-module-architecture]], [[module-core-sync]]

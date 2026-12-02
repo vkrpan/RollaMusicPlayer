@@ -4,7 +4,7 @@ summary: "This wiki: an LLM-maintained layer of linked pages over the project's 
 aliases: ["Knowledge wiki", "Karpathy LLM wiki"]
 tags: [process, wiki]
 sources: ["[[sources/claude-md]]"]
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 # LLM wiki
 
@@ -20,11 +20,12 @@ lint.
   `wikiFolder: docs/wiki`) and the `/wiki-ingest`, `/wiki-query`, `/wiki-lint` commands.
 - Page names are kebab-case and unique across the vault, because Obsidian resolves links by name; module pages are
   `module-<name>` so they don't clash with the vault's own module notes.
-- Never hand-edited; `reviewed: true` protects a curated page.
+- Never hand-edited; `reviewed: true` protects a curated page. The vault's writer, [[agent-vault-keeper]], leaves the
+  wiki to these commands, which the main session runs.
 - Code and `CLAUDE.md` win over the wiki; the authored record is the [[knowledge-vault]].
 
 ## Related
-[[claude-md]], [[knowledge-vault]]
+[[claude-md]], [[knowledge-vault]], [[agent-vault-keeper]]
 
 ## Disagreements & open questions
 - The schema in [[claude-md]] still scopes name uniqueness to "the whole `docs/` vault"; the vault is now the

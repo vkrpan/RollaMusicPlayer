@@ -4,7 +4,7 @@ summary: "DataStore: app settings, equaliser active-state and recent searches."
 aliases: [":core:datastore"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-11-09
+updated: 2026-12-02
 ---
 # :core:datastore
 
@@ -14,7 +14,8 @@ Preferences DataStore for app settings (theme, dynamic colour, speed, skip silen
 recent searches. Its Hilt `PreferencesModule` lives here.
 
 - **Owner:** data-layer-agent ([[agent-module-ownership]]).
-- Part of the [[offline-privacy-architecture]]: settings never leave the device.
+- Part of the [[offline-privacy-architecture]]: settings never leave the device (only the tag lists go to the paired
+  PC).
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-module-ownership]], [[offline-privacy-architecture]]

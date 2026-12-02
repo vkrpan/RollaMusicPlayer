@@ -10,7 +10,7 @@ Generated and maintained by the LLM (the Karpathy LLM Wiki plugin and the `/wiki
 Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything here. History: [[log]].
 
 ## Sources
-- [[claude-md]] — The project memory file every agent loads: overview, architecture, rules, status, the vault layout and the wiki schema.
+- [[claude-md]] — The project memory file every agent loads: start-up protocol, the vault and wiki rules, the product, architecture, stack, modules, agents and status.
 - [[custom-tags-phase1-plan]] — Custom tags phase 1: the ROLLA_TAGS field IO, Room v6, the scan's file pass and the tag repository.
 - [[custom-tags-phase2-plan]] — Custom tags phase 2: the Room v7 read guard, the picker sheet, tags in both tag editors.
 - [[custom-tags-phase3-plan]] — Custom tags phase 3: Manage tags, rename, delete with file clean-up, export/import.
@@ -27,12 +27,13 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[module-build-logic]] — Convention plugins (an included build) plus the version catalog and root Gradle files.
 - [[module-core-common]] — Shared non-model utilities; today only the Unicode-aware library order.
 - [[module-core-data]] — Repositories, the MediaStore scanner and the per-track artwork cache.
-- [[module-core-database]] — Room: entities, DAOs, migrations and MusicDatabase (schema v7).
+- [[module-core-database]] — Room: entities, DAOs, migrations and MusicDatabase (schema v9).
 - [[module-core-datastore]] — DataStore: app settings, equaliser active-state and recent searches.
 - [[module-core-designsystem]] — One UI theme tokens (colour, type, shape, dimensions) and the model-agnostic component kit.
 - [[module-core-media]] — Media3 playback: PlaybackService, MediaSession, the queue, queue restore and the equaliser effect.
 - [[module-core-model]] — Pure-Kotlin domain models and enums: the shared contract every module imports.
 - [[module-core-permissions]] — The runtime media permission gate and flow (storage only).
+- [[module-core-sync]] — LAN tag sync with the paired PC: pinned HTTPS client, UDP discovery, pairing store and the sync engine; the only network code.
 - [[module-core-tagio]] — jaudiotagger IO shared below the feature layer: tag helpers and the ROLLA_TAGS field.
 - [[module-core-testing]] — Shared test fakes, fixtures and rules.
 - [[module-core-ui]] — Model-aware shared composables: song rows, album cards, list rows, the song options sheet.
@@ -49,11 +50,11 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[agent-module-ownership]] — Every path has one primary owner agent; cross-cutting files name required reviewers.
 - [[custom-tags]] — User-defined tags and subtags: IDs in each file's ROLLA_TAGS field, indexed in Room.
 - [[core-model-governance]] — `:core:model` has no owner; changes follow model-vocabulary.md and need code-reviewer plus consumer review.
-- [[development-history]] — v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7 (Oct–Nov 2026); per-track artwork; custom tags in four phases (Nov 2026).
+- [[development-history]] — v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7, per-track artwork and custom tags (Oct–Nov 2026); tag sync phases A–D (Nov 2026).
 - [[knowledge-vault]] — The authored Obsidian vault in docs/, in a numbered layout (00 Home … 99 Meta); the repo root is the vault.
 - [[llm-wiki]] — This wiki: an LLM-maintained layer of linked pages over the project's raw sources.
 - [[multi-module-architecture]] — Hybrid feature + core modules; features never depend on each other.
-- [[offline-privacy-architecture]] — No network layer, local data only, no analytics, storage-only permissions.
+- [[offline-privacy-architecture]] — Privacy first, LAN sync only: local data, no analytics, and one network link, tag-list sync with the paired PC.
 - [[one-ui-design-system]] — OLED-black dark theme, one blue accent, rounded surfaces; tokens and kit in :core:designsystem.
 - [[per-track-artwork]] — Every track shows its own embedded picture; albums, artists and folders show the placeholder.
 - [[playback-queue-restore]] — Queue, position, shuffle and repeat are saved in Room and restored paused on the next start.
