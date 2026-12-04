@@ -34,4 +34,7 @@ time on a session note while following the harness's advice. The PreToolUse hook
 through `sed -i`, `perl -pi`, a heredoc, `echo` or `printf` redirected or piped to `tee`, or PowerShell's
 `Set-Content`, `Add-Content` or `Out-File`. Git commands, `mv`/`cp`, `cat file >> x.md` and Python scripts pass.
 `python -I .claude/hooks/no_shell_md_writes.py --selftest` checks it. It is a regex speed bump, not a parser: it does
-not cover source files, and a write it cannot see (a script file) passes.
+not cover source files, and a write it cannot see (a script file) passes. One `sed -i` on a session note still got
+through on 2026-12-02 (command form not recorded); every `sed -i` form probed on 2026-12-05 (quoted path with spaces,
+`cd` first, `-e`, `-i.bak`) is blocked, so the likely gap is a path the command does not spell out, such as a
+variable or a glob.

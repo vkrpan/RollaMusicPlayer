@@ -54,3 +54,5 @@ media player example/
 docs/Untitled*.base
 .impeccable/
 .obsidian/plugins/
+# Device screenshots from the design calibration walks (56 MB, kept local only)
+docs/design/calibration/

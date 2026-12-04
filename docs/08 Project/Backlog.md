@@ -134,6 +134,10 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
     `:core:database/di`, `PreferencesModule` in `:core:datastore/di`; `MediaModule` and `ImageModule` do not exist.
   - `CLAUDE.md` Notes say "Use Material Design 3 components throughout"; [[Build UI from tokens and the kit]] wins.
   - `CLAUDE.md` Current Status still calls `15821b4` the redesign's last commit; the branch is at `e129f3e`.
+  - Found by the full re-ingest of 2026-12-02 (recorded in the wiki's open questions):
+    - `CLAUDE.md` says "No Retrofit/OkHttp", but `checkReleaseNetworkLibraries` allows Coil's OkHttp.
+    - [[core-sync]] has no owner agent in `CLAUDE.md` or the [[Ownership map]].
+    - The [[Ownership map]] has no `docs/` → [[vault-keeper]] row (`CLAUDE.md` has one).
 - [ ] **Agent tools:** `tag-editor-agent` (and the other project agents with `tools: Read, Edit, Grep, Glob, Bash`) have
   no Write tool, so a new file is made with `touch` then Edit (custom tags phase 3 final fix). Add `Write` if wanted.
 - [ ] **[[vault-keeper]] first real run** (added 2026-12-02): no dispatch has run it yet, so its `skills:` preload of
