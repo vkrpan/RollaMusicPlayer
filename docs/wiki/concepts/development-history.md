@@ -3,7 +3,7 @@ type: concept
 summary: "v1.0 built in Phases 0–8 (Jun–Jul 2026); One UI redesign Phases 1–7, per-track artwork and custom tags (Oct–Nov 2026) on feat/oneui-redesign; tag sync with the PC, phases A–D (Nov 2026), on feat/tag-sync."
 aliases: ["Timeline"]
 tags: [history]
-sources: ["[[sources/claude-md]]", "[[sources/custom-tags-roadmap]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/tag-sync-phase-d-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]"]
+sources: ["[[sources/claude-md]]", "[[sources/custom-tags-roadmap]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/tag-sync-phase-d-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]", "[[sources/panel-resume-spec]]"]
 updated: 2026-12-05
 ---
 # Development history
@@ -15,7 +15,8 @@ on feat/oneui-redesign; tag sync with the PC, phases A–D (Nov 2026), on feat/t
   `docs/08 Project/History/v1-phases/`).
 - **One UI redesign** Phases 1–7, 2026-10-06 to 2026-11-04 ([[one-ui-design-system]], [[oneui-redesign-spec]]),
   with the **queue restore** side phase between 4b and 5 (designed 2026-10-12; [[playback-queue-restore]],
-  [[queue-restore-spec]]).
+  [[queue-restore-spec]]), the Media3 1.11.1 upgrade (2026-10-14) and **panel resume** (2026-10-15: a
+  `MediaLibraryService` for the System UI card, not delivered on One UI; [[panel-resume-spec]]).
 - **Per-track artwork** committed `e129f3e` and pushed 2026-11-09, device-verified ([[per-track-artwork]],
   [[per-track-artwork-spec]]).
 - **Custom tags** (cut from v1.0, asked for again 2026-11-09), built in four phases ([[custom-tags]],
@@ -35,7 +36,7 @@ on feat/oneui-redesign; tag sync with the PC, phases A–D (Nov 2026), on feat/t
 ## Related
 [[claude-md]], [[one-ui-design-system]], [[per-track-artwork]], [[custom-tags]], [[custom-tags-roadmap]],
 [[knowledge-vault]], [[module-core-sync]], [[tag-sync]], [[tag-sync-roadmap]], [[oneui-redesign-spec]],
-[[queue-restore-spec]], [[per-track-artwork-spec]], [[playback-queue-restore]]
+[[queue-restore-spec]], [[per-track-artwork-spec]], [[playback-queue-restore]], [[panel-resume-spec]]
 
 ## Disagreements & open questions
 - [[claude-md]]'s Current Status still calls `15821b4` the redesign's "last commit"; the branch has since moved on

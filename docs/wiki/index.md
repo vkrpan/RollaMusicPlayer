@@ -25,6 +25,7 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[module-agent-definitions]] — The 14 module agent definitions: one owner per module or concern, each with a "Use proactively" trigger and a precedence note.
 - [[oneui-redesign-spec]] — The approved One UI redesign spec: decisions, tokens, the kit, the Home shell, every screen, folders, the A–Z rail, the widget, calibration, phases 1–7.
 - [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files, and the lifecycle agents' cross-cutting roles.
+- [[panel-resume-spec]] — The panel resume design: a MediaLibraryService with no library and a read-only System UI metadata request, so the media card resumes after process death; not on One UI.
 - [[per-track-artwork-spec]] — The per-track artwork design: each track's own embedded picture, groups show the placeholder, Remove and many-file Set/Remove.
 - [[queue-restore-spec]] — The queue restore design: queue, position, exact shuffle and repeat in Room v5, restored paused, headset resume; rulings R1–R9, P1–P8.
 - [[tag-sync-phase-a-plan]] — Tag sync phase A: the :core:sync module, private peers, certificate pinning, the HTTPS API client, discovery, the pairing store, the build checks.

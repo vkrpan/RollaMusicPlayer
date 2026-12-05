@@ -3,7 +3,7 @@ type: concept
 summary: "Privacy first, LAN sync only: local data, no analytics, and one network link, tag-list sync with the paired PC."
 aliases: ["Privacy first, LAN sync only", "Offline & Privacy Architecture", "Offline and privacy first"]
 tags: [architecture, privacy, network]
-sources: ["[[sources/claude-md]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
+sources: ["[[sources/claude-md]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-d-plan]]", "[[sources/panel-resume-spec]]"]
 updated: 2026-12-05
 ---
 # Privacy first, LAN sync only
@@ -33,6 +33,11 @@ the home network. Everything else works with no connection.
 - **Permissions:** `READ_MEDIA_AUDIO` (13+) or `READ_EXTERNAL_STORAGE` through the gate ([[module-core-permissions]]);
   `INTERNET` for LAN tag sync only; `ACCESS_NETWORK_STATE` (install-time), so automatic syncs run on Wi-Fi only;
   `POST_NOTIFICATIONS` (13+), asked after a pairing, for tag sync's file-update notification ([[module-app]]).
+- **Other apps on the phone** ([[panel-resume-spec]]): the playback service is exported and a `MediaLibraryService`
+  with no browsable library. Media3 answers the recent root's children to any connected browser, so another app can
+  read the saved current track's title, artist, album and artwork URI; a read-only `MediaController` could already
+  read the same while the service runs, so nothing new is exposed. The track's own picture is never handed out there:
+  the start item carries the white-note placeholder ([[per-track-artwork]]).
 - **UI:** local-first. Tag sync shows only a "last synced" line and a pending file-updates banner; there are no network
   loading states elsewhere.
 - **Consequence kept from the offline era:** no live audio visualiser, which would need `RECORD_AUDIO`
@@ -41,7 +46,7 @@ the home network. Everything else works with no connection.
 ## Related
 [[claude-md]], [[module-core-sync]], [[custom-tags]], [[module-build-logic]], [[module-core-database]],
 [[module-core-datastore]], [[per-track-artwork]], [[module-core-permissions]], [[module-app]],
-[[module-feature-equalizer]]
+[[module-feature-equalizer]], [[panel-resume-spec]]
 
 ## Disagreements & open questions
 - The slug keeps the old "offline" name so existing links resolve; the title and first alias carry the current rule.

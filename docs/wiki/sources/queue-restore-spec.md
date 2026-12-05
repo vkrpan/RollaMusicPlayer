@@ -49,12 +49,12 @@ saving Media3 bundles rejected: stale titles and deleted tracks).
 [[song-not-track]], [[one-ui-design-system]], [[development-history]]
 
 ## Related
-[[playback-queue-restore]], [[oneui-redesign-spec]], [[claude-md]]
+[[playback-queue-restore]], [[oneui-redesign-spec]], [[panel-resume-spec]], [[claude-md]]
 
 ## Disagreements & open questions
 - §4 makes converting `PlaybackService` to a `MediaLibraryService` a non-goal, and P7 records that the System UI card
   therefore does not resume after process death. The later panel-resume project
-  (`docs/superpowers/specs/2026-10-15-panel-resume-design.md`, not yet ingested) made that conversion: the code has
+  ([[panel-resume-spec]]) made that conversion: the code has
   `PlaybackService : MediaLibraryService()`. Code wins; the card is still not device-verified, and One UI never
   delivers it.
 - §11 pins Media3 1.4.1 and Room 2.6.1; the catalog now has Media3 1.11.1 (the rulings were re-checked against it) and

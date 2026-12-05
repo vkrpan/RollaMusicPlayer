@@ -160,3 +160,14 @@ updated: 2026-11-09
   (derived at read time).
 - Not ingested: `docs/superpowers/specs/2026-10-15-panel-resume-design.md`, which the queue restore pages point to.
 
+## [2026-12-05] ingest | docs/superpowers/specs/2026-10-15-panel-resume-design.md
+- Created source: [[panel-resume-spec]].
+- Updated concepts: [[playback-queue-restore]] (the System UI card; its open note resolved), [[per-track-artwork]]
+  (why the resume card shows the white note), [[offline-privacy-architecture]] (what other apps can read through the
+  recent root), [[development-history]].
+- Updated entity [[module-core-media]] and source [[queue-restore-spec]] (link to the new page).
+- Contradictions: §6's album-art URI for the card vs the code's white-note bytes (P12/P14, user decision; code wins);
+  §3's "Room stays at version 5" (v9 today). Open: no stock-Android verification; the Samsung spike has no recorded
+  outcome.
+- Not ingested: the Media3 1.11 upgrade spec and the panel-resume plan, linked by path.
+

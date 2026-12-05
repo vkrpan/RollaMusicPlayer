@@ -3,7 +3,7 @@ type: entity
 summary: "Media3 playback: PlaybackService, MediaSession, the queue, queue restore and the equaliser effect."
 aliases: [":core:media"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]"]
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]", "[[sources/panel-resume-spec]]"]
 updated: 2026-12-05
 ---
 # :core:media
@@ -23,9 +23,14 @@ picture ([[per-track-artwork]]).
   `RestoreCoordinator` (one shared load), `RestoredShuffleOrder` (registered after `StartFirstShuffleEnforcer`),
   `PlaybackSessionCallback.onPlaybackResumption`, `MediaButtonReceiver` in the manifest and
   `MediaButtonStartFallback` for media-button starts with nothing to play.
+- **Panel resume** ([[panel-resume-spec]]): the session is a `MediaLibrarySession` that overrides no library method
+  (Media3 refuses every browse; it serves only the System UI's recent root); the manifest's service filter adds the
+  `MediaLibraryService` and `MediaBrowserService` actions. `PlaybackSessionCallback` branches on `isForPlayback`: a
+  metadata request reads through `RestoreCoordinator.peekSaved()`, returns `asPlayableLeaf()` items with the white-note
+  bytes on the start item, and changes nothing.
 - **Artwork** ([[per-track-artwork-spec]]): the session's `BitmapLoader` resolves the per-track value through the
   same cache; a track with no picture gets a bitmap of the white note.
 - Never depends on [[module-feature-widget]]; the widget is updated through the `PlaybackUpdateHook` seam.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[per-track-artwork]], [[agent-module-ownership]], [[module-feature-widget]], [[oneui-redesign-spec]], [[queue-restore-spec]]
+[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[per-track-artwork]], [[agent-module-ownership]], [[module-feature-widget]], [[oneui-redesign-spec]], [[queue-restore-spec]], [[panel-resume-spec]]

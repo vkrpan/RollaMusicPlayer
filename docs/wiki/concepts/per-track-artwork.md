@@ -3,7 +3,7 @@ type: concept
 summary: "Every track shows its own embedded picture; albums, artists and folders show the placeholder."
 aliases: ["Track artwork", "SongArtworkCache"]
 tags: [feature, artwork]
-sources: ["[[sources/claude-md]]", "[[sources/per-track-artwork-spec]]"]
+sources: ["[[sources/claude-md]]", "[[sources/per-track-artwork-spec]]", "[[sources/panel-resume-spec]]"]
 updated: 2026-12-05
 ---
 # Per-track artwork
@@ -25,7 +25,8 @@ cover while the album URI returned one per album.
 - One cache serves every surface: the Coil interceptor ([[module-app]]), the widget loader ([[module-feature-widget]])
   and `SongArtworkBitmapLoader` for the notification, lock screen and media card ([[module-core-media]]).
 - No picture → the white note, never another track's picture. The stock-Android resume card always shows the white
-  note (user decision).
+  note (user decision, 2026-11-08): the System UI's metadata request gets the placeholder as PNG bytes, so a picture
+  the user set never leaves the app through the recent root ([[panel-resume-spec]], ADR-018).
 - Albums, artists and folders always show the placeholder; the models carry no picture ([[module-core-model]],
   [[module-core-ui]]). Album page rows show each track's picture instead of its number ([[module-feature-library]]);
   playlist feature cards collage the first four tracks ([[module-feature-playlists]]).
@@ -41,7 +42,7 @@ clears the whole cache for changes made by other apps ([[module-feature-settings
 ## Related
 [[claude-md]], [[per-track-artwork-spec]], [[module-core-data]], [[module-feature-player]], [[module-core-media]],
 [[module-feature-widget]], [[module-core-ui]], [[module-feature-library]], [[module-feature-tageditor]],
-[[one-ui-design-system]]
+[[one-ui-design-system]], [[panel-resume-spec]]
 
 ## Disagreements & open questions
 - The [[oneui-redesign-spec]] still describes album, artist and folder artwork (§8.1, §9); this feature removed it.
