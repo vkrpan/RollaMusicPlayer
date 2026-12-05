@@ -120,3 +120,18 @@ updated: 2026-11-09
 - Reported, not fixed (later `/wiki-ingest` runs): no concept page for tag sync (14 pages mention it) or the build
   gates; never ingested: README, 10 PHASE docs, 6 of 7 specs, 21 of 26 plans, 6 rules, 24 skills.
 
+## [2026-12-05] ingest | docs/superpowers/plans/2026-11-17-tag-sync-roadmap.md and the phase A–D plans
+- Created sources: [[tag-sync-roadmap]], [[tag-sync-phase-a-plan]], [[tag-sync-phase-b-plan]], [[tag-sync-phase-c-plan]],
+  [[tag-sync-phase-d-plan]].
+- Created concept: [[tag-sync]] (pairing and trust, one sync, file updates, automatic syncs, anti-goals).
+- Updated entities: [[module-core-sync]] (contents by phase, dependencies from the build file),
+  [[module-core-database]] (v8 tables, phase C queue rules, v9 column), [[module-core-data]] (`TagSyncRepository` by
+  phase), [[module-feature-tageditor]] (pairing screen, menu, status line, `SongTagRewriter`, the Apply banner),
+  [[module-app]] (`PairWithPc`, `RollaApp` triggers, the release checks).
+- Updated concepts: [[offline-privacy-architecture]] (run-time limits), [[custom-tags]], [[development-history]] (body
+  line now matches the summary; the phase plans).
+- Contradictions: roadmap decision 1 lists `:core:database` and `:core:tagio` as `:core:sync` dependencies, the build
+  file has neither (code wins); the roadmap's table names `sync_state` / `sync_file_update` vs `tag_sync_state` /
+  `sync_file_updates` in phase B and the code; phase C's "never asks for `POST_NOTIFICATIONS`" overridden by the later
+  ADR and `MainActivity`; R11's "each check polls" vs phase D's design call 1 (recorded deviation).
+

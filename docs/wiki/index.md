@@ -22,6 +22,11 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[kotlin-developer-definition]] — The kotlin-developer agent definition: implements Kotlin that spans modules or sits in :core:sync or :core:common.
 - [[module-agent-definitions]] — The 14 module agent definitions: one owner per module or concern, each with a "Use proactively" trigger and a precedence note.
 - [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files, and the lifecycle agents' cross-cutting roles.
+- [[tag-sync-phase-a-plan]] — Tag sync phase A: the :core:sync module, private peers, certificate pinning, the HTTPS API client, discovery, the pairing store, the build checks.
+- [[tag-sync-phase-b-plan]] — Tag sync phase B: Room v8, the compare-and-swap apply, TagSyncEngine, the pairing screen, menu and status line.
+- [[tag-sync-phase-c-plan]] — Tag sync phase C: file updates through the Apply banner with consent, SongTagRewriter, the notification, the A–B gaps.
+- [[tag-sync-phase-d-plan]] — Tag sync phase D: automatic syncs (start, resume, list change, 15-minute worker) on Wi-Fi only, Room v9.
+- [[tag-sync-roadmap]] — The four-phase roadmap for tag sync with the PC: requirements R1–R14, decisions, phase gates.
 - [[test-runner-definition]] — The test-runner agent definition: runs the touched modules' JVM tests and classifies every failure with evidence.
 - [[test-writer-definition]] — The test-writer agent definition: writes new tests for test-only tasks and untested behaviour.
 - [[vault-keeper-definition]] — The vault-keeper agent definition: writes the docs/ vault after a change and distils compaction notes.
@@ -71,6 +76,7 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[per-track-artwork]] — Every track shows its own embedded picture; albums, artists and folders show the placeholder.
 - [[playback-queue-restore]] — Queue, position, shuffle and repeat are saved in Room and restored paused on the next start.
 - [[song-not-track]] — The audio item is `Song` in code; UI copy says Tracks.
+- [[tag-sync]] — The custom tag lists sync with YouTubePlaylistService on the PC over pinned HTTPS: safe apply, file updates with consent, automatic syncs on Wi-Fi.
 - [[tech-stack]] — Kotlin 2.2, Compose + M3, Media3 1.11.1, Room, Hilt 2.57.2, AGP 8.13.2, compileSdk 36.
 
 ## Answers

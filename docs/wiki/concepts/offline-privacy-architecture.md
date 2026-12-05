@@ -3,8 +3,8 @@ type: concept
 summary: "Privacy first, LAN sync only: local data, no analytics, and one network link, tag-list sync with the paired PC."
 aliases: ["Privacy first, LAN sync only", "Offline & Privacy Architecture", "Offline and privacy first"]
 tags: [architecture, privacy, network]
-sources: ["[[sources/claude-md]]"]
-updated: 2026-12-02
+sources: ["[[sources/claude-md]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
+updated: 2026-12-05
 ---
 # Privacy first, LAN sync only
 
@@ -14,8 +14,13 @@ Rolla Music was fully offline until 2026-11-15, when the rule became "privacy fi
 The only network traffic allowed is [[custom-tags]] list sync with the user's paired PC (YouTubePlaylistService) on
 the home network. Everything else works with no connection.
 
-- **One network link:** HTTPS to the paired PC with a pinned certificate. All network code lives in
+- **One network link:** HTTPS to the paired PC with a pinned certificate ([[tag-sync]]). All network code lives in
   [[module-core-sync]]; the platform `HttpsURLConnection` is used, no HTTP client libraries.
+- **Run-time limits** ([[tag-sync-phase-a-plan]]): the phone connects only to private or loopback addresses (IPv4
+  10/8, 172.16/12, 192.168/16, 169.254/16, 127/8; IPv6 `::1`, `fe80::/10`, `fc00::/7`), refusing any other before a
+  socket opens; it trusts only the leaf certificate whose SHA-256 the owner confirmed at pairing; the pairing file sits
+  in `noBackupFilesDir`; tokens, codes, hosts and fingerprints are never logged. Automatic syncs run on Wi-Fi only
+  ([[tag-sync-phase-d-plan]]).
 - **Build enforcement** ([[module-build-logic]]; confirmed in `app/build.gradle.kts`):
   - `checkNoNetwork` allows `java.net` / `javax.net` imports only under `core/sync/src/`.
   - `checkReleaseManifestPermissions` fails on any release permission outside an exact allowlist (`INTERNET` is on it).

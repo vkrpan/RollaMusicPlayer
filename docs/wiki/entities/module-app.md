@@ -3,7 +3,7 @@ type: entity
 summary: "App shell: Application, MainActivity, the NavHost, the DI root and the Home screen."
 aliases: [":app"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/module-agent-definitions]]"]
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/module-agent-definitions]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
 updated: 2026-12-05
 ---
 # :app
@@ -22,9 +22,12 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
 - **Custom tags phase 3:** route `ManageCustomTags` (no mini-player) and the Home ⋮ "Manage tags" item
   ([[custom-tags-phase3-plan]]).
 - **Custom tags phase 4:** provides `LocalSongCustomTags`; route `FindTracks` ([[custom-tags-phase4-plan]]).
-- **Tag sync:** `MainActivity`'s Manage tags destination asks for `POST_NOTIFICATIONS` (API 33+) once after a pairing,
-  for the file-update notification; a denial needs no handling ([[module-core-sync]],
-  [[offline-privacy-architecture]]).
+- **Tag sync** ([[tag-sync]]): route `PairWithPc` (mini-player hidden) ([[tag-sync-phase-b-plan]]); `MainActivity`'s
+  Manage tags destination asks for `POST_NOTIFICATIONS` (API 33+) once after a pairing, for the file-update
+  notification, and a denial needs no handling ([[module-core-sync]], [[offline-privacy-architecture]]); `RollaApp`
+  starts `TagSyncTriggers` in `onCreate` and calls `onAppStarted()` on every foreground ([[tag-sync-phase-d-plan]]).
+  The release checks in `app/build.gradle.kts` (`checkReleaseManifestPermissions`, `checkReleaseNetworkLibraries`)
+  were added for it ([[tag-sync-phase-a-plan]]).
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]], [[module-core-sync]]

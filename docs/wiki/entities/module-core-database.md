@@ -3,8 +3,8 @@ type: entity
 summary: "Room: entities, DAOs, migrations and MusicDatabase (schema v9)."
 aliases: [":core:database"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]"]
-updated: 2026-12-02
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
+updated: 2026-12-05
 ---
 # :core:database
 
@@ -23,6 +23,14 @@ per-song file-update queue (`SyncFileUpdateEntity`); v9 a hash of the lists last
 - **Custom tags phase 3:** `CustomTagDao` gains entry delete, list replacement (links kept, counters only rise), link
   counts, and `insertNew` returning null when full; no schema change, still v7 ([[custom-tags-phase3-plan]]).
 - **Custom tags phase 4:** a flow of every song–tag link, unknown IDs included; no schema change ([[custom-tags-phase4-plan]]).
+- **Tag sync, v8** ([[tag-sync-phase-b-plan]]): `tag_sync_state` (one row: revision, last synced time, new count) and
+  `sync_file_updates` (one row per song: per-kind removed and added ID lists, cascading when the song leaves the
+  library). `TagSyncDao.applySync` writes lists, counters (only rising), state and queue in one transaction, and only
+  if the current lists equal the ones sent ([[tag-sync]]).
+- **Tag sync, phase C** ([[tag-sync-phase-c-plan]]): `completeFileUpdate` deletes a queue row only if it is unchanged
+  since it was read; a damaged row is dropped with a warning instead of throwing. No schema change.
+- **Tag sync, v9** ([[tag-sync-phase-d-plan]]): one nullable column, `tag_sync_state.lists_hash` (`MIGRATION_8_9`), the
+  hash of the lists the last applied sync stored.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[agent-module-ownership]], [[per-track-artwork]], [[module-core-sync]]
+[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[agent-module-ownership]], [[per-track-artwork]], [[module-core-sync]], [[tag-sync]]

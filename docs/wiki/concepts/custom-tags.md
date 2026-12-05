@@ -3,8 +3,8 @@ type: concept
 summary: "User-defined tags and subtags whose IDs live in each audio file's ROLLA_TAGS field and are indexed in Room."
 aliases: ["custom tags", "subtags", "ROLLA_TAGS"]
 tags: [concept, custom-tags]
-sources: ["[[sources/custom-tags-spec]]", "[[sources/custom-tags-roadmap]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/claude-md]]"]
-updated: 2026-12-02
+sources: ["[[sources/custom-tags-spec]]", "[[sources/custom-tags-roadmap]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/claude-md]]", "[[sources/tag-sync-roadmap]]"]
+updated: 2026-12-05
 ---
 # Custom tags
 
@@ -29,7 +29,7 @@ User-defined tags and subtags whose IDs live in each audio file's ROLLA_TAGS fie
   Playing; Find tracks, reached from the Tracks tab, combines title, artist, album, genre, year, tags and subtags with
   AND, updates live, and plays the whole result as the queue ([[custom-tags-phase4-plan]]). All four phases are built.
 - **Sync with the PC (tag sync, phases A–D, `feat/tag-sync`):** the two lists sync with YouTubePlaylistService, the
-  tag master on the user's PC, over pinned HTTPS on the home network ([[module-core-sync]],
+  tag master on the user's PC, over pinned HTTPS on the home network ([[tag-sync]], [[module-core-sync]],
   [[offline-privacy-architecture]]). Pair once, then sync by hand or automatically (start, resume, a list change, a
   15-minute check; Wi-Fi only). File updates the PC sends (renumbered or deleted IDs) wait in a per-song queue and are
   applied to the files with consent from a banner or a notification. Room v8 holds the sync state and that queue, v9
@@ -38,7 +38,7 @@ User-defined tags and subtags whose IDs live in each audio file's ROLLA_TAGS fie
 
 ## Related
 [[custom-tags-spec]], [[custom-tags-roadmap]], [[custom-tags-phase3-plan]], [[custom-tags-phase4-plan]], [[module-core-tagio]], [[module-feature-tageditor]],
-[[offline-privacy-architecture]], [[development-history]], [[module-core-sync]]
+[[offline-privacy-architecture]], [[development-history]], [[module-core-sync]], [[tag-sync]], [[tag-sync-roadmap]]
 
 ## Disagreements & open questions
 - Resolved in phase 3: an open editor's stale copy after Manage tags (the save reads the original's field afresh) and
