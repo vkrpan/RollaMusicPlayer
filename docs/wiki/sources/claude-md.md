@@ -4,7 +4,7 @@ summary: "The project memory file every agent loads: start-up protocol, the vaul
 aliases: ["CLAUDE.md"]
 tags: [source]
 sources: []
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # Source: CLAUDE.md
 
@@ -35,8 +35,15 @@ map, key design decisions and the current status.
   vault ([[knowledge-vault]]). Every change reaches every vault note it touches; subagents report the entities, and
   the controller writes the vault, itself or through [[agent-vault-keeper]] (since 2026-12-02). Compaction summaries
   are saved by a hook and distilled.
-- The quick map gives each module an owner agent and `docs/` (not `docs/wiki/`) to vault-keeper
-  ([[agent-module-ownership]]).
+- **Agents: who to dispatch when** (since 2026-12-05): every change passes five stages, each with a named agent:
+  write (the module owner or [[agent-kotlin-developer]]), a failing build ([[agent-gradle-build-fixer]]), tests
+  ([[agent-test-writer]] for test-only tasks and untested behaviour, [[agent-test-runner]] after every change), review
+  ([[agent-code-reviewer]] before every commit or merge) and the vault ([[agent-vault-keeper]]). Agents report and
+  never commit; plan executions dispatch them, not `general-purpose` ([[agent-lifecycle]]).
+- The quick map under that section gives each module an owner agent: `:core:sync` and `:core:common` to
+  kotlin-developer, `:app` ViewModels to viewmodel-architect, `:feature:equalizer` state and logic to equalizer-agent
+  (layout-only changes to ui-builder), `docs/` (not `docs/wiki/`) to vault-keeper ([[agent-module-ownership]],
+  [[module-agent-definitions]]).
 - History: v1.0, the One UI redesign, per-track artwork, custom tags, and tag sync phases A–D on `feat/tag-sync`
   ([[development-history]]).
 
@@ -47,7 +54,9 @@ map, key design decisions and the current status.
 [[module-feature-library]], [[module-feature-search]], [[module-feature-player]], [[module-feature-equalizer]],
 [[module-feature-playlists]], [[module-feature-tageditor]], [[module-feature-settings]], [[module-feature-widget]],
 [[module-baselineprofile]], [[module-build-logic]], [[offline-privacy-architecture]], [[multi-module-architecture]],
-[[agent-module-ownership]], [[agent-vault-keeper]], [[song-not-track]], [[per-track-artwork]],
+[[agent-module-ownership]], [[agent-vault-keeper]], [[agent-lifecycle]], [[agent-kotlin-developer]],
+[[agent-gradle-build-fixer]], [[agent-test-writer]], [[agent-test-runner]], [[agent-code-reviewer]],
+[[module-agent-definitions]], [[song-not-track]], [[per-track-artwork]],
 [[playback-queue-restore]], [[custom-tags]], [[one-ui-design-system]], [[tech-stack]], [[development-history]],
 [[knowledge-vault]], [[llm-wiki]], [[ownership-map]]
 
@@ -55,17 +64,19 @@ map, key design decisions and the current status.
 [[knowledge-vault]], [[llm-wiki]], [[offline-privacy-architecture]], [[module-core-sync]],
 [[multi-module-architecture]], [[tech-stack]], [[one-ui-design-system]], [[song-not-track]],
 [[playback-queue-restore]], [[per-track-artwork]], [[custom-tags]], [[agent-module-ownership]],
-[[agent-vault-keeper]], [[ownership-map]], [[development-history]]
+[[agent-vault-keeper]], [[agent-lifecycle]], [[ownership-map]], [[development-history]]
 
 ## Disagreements & open questions
 - The Notes line "Use Material Design 3 components throughout" conflicts with the kit-only rule
   ([[one-ui-design-system]]).
 - Current Status still names `15821b4` as the redesign's last commit while the branch has moved on
-  ([[development-history]]); "Last Updated" says 2026-12-01 although the agent lines changed on 2026-12-02.
+  ([[development-history]]). (The "Last Updated" line is current again: 2026-12-05, the lifecycle agents.)
 - § Technical Implications says "No Retrofit/OkHttp" while `checkReleaseNetworkLibraries` allows Coil's OkHttp as a
   transitive library. Both hold: no HTTP client does networking, and Coil refuses `http`/`https`
   ([[offline-privacy-architecture]]).
-- The quick map gives `:core:sync` no owner agent ([[module-core-sync]]).
+- Resolved 2026-12-05: the quick map now gives `:core:sync` an owner, [[agent-kotlin-developer]] ([[module-core-sync]]).
+- `.claude/rules/kotlin-style.md`, which this file binds, still bans network use app-wide in its review checklist,
+  against "privacy first, LAN sync only" ([[agent-lifecycle]], [[offline-privacy-architecture]]).
 - The wiki schema says page names must be unique "across the whole `docs/` vault", but the vault is the repository
   root, so `CLAUDE.md`, `README.md` and other repo Markdown share the namespace. No clash today ([[llm-wiki]]).
 - `:core:common` holds the library order; the text and the code agree ([[module-core-common]]).

@@ -90,3 +90,19 @@ updated: 2026-11-09
   `checkReleaseManifestPermissions`). Open: "No Retrofit/OkHttp" vs Coil's OkHttp allowed by the release check (both
   hold); `:core:sync` has no owner agent; "last commit `15821b4`" and "Last Updated 2026-12-01" stale; M3-components
   line vs the kit-only rule.
+
+## [2026-12-05] ingest | .claude/agents/*.md, CLAUDE.md § Agents: who to dispatch when
+- The lifecycle agents change (commit `2d94892`): three new agents, code-reviewer rewritten, test-writer narrowed, the
+  14 module agents' descriptions, and the five-stage dispatch guide in `CLAUDE.md`.
+- Created: [[kotlin-developer-definition]], [[gradle-build-fixer-definition]], [[test-runner-definition]],
+  [[code-reviewer-definition]], [[test-writer-definition]], [[module-agent-definitions]] (sources);
+  [[agent-kotlin-developer]], [[agent-gradle-build-fixer]], [[agent-test-runner]], [[agent-code-reviewer]],
+  [[agent-test-writer]] (entities); [[agent-lifecycle]] (concept).
+- Updated: [[claude-md]] (Agents section, quick map), [[agent-module-ownership]] (new owners, two double claims
+  resolved), [[agent-vault-keeper]] (stage 5; preload verified), [[module-core-sync]] and [[module-core-common]]
+  (owner kotlin-developer), [[module-core-testing]], [[module-app]] (ViewModels to viewmodel-architect, checked in
+  the code), [[module-feature-equalizer]] (owner split), index.
+- Contradictions: test-writer's body names JUnit 5, Truth and Faker; the catalog has JUnit 4.13.2 and neither (code
+  wins). Open, the user's call: `.claude/rules/kotlin-style.md` still bans network use app-wide; the `release-build`,
+  `setup-static-analysis` and `setup-modularization` skills carry pre-lifecycle agent lines. Resolved: `:core:sync`
+  has an owner; the Ownership map has the vault-keeper row; "Last Updated" is current.

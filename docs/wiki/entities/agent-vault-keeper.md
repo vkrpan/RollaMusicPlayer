@@ -4,7 +4,7 @@ summary: "Subagent that keeps the docs/ vault true to the code after a change, a
 aliases: ["vault-keeper"]
 tags: [agent, vault]
 sources: ["[[sources/vault-keeper-definition]]", "[[sources/claude-md]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # vault-keeper (agent)
 
@@ -15,8 +15,9 @@ Defined in `.claude/agents/vault-keeper.md` ([[vault-keeper-definition]]); added
 
 **When it runs:** the controller (main session) dispatches it before reporting done any task that changed code or
 docs. Under the vault rule in [[claude-md]], subagents report the entities they touched and the controller writes the
-vault, itself or through vault-keeper (user ruling, 2026-12-02). It runs on Opus and preloads the
-`obsidian:obsidian-markdown` skill.
+vault, itself or through vault-keeper (user ruling, 2026-12-02). Since 2026-12-05 it is stage 5 of the
+[[agent-lifecycle]]: dispatched with the changed files and the entities the other agents reported. It runs on Opus and
+preloads the `obsidian:obsidian-markdown` skill.
 
 **What it does:**
 - **A change:** build the entity list from the diff (modules, features, screens, routes, tables, agents, rule files,
@@ -32,7 +33,9 @@ vault, itself or through vault-keeper (user ruling, 2026-12-02). It runs on Opus
 **Report:** a table of entity → notes updated, the stale source lines, and `Cross-system impact: none` or a list.
 
 ## Related
-[[vault-keeper-definition]], [[knowledge-vault]], [[agent-module-ownership]], [[claude-md]], [[llm-wiki]]
+[[vault-keeper-definition]], [[knowledge-vault]], [[agent-module-ownership]], [[agent-lifecycle]], [[claude-md]],
+[[llm-wiki]]
 
 ## Disagreements & open questions
-- Its `skills:` preload has not been exercised by a real dispatch yet (vault Backlog, 2026-12-02).
+- Resolved 2026-12-05: its `skills:` preload worked on its first real dispatch (the lifecycle-agents change: 19 notes
+  updated, 4 created).

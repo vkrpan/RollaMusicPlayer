@@ -3,8 +3,8 @@ type: entity
 summary: "The 8-band equaliser screen: sliders, presets and the response curve."
 aliases: [":feature:equalizer"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-12-02
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/module-agent-definitions]]"]
+updated: 2026-12-05
 ---
 # :feature:equalizer
 
@@ -14,7 +14,15 @@ The equaliser screen: band sliders, presets and a gains-driven response curve. T
 would need `RECORD_AUDIO`, which conflicts with the privacy-first rule ([[offline-privacy-architecture]]). The effect itself lives in [[module-core-media]]. UI copy says
 "Equaliser"; code says `Equalizer*`.
 
-- **Owner:** ui-builder (screen); equalizer-agent owns the effect ([[agent-module-ownership]]).
+- **Owner:** equalizer-agent owns its state and logic (and the effect in [[module-core-media]]); ui-builder takes
+  layout-only changes to the screen; viewmodel-architect does not own its ViewModel (2026-12-05,
+  [[agent-module-ownership]], [[module-agent-definitions]]).
 
 ## Related
-[[claude-md]], [[ownership-map]], [[offline-privacy-architecture]], [[module-core-media]], [[agent-module-ownership]]
+[[claude-md]], [[ownership-map]], [[offline-privacy-architecture]], [[module-core-media]], [[agent-module-ownership]],
+[[module-agent-definitions]]
+
+## Disagreements & open questions
+- Resolved 2026-12-05: before, the [[claude-md]] quick map gave the module to equalizer-agent while the `:feature:*`
+  lines gave its screen to ui-builder and its ViewModel to viewmodel-architect; the agents' descriptions now split it
+  as above.

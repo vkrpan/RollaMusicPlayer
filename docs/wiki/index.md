@@ -1,7 +1,7 @@
 ---
 type: index
 summary: "Entry point of the LLM wiki: every page, one line each."
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 
 # Rolla Music wiki — index
@@ -11,16 +11,27 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 
 ## Sources
 - [[claude-md]] — The project memory file every agent loads: start-up protocol, the vault and wiki rules, the product, architecture, stack, modules, agents and status.
+- [[code-reviewer-definition]] — The code-reviewer agent definition: a read-only review of a finished change through nine lenses, with a verdict.
 - [[custom-tags-phase1-plan]] — Custom tags phase 1: the ROLLA_TAGS field IO, Room v6, the scan's file pass and the tag repository.
 - [[custom-tags-phase2-plan]] — Custom tags phase 2: the Room v7 read guard, the picker sheet, tags in both tag editors.
 - [[custom-tags-phase3-plan]] — Custom tags phase 3: Manage tags, rename, delete with file clean-up, export/import.
 - [[custom-tags-phase4-plan]] — Custom tags phase 4: chips in track lists and on Now Playing, Find tracks.
 - [[custom-tags-roadmap]] — The four-phase roadmap for custom tags.
 - [[custom-tags-spec]] — The approved design for user-defined tags and subtags stored in each file's ROLLA_TAGS field.
+- [[gradle-build-fixer-definition]] — The gradle-build-fixer agent definition: repairs a failing Gradle build at its root cause, never by widening a gate.
+- [[kotlin-developer-definition]] — The kotlin-developer agent definition: implements Kotlin that spans modules or sits in :core:sync or :core:common.
+- [[module-agent-definitions]] — The 14 module agent definitions: one owner per module or concern, each with a "Use proactively" trigger and a precedence note.
 - [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files.
+- [[test-runner-definition]] — The test-runner agent definition: runs the touched modules' JVM tests and classifies every failure with evidence.
+- [[test-writer-definition]] — The test-writer agent definition: writes new tests for test-only tasks and untested behaviour.
 - [[vault-keeper-definition]] — The vault-keeper agent definition: writes the docs/ vault after a change and distils compaction notes.
 
 ## Entities
+- [[agent-code-reviewer]] — Read-only subagent that reviews a finished change against its spec and the binding rules, before every commit or merge.
+- [[agent-gradle-build-fixer]] — Subagent that turns a failing Gradle build green at the root cause, before other work continues.
+- [[agent-kotlin-developer]] — Subagent that implements Kotlin spanning modules or sitting in :core:sync or :core:common.
+- [[agent-test-runner]] — Subagent that runs the touched modules' JVM tests after every change and classifies each failure.
+- [[agent-test-writer]] — Subagent that writes new tests for test-only tasks and behaviour that landed without a test.
 - [[agent-vault-keeper]] — Subagent that keeps the docs/ vault true to the code after a change, and distils to-distill compaction notes.
 - [[module-app]] — App shell: Application, MainActivity, the NavHost, the DI root and the Home screen.
 - [[module-baselineprofile]] — Macrobenchmark and Baseline Profile generator (a test module).
@@ -47,6 +58,7 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[module-feature-widget]] — The Glance home-screen widget: artwork, progress, 15-second skip and playback controls.
 
 ## Concepts
+- [[agent-lifecycle]] — Every change passes five stages, each with a named agent: write, fix the build, test, review, record in the vault.
 - [[agent-module-ownership]] — Every path has one primary owner agent; cross-cutting files name required reviewers.
 - [[custom-tags]] — User-defined tags and subtags: IDs in each file's ROLLA_TAGS field, indexed in Room.
 - [[core-model-governance]] — `:core:model` has no owner; changes follow model-vocabulary.md and need code-reviewer plus consumer review.

@@ -3,8 +3,8 @@ type: entity
 summary: "App shell: Application, MainActivity, the NavHost, the DI root and the Home screen."
 aliases: [":app"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]"]
-updated: 2026-12-02
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/module-agent-definitions]]"]
+updated: 2026-12-05
 ---
 # :app
 
@@ -15,7 +15,9 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
 
 - **Depends on:** every `:core:*` and `:feature:*` module; nothing depends on it ([[multi-module-architecture]]).
 - **Owners:** split. [[agent-module-ownership]] gives `RollaApp.kt` to build-tooling-agent, `MainActivity.kt` to
-  ui-builder and `navigation/**` to navigation-agent; the manifest is split by section.
+  ui-builder, `navigation/**` to navigation-agent and the ViewModels (`HomeViewModel`, `MainViewModel`,
+  `SongCustomTagsViewModel`) to viewmodel-architect; a file no row names falls to [[agent-kotlin-developer]]
+  (2026-12-05). The manifest is split by section.
 - **Routes:** type-safe `@Serializable` routes in `navigation/Routes.kt`; `Home` is the start destination.
 - **Custom tags phase 3:** route `ManageCustomTags` (no mini-player) and the Home ⋮ "Manage tags" item
   ([[custom-tags-phase3-plan]]).
