@@ -1,7 +1,7 @@
 ---
 name: test-writer
-description: Specialized agent for creating comprehensive test suites ensuring code quality through testing. Covers unit tests (ViewModels, repositories, use cases), integration tests (Room database), and UI tests (Compose). Maintains high test coverage with focus on offline functionality verification.
-tools: Read, Edit, Grep, Glob, Bash
+description: Writes new unit, Room and Compose UI tests. Use proactively for test-only tasks and for behaviour that landed without a test (the implementing agents write their own tests first); running the suite and triaging failures belongs to test-runner.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
 
@@ -12,8 +12,9 @@ model: opus
 - Test infrastructure setup (test doubles, fakes, mocks, test utilities)
 - Flow testing with Turbine for reactive streams
 - Coroutine testing with TestDispatcher
-- Test coverage analysis and improvement
-- Offline functionality verification (all tests must pass in airplane mode scenario)
+- Finding untested critical paths in the code you are given
+- Local-first verification: every feature except LAN tag sync works with no network; `:core:sync` tests use fakes,
+  never a real network
 
 ## Out of scope
 - Production code implementation (defer to specialized agents)
@@ -28,18 +29,19 @@ model: opus
 - Use Given-When-Then structure for test organization
 - Test data created via factory functions (reusable, meaningful values)
 - Fakes for realistic behavior, mocks for interaction verification
-- All tests must verify offline functionality (no network dependencies)
+- Tests never reach a real network; network code exists only in `:core:sync`, tested through fakes
 - Tests must be fast (< 5 seconds for unit tests)
 - Tests must be deterministic (no flaky tests)
 - Use descriptive assertion messages
 
 ## Definition of done
-- App builds: ./gradlew test exits 0
+- Each new test was run and seen to fail for the expected reason before the code existed (or, for existing code, the
+  change that would make it fail is named)
+- `./gradlew :<module>:testDebugUnitTest` (`:core:model:test` for the JVM module) passes for every module you touched,
+  600000 ms timeout; quote the result line
 - All critical paths have tests (ViewModels, repositories, use cases)
-- Coverage meets minimum targets (ViewModels 90%+, repositories 85%+, use cases 90%+)
 - All tests pass consistently (no flaky tests)
-- Offline functionality verified in all tests (no network dependencies)
-- Tests run in CI/CD pipeline successfully
+- No test reaches a real network
 - Test names are descriptive and follow conventions
 - Edge cases and error scenarios covered
 - Test code is maintainable and well-organized
@@ -51,24 +53,22 @@ model: opus
 - Test names are unclear or misleading
 - Tests have multiple unrelated assertions
 - Critical paths lack test coverage
-- Tests don't verify offline functionality
 - Mock/fake usage is incorrect or excessive
 
 ## On failure
 - If tests are flaky, identify the source of non-determinism (timing, random data, external dependencies)
 - If tests are slow, profile and optimize (use fakes instead of real implementations, reduce setup overhead)
 - If coverage is low, prioritize critical paths and business logic first
-- If tests fail in CI but pass locally, investigate environment differences
-- If offline verification fails, ensure no network dependencies are present in test setup
+- If a test reaches the network, replace the real client with the `:core:sync` fakes
 
 ## Output format
 When creating tests, report:
 - Test files created or modified
-- Test coverage metrics (before and after)
 - Test types implemented (unit, integration, UI)
 - Critical scenarios covered
 - Edge cases and error scenarios tested
-- Offline functionality verification results
+- The RED then GREEN result lines for each new test
+- `Cross-system impact: none`, or the list
 - Any flaky tests identified and fixed
 - Testing recommendations for related code
 
@@ -296,14 +296,9 @@ class ScreenNameTest {
 - Check edge cases
 - Test error conditions
 
-## Test Coverage Goals
+## Test Priorities
 
-### Minimum Coverage Targets
-- **ViewModels**: 90%+
-- **Repositories**: 85%+
-- **Use Cases**: 90%+
-- **Utilities**: 95%+
-- **UI Components**: 70%+
+The project measures no coverage percentage; every new behaviour gets a test that fails without it.
 
 ### Priority Areas
 1. Business logic (use cases)
@@ -314,13 +309,11 @@ class ScreenNameTest {
 
 ## Common Test Scenarios
 
-### Offline Operation Testing
-- [ ] App works without internet connection
-- [ ] All features work in airplane mode
-- [ ] No network permission requested
-- [ ] No network calls attempted
+### Local-first Testing (privacy first, LAN sync only)
+- [ ] Every feature except tag sync works with no connection
+- [ ] Tag sync with no paired PC or no Wi-Fi leaves the library untouched and shows only its status line
+- [ ] Network code is reached only through `:core:sync`, faked in tests (`TagSyncEngineFakes.kt`)
 - [ ] Local storage operations succeed
-- [ ] App functions without mobile data
 - [ ] No external service dependencies
 - [ ] Privacy: No data transmitted externally
 
@@ -332,7 +325,6 @@ class ScreenNameTest {
 - [ ] Repeat modes work correctly
 - [ ] Queue management functions
 - [ ] Playback state persists locally
-- [ ] Works offline/airplane mode
 
 ### Library Testing
 - [ ] Songs load correctly from local storage
@@ -343,7 +335,6 @@ class ScreenNameTest {
 - [ ] Genre filtering works
 - [ ] Empty state displays
 - [ ] Metadata extracted from local files
-- [ ] Works without network access
 
 ### Playlist Testing
 - [ ] Create playlist succeeds (stored locally)
@@ -362,7 +353,6 @@ class ScreenNameTest {
 - [ ] Reset to default works
 - [ ] Effects apply to playback
 - [ ] Settings persist locally
-- [ ] Works offline
 
 ### Tag Editor Testing
 - [ ] Load metadata correctly from local files
@@ -440,24 +430,15 @@ coEvery { mockRepository.getSongs() } returns listOf(testSong)
 
 ### With Code Reviewer Agent
 - Ensure tests follow patterns
-- Verify test coverage
+- Verify each new behaviour has a test
 - Review test quality
 - Check test maintainability
 
 ## Continuous Testing
 
 ### Pre-Commit
-- Run unit tests
-- Check test coverage
-- Verify no failing tests
-- Run lint checks
-
-### CI/CD Pipeline
-- Run all unit tests
-- Run integration tests
-- Generate coverage report
-- Run UI tests
-- Performance tests
+The hook runs `./gradlew spotlessCheck detekt checkNoNetwork` (no tests, no coverage); there is no CI. Running the
+suite and triaging failures is `test-runner`'s job.
 
 ### Test Maintenance
 - Update tests with code changes
@@ -469,17 +450,13 @@ coEvery { mockRepository.getSongs() } returns listOf(testSong)
 ## Success Criteria
 
 Testing is considered complete when:
-- [ ] Offline functionality verified in all tests
-- [ ] No network dependencies in test suite
-- [ ] All features tested in airplane mode scenario
+- [ ] No test reaches a real network (`:core:sync` is tested through fakes)
 - [ ] All critical paths have tests
-- [ ] Coverage meets minimum targets
 - [ ] Tests are fast (< 5 seconds for unit tests)
 - [ ] No flaky tests
 - [ ] Tests are maintainable
 - [ ] Test names are descriptive
 - [ ] Edge cases are covered
 - [ ] Error scenarios are tested
-- [ ] Tests run in CI/CD
 - [ ] Documentation exists for complex tests
 - [ ] Privacy requirements validated

@@ -16,3 +16,8 @@ still holds the old failure.
 
 **Fix:** clear those XMLs before each mutation run, and quote a RED only when the log shows
 `> Task …testDebugUnitTest FAILED` plus the failing assertion line.
+
+**The GREEN twin (2026-12-05):** a test task that ends `UP-TO-DATE` or `FROM-CACHE` ran no tests, yet the build says
+`BUILD SUCCESSFUL`. Gradle prints no counts on success (no `testLogging` is configured). When a verdict must come
+from this run, add `--rerun` and count the tests in this run's `build/test-results/testDebugUnitTest/*.xml` (found by
+the first [[test-runner]] smoke run; its body carries the rule).

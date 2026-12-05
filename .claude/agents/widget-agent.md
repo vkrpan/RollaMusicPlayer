@@ -1,9 +1,15 @@
 ---
 name: widget-agent
-description: Exclusive owner of the home screen widget (:feature:widget module). Builds and maintains the Glance App Widget — album artwork, progress bar, 15-second skip, prev/next, play/pause — driven by local playback state. All widget operation is fully offline; artwork comes from local bitmaps only.
-tools: Read, Edit, Grep, Glob, Bash
+description: Implements the Glance home-screen widget in :feature:widget - the track's artwork, progress, previous, -15 s, play/pause, +15 s, next, and its own palette. Use proactively for any widget change or bug.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## The three invariants that make the widget actually work
 
@@ -308,7 +314,7 @@ Always pass `context.applicationContext`; never retain the `Context`.
 - [ ] Repeated ±15s while paused accumulates; the layout works from the 260dp minimum width (artwork hides below 339dp, controls keep 48dp boxes)
 - [ ] Tap opens the app
 - [ ] Updates are hook-driven, throttled, and coalesced (no polling, no per-fire render storm)
-- [ ] Works in airplane mode with local artwork
+- [ ] The widget works in airplane mode with local artwork
 - [ ] Artwork downscaled; no crashes on large art
 - [ ] Correct dark-card styling via `RollaWidgetColors`
 - [ ] Receiver (`exported="true"`) + provider XML registered correctly

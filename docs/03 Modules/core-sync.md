@@ -3,7 +3,7 @@ type: module
 status: active
 gradle: ":core:sync"
 code: "core/sync"
-owners: []
+owners: ["[[kotlin-developer]]"]
 tags: [module, custom-tags, sync, network]
 related: ["[[Modules]]", "[[Custom tags]]", "[[Privacy first, LAN sync only]]", "[[Network is allowed for LAN tag sync only]]", "[[2026-11-17-tag-sync-roadmap]]", "[[2026-11-17-tag-sync-phaseA-network]]"]
 ---
@@ -51,7 +51,8 @@ engine below, used by Manage tags and the pairing screen in [[feature-tageditor]
   fingerprint and token; `net/HttpExchange` prints only the status, the body length and a numeric `Retry-After` (a
   `/pairing/complete` body holds the token). No code here logs an address, a fingerprint, a token or an exception message (class names
   only).
-- **Owner agent(s):** none yet (proposed: a network or sync agent once phase B adds the engine).
+- **Owner agent(s):** [[kotlin-developer]] (since 2026-12-05, [[Lifecycle agents beside module owners]]; no
+  dedicated sync agent).
 - **Features:** [[Custom tags]] (LAN sync). **Rules:** [[Privacy first, LAN sync only]].
 
 ## Build checks

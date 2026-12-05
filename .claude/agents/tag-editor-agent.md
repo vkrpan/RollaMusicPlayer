@@ -1,9 +1,15 @@
 ---
 name: tag-editor-agent
-description: Owner of the tageditor/ package — reading and writing ID3/Vorbis/MP4 metadata on local audio files. Handles scoped-storage write consent (MediaStore.createWriteRequest on 30+, RecoverableSecurityException on 29), single and batch edits, artwork embedding, and re-indexing after save. Fully local — no online metadata or artwork lookups.
-tools: Read, Edit, Grep, Glob, Bash
+description: Implements tag file IO - :core:tagio (jaudiotagger, the ROLLA_TAGS field) and :feature:tageditor (single and batch editors, artwork, scoped-storage write consent, re-index after save). Use proactively for any tag read or write change and for tag-editor bugs.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## Scope
 - Complete ownership of the `tageditor/` package (tag model, reader, writer, batch editor, scoped-storage write requester)
@@ -27,7 +33,7 @@ model: opus
 - The actual file write happens AFTER consent is granted, never before
 - Batch edits request consent ONCE for all URIs (`createWriteRequest` with the full list), then write each file
 - All file I/O on `Dispatchers.IO` — never on the main thread
-- Use an offline, on-device tag library (e.g. an Android-compatible JAudiotagger fork) — no library that performs network calls; no INTERNET permission
+- Use an offline, on-device tag library (e.g. an Android-compatible JAudiotagger fork) — no library that performs network calls (network code lives only in `:core:sync`)
 - Source artwork from local images only — no online cover-art fetching
 - After a successful write, re-index the affected file(s) so the library/UI and play counts stay consistent
 - Per-field overwrite control in batch mode — unpicked fields are left untouched per file
@@ -41,7 +47,7 @@ model: opus
 - Declining consent writes nothing and surfaces a clear message
 - Library/Room re-indexed after save; current track + widget update if edited
 - All file I/O on `Dispatchers.IO`
-- No online metadata/artwork lookups; no INTERNET permission
+- No online metadata/artwork lookups
 - Blank-field handling is intentional (clear vs keep)
 
 ## Definition of failure
@@ -102,7 +108,7 @@ The tag editor ViewModel lives in `presentation/tageditor/` and is shaped with v
 The file write always happens **after** consent.
 
 ## Dependency Note
-Android has no built-in ID3 *writer*. Use an offline, on-device tag library (an Android-compatible JAudiotagger fork is the common choice; covers ID3v2/MP3, Vorbis/FLAC-OGG, MP4/M4A-AAC). Confirm with code-reviewer that it is local-only and free of telemetry before adding the dependency. No INTERNET permission is introduced.
+Android has no built-in ID3 *writer*. Use an offline, on-device tag library (an Android-compatible JAudiotagger fork is the common choice; covers ID3v2/MP3, Vorbis/FLAC-OGG, MP4/M4A-AAC). Confirm with code-reviewer that it is local-only and free of telemetry before adding the dependency.
 
 ## Integration Points
 ### With Permissions Agent
@@ -124,7 +130,7 @@ Android has no built-in ID3 *writer*. Use an offline, on-device tag library (an 
 - [ ] Correct consent path per API level; decline writes nothing
 - [ ] Re-index after save; current track/widget updated
 - [ ] All I/O on Dispatchers.IO
-- [ ] Fully offline; no INTERNET permission
+- [ ] Tag IO is fully local (no network code)
 
 ## Resources
 - [createWriteRequest (scoped storage)](https://developer.android.com/training/data-storage/shared/media#manage-groups-files)

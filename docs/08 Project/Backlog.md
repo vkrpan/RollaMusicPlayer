@@ -136,13 +136,35 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   - `CLAUDE.md` Current Status still calls `15821b4` the redesign's last commit; the branch is at `e129f3e`.
   - Found by the full re-ingest of 2026-12-02 (recorded in the wiki's open questions):
     - `CLAUDE.md` says "No Retrofit/OkHttp", but `checkReleaseNetworkLibraries` allows Coil's OkHttp.
-    - [[core-sync]] has no owner agent in `CLAUDE.md` or the [[Ownership map]].
-    - The [[Ownership map]] has no `docs/` → [[vault-keeper]] row (`CLAUDE.md` has one).
-- [ ] **Agent tools:** `tag-editor-agent` (and the other project agents with `tools: Read, Edit, Grep, Glob, Bash`) have
-  no Write tool, so a new file is made with `touch` then Edit (custom tags phase 3 final fix). Add `Write` if wanted.
-- [ ] **[[vault-keeper]] first real run** (added 2026-12-02): no dispatch has run it yet, so its `skills:` preload of
-  `obsidian:obsidian-markdown` is unverified in practice (the field itself is valid: `AgentDefinition.skills` takes
-  plugin-qualified names). Check on the first dispatch that the skill loads and the vault-only scope holds.
+    - [x] [[core-sync]] has no owner agent in `CLAUDE.md` or the [[Ownership map]]. Closed 2026-12-05: owner
+      [[kotlin-developer]] in both ([[Lifecycle agents beside module owners]]).
+    - [x] The [[Ownership map]] has no `docs/` → [[vault-keeper]] row (`CLAUDE.md` has one). Closed 2026-12-05: the
+      map has a `docs/** (not docs/wiki/)` → vault-keeper row.
+- [x] **Agent tools:** `tag-editor-agent` (and the other project agents with `tools: Read, Edit, Grep, Glob, Bash`) had
+  no Write tool, so a new file was made with `touch` then Edit (custom tags phase 3 final fix). Closed 2026-12-05:
+  every agent that edits has Write; [[code-reviewer]] and [[compose-performance-auditor]] stay read-only
+  ([[Lifecycle agents beside module owners]]).
+- [x] **[[vault-keeper]] first real run** (added 2026-12-02). Closed 2026-12-05: the first dispatch (recording the
+  lifecycle agents) ran with the `obsidian:obsidian-markdown` skill loaded into its context at start, from the
+  `skills:` preload, and the vault-only scope held: it wrote only `docs/` notes outside `docs/wiki/`, with Write and
+  Edit, and listed the stale lines in `.claude/` sources for the main session instead of editing them.
+- [ ] **Slim the module agents' bodies** (added 2026-12-05, [[Lifecycle agents beside module owners]]): the 14 module
+  agents in `.claude/agents/` keep long generic tutorials (`audio-engineer.md` about 1,570 lines,
+  `compose-animation-agent.md` about 1,380, `compose-performance-auditor.md` about 1,090) with stale
+  `app/src/main/java/...` paths and pre-LAN-sync lines. The precedence note under each frontmatter (`CLAUDE.md`,
+  `.claude/rules/` and the vault [[Rules]] win) is the stopgap. Rewriting them in the shape of [[kotlin-developer]] is
+  option 2's work, deferred.
+- [ ] **Stale agent lines in sources** (found 2026-12-05; the user's call, the main session edits them):
+  - `.claude/skills/release-build/SKILL.md:525` names [[test-writer]] "for test verification"; running tests is now
+    [[test-runner]]'s job.
+  - `.claude/skills/setup-static-analysis/SKILL.md:123` calls the network rule "the `code-reviewer` agent's #1 CRITICAL
+    rule"; [[code-reviewer]] now allows network code in [[core-sync]] and has no numbered rules.
+  - `.claude/skills/setup-modularization/SKILL.md` § Agent ↔ Module Ownership (lines 197–218) has no `:core:sync`,
+    `:core:tagio` or [[kotlin-developer]] row, calls `:core:common` "shared utilities" and gives `:feature:equalizer`
+    to ui-builder alone.
+  - `.claude/rules/kotlin-style.md` Code Review Checklist (lines 574–578) still says "No network dependencies / No
+    internet permission / Works in airplane mode", against [[Privacy first, LAN sync only]] (found by the
+    2026-12-05 final review; `.claude/rules` is the user's).
 - [ ] **Hooks block**: the compaction hooks live in `.claude/settings.local.json`; move them into the committed
   `.claude/settings.json` if the user wants them shared.
 

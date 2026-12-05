@@ -27,4 +27,4 @@ related: ["[[Decisions]]", "[[Privacy first, LAN sync only]]", "[[Offline and pr
 **Consequences:**
 - [[Tag list file]] export and import stay available as a manual fallback.
 - [[Release build fails on INTERNET permission]] is replaced in the sync phase.
-- The build, `code-reviewer` and `permissions-agent` instructions (`.claude/`) must be updated in that phase before they block it.
+- The build, `code-reviewer` and `permissions-agent` instructions (`.claude/`) must be updated in that phase before they block it. The build checks were updated with tag sync ([[core-sync]] § Build checks); the agent definitions on 2026-12-05 ([[Lifecycle agents beside module owners]]: network code only in `:core:sync`).

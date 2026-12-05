@@ -1,9 +1,15 @@
 ---
 name: equalizer-agent
-description: Owner of the audio/equalizer/ package — the 8-band graphic equalizer. Binds android.media.audiofx.Equalizer to the ExoPlayer audio session, maps the project's target frequencies to device bands, applies/persists gains, and manages presets in Room. Consumes the audio session id from audio-engineer; all processing is local and offline.
-tools: Read, Edit, Grep, Glob, Bash
+description: Implements the 8-band equalizer - the audiofx effect bound to the player's audio session in :core:media, band mapping, gains, presets in Room, and :feature:equalizer's state and logic. Use proactively for any equalizer change or bug; a layout-only change to the Equaliser screen goes to ui-builder.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## Scope
 - Complete ownership of the `audio/equalizer/` package (Equalizer controller, model, repository wiring, preset logic)

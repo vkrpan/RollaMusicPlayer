@@ -16,7 +16,9 @@ Writes the `docs/` vault after a change, and distils `to-distill` compaction not
 - **Owns / works in:** `docs/`, except `docs/wiki/` (generated; [[Wiki pages are generated, never hand-edited]])
 - **Dispatch:** by the controller, before it reports done any task that changed code or docs, with the changed files
   and the entities the coding agents reported; `model: opus` ([[Subagents run on Opus]]). Preloads the
-  `obsidian:obsidian-markdown` skill.
+  `obsidian:obsidian-markdown` skill. Lifecycle step 5 in `CLAUDE.md` § Agents: who to dispatch when
+  ([[Lifecycle agents beside module owners]]). First real run 2026-12-05: the skill preload loaded and the vault-only
+  scope held ([[Backlog]]).
 
 **Hard rules from its definition:**
 - Reads [[Vault conventions]], [[Record knowledge in the vault]], [[Document the project top-down]],

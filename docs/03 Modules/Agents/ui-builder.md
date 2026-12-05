@@ -9,7 +9,8 @@ related: ["[[Agents]]", "[[core-ui]]", "[[feature-library]]", "[[feature-search]
 
 # ui-builder
 
-Compose screens and components in `:core:ui` and `:feature:*`, strictly from tokens and the kit. Has no Write tool: create a stub, then fill it with Edit.
+Compose screens and components in `:core:ui` and `:feature:*`, strictly from tokens and the kit. Use proactively when a task adds or changes a screen, sheet, dialog or list row.
+Has had the Write tool since 2026-12-05.
 
 - **Definition (source of truth):** `.claude/agents/ui-builder.md`
 - **Owns / works in:** [[core-ui]], [[feature-library]], [[feature-search]], [[feature-player]], [[feature-playlists]], [[feature-settings]], [[feature-tageditor]], [[app]]

@@ -1,9 +1,13 @@
 ---
 name: compose-performance-auditor
-description: Read-only agent for identifying and diagnosing Jetpack Compose recomposition performance issues. Expert at detecting unstable lambda captures, missing optimization opportunities, wide recomposition scopes, and missing key() parameters that cause jank and performance degradation.
+description: Audits Compose recomposition and jank (unstable parameters and lambdas, wide recomposition scopes, missing keys) without editing. Use proactively after a list or screen changes and whenever scrolling or a screen feels slow. Read-only.
 tools: Read, Grep, Glob
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure). Report findings with `path:line`
+> and end with `Cross-system impact: none` or the list.
 
 ## Scope
 - Recomposition scope analysis (identifying wide scopes that cause excessive recomposition)

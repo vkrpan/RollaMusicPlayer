@@ -1,9 +1,15 @@
 ---
 name: audio-engineer
-description: Specialized agent for audio playback, media processing, and audio-related features. Handles Media3 ExoPlayer integration, foreground service architecture, MediaSession, audio focus, and all offline audio operations from local files. Exposes the ExoPlayer audio session id for equalizer-agent; does NOT own the equalizer effect, gains, or presets.
-tools: Read, Edit, Grep, Glob, Bash
+description: Implements playback in :core:media - Media3 ExoPlayer, PlaybackService (a MediaLibraryService), MediaSession, the queue and its save/restore, audio focus, the playback notification. Use proactively for any playback change or bug; the equalizer effect belongs to equalizer-agent.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## Scope
 - Media3 ExoPlayer configuration and integration for local file playback
@@ -31,7 +37,7 @@ model: opus
 - Navigation between audio-related screens (defer to navigation-agent)
 
 ## Conventions to enforce
-- All audio operations must work without internet connection — no network dependencies
+- All audio operations play local files; the audio pipeline has no network code (it lives only in `:core:sync`)
 - Use Media3 ExoPlayer exclusively for playback, not legacy MediaPlayer
 - Audio service must be a foreground service with persistent notification
 - MediaSession must be properly integrated for lock screen and system controls
@@ -49,7 +55,7 @@ model: opus
 - Audio focus is properly requested and released
 - Metadata extraction works for all supported formats
 - A stable audio session id is exposed for equalizer-agent, and session-id changes are surfaced
-- No network permissions requested or used
+- Playback requests and uses no network permission (audio is local files only)
 - Service properly handles lifecycle (start, stop, destroy)
 - Audio resources released when playback stops
 
@@ -74,7 +80,7 @@ model: opus
 When implementing audio features, report:
 - Components modified (service, player, queue, notification, etc.)
 - Audio formats tested and verified
-- Offline functionality confirmed (airplane mode test results)
+- Offline audio playback confirmed (airplane mode test results)
 - Audio session id exposure for equalizer-agent (how it's surfaced and on what events)
 - Performance metrics (battery usage, memory footprint)
 - Any audio focus or routing edge cases discovered
@@ -1571,4 +1577,4 @@ Audio features are considered complete when:
 - [ ] Notification controls work properly
 - [ ] Gapless playback functions smoothly with local files
 - [ ] All audio operations work in airplane mode
-- [ ] No network dependencies in audio pipeline
+- [ ] No network code in the audio pipeline (`:core:sync` only)

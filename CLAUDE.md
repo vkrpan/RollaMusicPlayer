@@ -256,15 +256,38 @@ build-logic/            # Convention plugins (included build)
 **Dependency direction**: `:feature → :core → :core:model`. Features never depend on each other;
 core never depends on a feature; no cycles. Cross-feature flows go through `:core:data` or navigation.
 
+## Agents: who to dispatch when (`.claude/agents/`)
+
+Delegate by name at these points of every change; each agent's file holds its steps:
+1. Writing or changing Kotlin → the module agent when the change sits in one owned module (map below), otherwise
+   `kotlin-developer` (cross-module work, `:core:sync`, `:core:common`). A one-file edit you may make yourself; steps
+   3 to 5 still apply. Plan executions dispatch these agents as implementers, not `general-purpose`.
+2. A Gradle task fails (compile, KSP/Room, Spotless, detekt, `checkNoNetwork`, a release check) → `gradle-build-fixer`,
+   before anything else continues.
+3. Implementing agents write their own tests first. A test-only task, or behaviour that landed without a test (your
+   own one-file edit) → `test-writer`; after every code change, and whenever a test fails → `test-runner`.
+4. A change is complete → `code-reviewer`, before every commit or merge and at the end of each plan task.
+5. Before reporting the task done → `vault-keeper`, with the changed files and the entities the agents reported.
+
+Agents report and never commit; check their claims against the build and test output before accepting them
+(`docs/07 Development/Rules/Subagents run on Opus.md`). Vault note: `docs/03 Modules/Agents/Agents.md`.
+
 ### Agent ↔ Module Ownership (quick map)
 
-- `:core:database` → data-layer-agent · `:core:data` scanner → media-scanning-agent
-- `:core:media` → audio-engineer · equalizer effect → equalizer-agent
-- `:core:designsystem` → m3-design-system-agent · `:core:ui` & `:feature:*` screens → ui-builder
+- `:core:database`, `:core:datastore`, `:core:data` repositories → data-layer-agent · `:core:data` scanner →
+  media-scanning-agent
+- `:core:media` → audio-engineer · equalizer effect, presets and `:feature:equalizer` state and logic →
+  equalizer-agent (a layout-only Equaliser change → ui-builder)
+- `:core:designsystem` → m3-design-system-agent · `:core:ui` & `:feature:*` screens → ui-builder · motion →
+  compose-animation-agent · recomposition audits → compose-performance-auditor
 - `:core:permissions` → permissions-agent · `:feature:widget` → widget-agent
-- `:feature:tageditor` IO and `:core:tagio` → tag-editor-agent · `:feature:*` ViewModels → viewmodel-architect
-- `:app` NavHost + per-feature nav entries → navigation-agent
-- `build-logic/`, root Gradle, version catalog, `:baselineprofile` → build-tooling-agent
+- `:feature:tageditor` IO and `:core:tagio` → tag-editor-agent · `:feature:*` and `:app` ViewModels (not the
+  equalizer's) → viewmodel-architect
+- `:app` NavHost + per-feature nav entries → navigation-agent · other `:app` files: their row in the Ownership map
+  (`docs/03 Modules/Agents/Ownership map.md` § Cross-cutting)
+- `:core:sync`, `:core:common` and cross-module work → kotlin-developer · `:core:testing` and new tests → test-writer
+- `build-logic/`, root Gradle, version catalog, `:baselineprofile` (intended changes) → build-tooling-agent · a failing
+  build → gradle-build-fixer · running and triaging tests → test-runner · review → code-reviewer
 - `docs/` vault (not `docs/wiki/`) → vault-keeper: dispatch it before reporting done any task that changed code or docs
 - `:core:model` is a shared contract — settle model names once (the codebase uses **`Song`**, not `Track`)
 
@@ -324,7 +347,8 @@ One UI redesign in Phases 1–7 (2026-10-06 to 2026-11-04). See `docs/08 Project
 - Backlog, review follow-ups and next steps: `docs/08 Project/Backlog.md`. History by date:
   `docs/08 Project/History/Timeline.md`.
 
-**Last Updated**: 2026-12-01 (tag sync phases A–D complete on `feat/tag-sync`)
+**Last Updated**: 2026-12-05 (lifecycle agents and the Agents dispatch section; tag sync phases A–D complete on
+`feat/tag-sync`)
 
 ## Notes
 

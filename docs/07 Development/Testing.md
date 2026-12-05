@@ -3,12 +3,13 @@ type: hub
 status: active
 date: 2026-11-13
 tags: [development, testing]
-related: ["[[00 Home]]", "[[Conventions]]", "[[test-writer]]", "[[core-testing]]", "[[Troubleshooting]]"]
+related: ["[[00 Home]]", "[[Conventions]]", "[[test-writer]]", "[[test-runner]]", "[[core-testing]]", "[[Troubleshooting]]"]
 ---
 
 # Testing
 
-Owner agent: [[test-writer]]. Skills: `add-unit-testing`, `add-ui-testing-compose`, `generate-baseline-profile`
+Agents: [[test-writer]] writes new tests (test first); [[test-runner]] runs the touched modules' tests after every
+code change and triages failures (since 2026-12-05). Skills: `add-unit-testing`, `add-ui-testing-compose`, `generate-baseline-profile`
 ([[Project skills]]).
 
 ## How to run

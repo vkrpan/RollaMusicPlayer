@@ -1,9 +1,15 @@
 ---
 name: media-scanning-agent
-description: Owner of the local audio indexer (data/scanner/ package). Queries MediaStore.Audio, maps rows to library entities, and performs incremental diff syncs into Room. Coordinates with data-layer-agent on schema. Fully offline — no online metadata or artwork lookups.
-tools: Read, Edit, Grep, Glob, Bash
+description: Implements the library scan in :core:data scanner/ - MediaStore queries, the file tag pass that reads ROLLA_TAGS, the incremental diff into Room. Use proactively for any scan or indexing change, and for missing, duplicate or stale tracks.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## Scope
 - Complete ownership of the `data/scanner/` package (MediaStore query, projection, cursor mapping, indexer, content observer)
@@ -43,8 +49,8 @@ model: opus
 - Incremental sync adds new, updates modified, removes deleted — no full wipe, no lost play counts
 - Library Flow updates the UI as rows are indexed
 - TRACK normalized; year/track null-handled
-- Works fully in airplane mode
-- No INTERNET permission or online metadata calls
+- The scan works fully in airplane mode
+- No online metadata calls; the scan path has no network code
 
 ## Definition of failure
 - Full library re-insert each scan (loses play counts, churns DB)

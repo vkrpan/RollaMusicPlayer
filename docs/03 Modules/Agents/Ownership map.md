@@ -4,13 +4,15 @@ status: active
 date: 2026-07-01
 source: "moved from the repo root OWNERSHIP.md on 2026-11-08"
 tags: [agents, ownership, modules]
-related: ["[[Agents]]", "[[Modules]]", "[[Multi-module architecture]]", "[[Module dependency direction]]"]
+related: ["[[Agents]]", "[[Modules]]", "[[Multi-module architecture]]", "[[Module dependency direction]]", "[[Lifecycle agents beside module owners]]"]
 ---
 
 # Ownership map
 
 > Moved into the vault from the repo root (`OWNERSHIP.md`) on 2026-11-08. Module notes: [[Modules]]; agent notes:
-> [[Agents]]. Some paths below predate the One UI redesign; the module notes reflect what shipped.
+> [[Agents]]. Some paths below predate the One UI redesign; the module notes reflect what shipped. Updated 2026-12-05
+> for the lifecycle agents ([[Lifecycle agents beside module owners]]); which agent to dispatch at each stage of a
+> change: `CLAUDE.md` § Agents: who to dispatch when.
 
 ## Ownership Map (CODEOWNERS-style)
 
@@ -29,13 +31,14 @@ This is also the up-to-date "owned files" mapping — it supersedes the older si
 
 ```
 # ---- App shell ----
-:app/                              app-shell  (see "Cross-cutting" below; NOT a single agent)
+:app/                              app-shell  (see "Cross-cutting" below; NOT a single agent; ViewModels → viewmodel-architect; a file no row names → kotlin-developer)
 :app/.../navigation/**             navigation-agent      # NavHost + graph wiring
 :app/.../di/AppModule.kt           build-tooling-agent    # generic app-level DI
 
 # ---- Core ----
 :core:model/**                     SHARED CONTRACT (governed — see below)
-:core:common/**                    code-reviewer (light governance)
+:core:common/**                    kotlin-developer                      # code-reviewer before 2026-12-05
+:core:sync/**                      kotlin-developer                      # LAN tag sync, the only network code (2026-12-05)
 :core:database/**                  data-layer-agent
 :core:datastore/**                 data-layer-agent
 :core:data/** (repositories)       data-layer-agent
@@ -52,7 +55,7 @@ This is also the up-to-date "owned files" mapping — it supersedes the older si
 :feature:library/**                ui-builder + viewmodel-architect
 :feature:search/**                 ui-builder + viewmodel-architect
 :feature:player/**                 ui-builder + viewmodel-architect      # consumes :core:media
-:feature:equalizer/**              ui-builder                            # screen only; effect is equalizer-agent in :core:media
+:feature:equalizer/**              equalizer-agent + ui-builder          # equalizer-agent: state and logic (and the effect in :core:media); ui-builder: layout-only changes
 :feature:playlists/**              ui-builder + viewmodel-architect
 :feature:tageditor/**              tag-editor-agent                      # IO + consent; ui-builder for screen
 :feature:settings/**               ui-builder + viewmodel-architect
@@ -67,9 +70,16 @@ build.gradle.kts (root)            build-tooling-agent
 :baselineprofile/**                build-tooling-agent
 config/detekt/**, .github/**       build-tooling-agent
 
+# ---- Docs ----
+docs/** (not docs/wiki/)           vault-keeper                          # the vault; docs/wiki/ only via /wiki-* commands
+
 # ---- Cross-feature concerns (review, not exclusive edit) ----
 **/*Animation*, motion specs       compose-animation-agent  (reviewer)
 recomposition/perf findings        compose-performance-auditor (read-only reviewer)
+cross-module Kotlin                kotlin-developer
+a failing Gradle task              gradle-build-fixer                    # repairs only; intended build changes: build-tooling-agent
+new tests (test-only tasks, untested behaviour) test-writer           # implementing agents write their own tests first
+running and triaging tests         test-runner
 **                                 code-reviewer (read-only reviewer on every change)
 ```
 
@@ -96,7 +106,7 @@ These are the files that were previously "no one's job." Each now has a primary 
 
 ## Recommended follow-up
 
-If `:app` grows beyond shell wiring (multiple cross-feature flows, complex DI graphs), consider adding a dedicated **app-shell / integration agent** to own `:app` end-to-end. For now, the split above (build-tooling-agent for infra, ui-builder for MainActivity, navigation-agent for the graph) covers it without a new agent.
+If `:app` grows beyond shell wiring (multiple cross-feature flows, complex DI graphs), consider adding a dedicated **app-shell / integration agent** to own `:app` end-to-end. For now, the split above (build-tooling-agent for infra, ui-builder for MainActivity, navigation-agent for the graph, and since 2026-12-05 [[kotlin-developer]] for other `:app` Kotlin) covers it without a new agent.
 
 ## Generating a real CODEOWNERS
 

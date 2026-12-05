@@ -15,5 +15,6 @@ choice; don't remind them to switch to Fable (it draws on usage credits).
 **Why:** the user wants the strongest model doing the work, and the orchestrator gating its quality.
 
 **How to apply:** treat every agent result as a draft: check its claims against the code and the build output before
-accepting, and send weak work back. A subagent dispatched by a session that runs the
+accepting, and send weak work back. Which agent to dispatch at each stage of a change: `CLAUDE.md` § Agents: who to
+dispatch when ([[Agents]]). A subagent dispatched by a session that runs the
 [[Skill observation protocol]] does not run it again and does not write to the observation log.

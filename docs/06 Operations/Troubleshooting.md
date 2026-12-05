@@ -62,6 +62,10 @@ edit with the Edit/Write tools. → [[Spotless and line endings]]
 **Cause:** stale `build/test-results` XML. **Fix:** clear it; quote the task's FAILED line.
 → [[Stale test XML fakes a RED]]
 
+### `BUILD SUCCESSFUL`, but no test ran
+**Cause:** the test task was `UP-TO-DATE` or `FROM-CACHE`. **Fix:** `--rerun`, then count this run's result XML.
+→ [[Stale test XML fakes a RED]]
+
 ## App behaviour
 ### Two untagged tracks show the same album, or the same cover
 **Cause:** MediaStore files untagged tracks under one album per folder. → [[Untagged tracks share a MediaStore album]]

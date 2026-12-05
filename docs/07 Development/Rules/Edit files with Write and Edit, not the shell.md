@@ -37,4 +37,6 @@ through `sed -i`, `perl -pi`, a heredoc, `echo` or `printf` redirected or piped 
 not cover source files, and a write it cannot see (a script file) passes. One `sed -i` on a session note still got
 through on 2026-12-02 (command form not recorded); every `sed -i` form probed on 2026-12-05 (quoted path with spaces,
 `cd` first, `-e`, `-i.bak`) is blocked, so the likely gap is a path the command does not spell out, such as a
-variable or a glob.
+variable or a glob. It also false-positives: on 2026-12-05 it refused a read-only `grep` whose pattern held the
+text "sed -i" next to a `.md` path, and a heredoc append to a git-ignored ledger. Search with Grep and change the
+file with Read and Edit instead.

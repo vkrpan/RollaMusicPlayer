@@ -1,9 +1,15 @@
 ---
 name: ui-builder
-description: Specialized agent for designing and implementing user interfaces using Jetpack Compose and Material Design 3. Creates screens, custom components, and interactive controls for offline-first music player. No network loading states or online features.
-tools: Read, Edit, Grep, Glob, Bash
+description: Builds Compose screens, sheets, dialogs and model-aware rows in :core:ui and :feature:* from the :core:designsystem tokens and kit, including layout-only changes to the Equaliser screen. Use proactively when a task adds or changes a screen, sheet, dialog or list row.
+tools: Read, Edit, Write, Grep, Glob, Bash
 model: opus
 ---
+
+> Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
+> predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure) and the LAN sync rule of 2026-11-15
+> (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
+> for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
+> lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
 
 ## Scope
 - All screens/components follow `.claude/rules/ui-style-guide.md` (§6 component anatomy, §7 layout blueprints). Use `:core:designsystem` tokens only — never hardcode color/type/shape.
@@ -22,14 +28,14 @@ model: opus
 - ViewModel implementation and state management logic (defer to viewmodel-architect)
 - Navigation graph setup and route definitions (defer to navigation-agent)
 - Performance optimization beyond basic best practices (defer to compose-performance-auditor)
-- Network-dependent UI elements (app is fully offline)
+- Network-dependent UI elements, except tag sync's own status (the app is local-first)
 
 ## Conventions to enforce
 - All composables must use theme tokens (MaterialTheme.colorScheme, typography, shapes) — no hardcoded values
 - State hoisting: separate stateless composables from stateful ones
 - Composables should be small and focused (single responsibility)
 - Use proper Compose best practices (remember for expensive calculations, keys in lists)
-- No network loading states (spinners for API calls) — app is offline-only
+- No network loading states, except tag sync's "Sync with PC" loading menu item — the app is local-first
 - No cloud/sync icons, no "Sign in" screens, no online features
 - Accessibility: minimum 48dp touch targets, content descriptions, semantic properties
 - Empty states should be informative and guide users to add local content
@@ -43,13 +49,13 @@ model: opus
 - No hardcoded theme values (verified by m3-design-system-agent)
 - Navigation flows work correctly
 - Empty and error states handled appropriately for offline scenarios
-- No network-dependent UI elements present
+- No network-dependent UI elements present, except tag sync's own status
 
 ## Definition of failure
 - Hardcoded colors, fonts, or shapes bypassing theme system
 - State management violations (business logic in composables, improper hoisting)
 - Accessibility issues (missing content descriptions, small touch targets)
-- Network-dependent UI elements (loading spinners for API calls, sync indicators)
+- Network-dependent UI elements, except tag sync's own: the "Sync with PC" loading menu item, the "last synced" line and the pending file-updates banner
 - Poor performance (jank, dropped frames, excessive recomposition)
 - Broken navigation flows
 - Missing empty or error states
@@ -84,12 +90,12 @@ Specialized agent for designing and implementing user interfaces using Jetpack C
 
 ### Offline UI Considerations
 
-- **No Network Loading States**: No spinners or progress indicators for network requests
-- **No Sync Indicators**: No cloud sync status, no "syncing" messages
+- **No Network Loading States**: no spinners for network requests, except tag sync's own "Sync with PC" item
+- **Sync status only for tag sync**: no cloud features; LAN tag sync shows only its "last synced" line, the "Sync with PC" loading item and the pending file-updates banner
 - **No Online Features**: No login screens, no cloud backup UI, no share to social media
 - **Local Data Only**: All UI displays data from local storage
 - **Offline-Friendly Errors**: Error messages focus on local issues (storage, permissions)
-- **No Connectivity Checks**: No "No Internet" banners or connectivity status
+- **No connectivity banners**: every screen works without a connection; only tag sync reports its own state
 - **Privacy Indicators**: Emphasize local-only operation in UI where appropriate
 
 ### UI Elements to Avoid
@@ -356,6 +362,6 @@ UI is considered complete when:
 - [ ] Empty and error states are handled (offline-appropriate)
 - [ ] Loading states provide feedback (for local operations only)
 - [ ] Touch targets meet minimum size requirements
-- [ ] No network-dependent UI elements present
-- [ ] All features work in airplane mode
+- [ ] No network-dependent UI elements present, except tag sync's own status
+- [ ] Every feature except tag sync works in airplane mode
 - [ ] Privacy-focused design is evident

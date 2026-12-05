@@ -20,7 +20,9 @@ A map, not a copy: the binding text lives in `.claude/rules/` ([[Guides]]) and t
 
 ## Code layout
 - One Gradle module per concern; `:feature → :core → :core:model` ([[Module dependency direction]], [[Modules]]).
-- Each module has an owning agent; edits go through it ([[Ownership map]], [[Agents]]).
+- Each module has an owning agent; edits go through it ([[Ownership map]], [[Agents]]). Each stage of a change has a
+  named agent too: write, fix the build, test, review, record ([[Lifecycle agents beside module owners]]; dispatch
+  guide `CLAUDE.md` § Agents: who to dispatch when).
 - UI only from tokens and the One UI kit, icons only from `RollaIcons` ([[Build UI from tokens and the kit]],
   [[UI style guide]]).
 - Navigation: type-safe routes only ([[Navigation conventions]], [[Navigation routes]]).
@@ -44,6 +46,8 @@ A map, not a copy: the binding text lives in `.claude/rules/` ([[Guides]]) and t
 ## Review
 - Every plan task gets a spec-compliance and a code-quality review; a phase gets a final review before the user's
   device walk ([[Spec wins over plan]], [[Ledgers]]).
-- `code-reviewer` checks MVVM, privacy (network only to the paired PC), leaks and performance ([[code-reviewer]]).
+- [[code-reviewer]] reviews every finished change before a commit or merge and at the end of each plan task: spec,
+  correctness, module graph, privacy (network code only in `:core:sync`), tokens and kit, data safety, tests, docs and
+  cross-system contracts; findings as `[severity] path:line` with a confirmed scenario.
 - Docs are part of the change: [[Keep docs honest]], [[Record knowledge in the vault]],
   [[Document the project top-down]].

@@ -11,6 +11,9 @@ Product and architecture decisions, newest area first. Small execution-time ruli
 
 Each decision carries an `adr:` number (ADR-001 … in date order); the next one takes the next number.
 
+## Agents (2026-12)
+- [[Lifecycle agents beside module owners]] (ADR-031, 2026-12-05)
+
 ## Tag sync (2026-11-15)
 - [[Network is allowed for LAN tag sync only]] (ADR-028)
 - [[The app asks for notification permission after pairing]] (ADR-029, 2026-11-26)

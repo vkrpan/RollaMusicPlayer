@@ -13,7 +13,7 @@ Dependency direction: `:feature → :core → :core:model` ([[Module dependency 
 |---|---|---|
 | [[app]] | `:app` | [[navigation-agent]], [[build-tooling-agent]], [[ui-builder]] |
 | [[core-model]] | `:core:model` | [[code-reviewer]] |
-| [[core-common]] | `:core:common` | [[code-reviewer]] |
+| [[core-common]] | `:core:common` | [[kotlin-developer]] |
 | [[core-database]] | `:core:database` | [[data-layer-agent]] |
 | [[core-datastore]] | `:core:datastore` | [[data-layer-agent]] |
 | [[core-data]] | `:core:data` | [[data-layer-agent]], [[media-scanning-agent]] |
@@ -23,7 +23,7 @@ Dependency direction: `:feature → :core → :core:model` ([[Module dependency 
 | [[core-permissions]] | `:core:permissions` | [[permissions-agent]] |
 | [[core-testing]] | `:core:testing` | [[test-writer]] |
 | [[core-tagio]] | `:core:tagio` | [[tag-editor-agent]] |
-| [[core-sync]] | `:core:sync` | none yet (LAN tag sync; phase A, 2026-11-17) |
+| [[core-sync]] | `:core:sync` | [[kotlin-developer]] |
 | [[feature-library]] | `:feature:library` | [[ui-builder]], [[viewmodel-architect]] |
 | [[feature-search]] | `:feature:search` | [[ui-builder]], [[viewmodel-architect]] |
 | [[feature-player]] | `:feature:player` | [[ui-builder]], [[viewmodel-architect]], [[compose-animation-agent]] |

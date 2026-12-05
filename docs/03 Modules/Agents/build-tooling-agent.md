@@ -17,4 +17,6 @@ Build system and tooling: Gradle files, the version catalog, convention plugins,
 
 **Hard rules from its definition:**
 - No network dependency may enter the catalog. (Still true after the rule change: LAN sync uses the platform
-  `HttpsURLConnection`. The manifest check changes in the LAN sync phase; see [[Privacy first, LAN sync only]].)
+  `HttpsURLConnection`. The release checks now allow exact lists of permissions and network libraries; see
+  [[Privacy first, LAN sync only]].)
+- Makes intended build changes only; a failing build goes to [[gradle-build-fixer]] (since 2026-12-05).
