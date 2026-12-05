@@ -171,3 +171,12 @@ updated: 2026-11-09
   outcome.
 - Not ingested: the Media3 1.11 upgrade spec and the panel-resume plan, linked by path.
 
+## [2026-12-05] lint | vault links: 44 pages linked to the authored vault
+- The user approved making the wiki the vault's entry point (`CLAUDE.md` "Vault first, entered through the wiki";
+  [[LLM wiki beside the vault]]). Before this pass no wiki page linked a vault note and no vault note linked the wiki.
+- Every entity and concept page (29 entities, 15 concepts) now ends `## Related` with a `Vault:` line naming the
+  authored module, feature, agent, decision and knowledge notes it summarises; `updated:` set to 2026-12-05.
+- Every active decision and feature note, and every knowledge note, is reached by at least one `Vault:` line.
+  Superseded notes are not linked.
+- The schema (`CLAUDE.md` "Page format"), `/wiki-ingest` step 5, `/wiki-query` step 1 and the new `/wiki-lint`
+  check 10 keep the line current. No claims changed; lint checks 1–4 and the alias check are clean.

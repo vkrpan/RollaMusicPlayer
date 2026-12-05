@@ -4,7 +4,7 @@ summary: "Kotlin 2.2, Compose + M3, Media3 1.11.1, Room, Hilt 2.57.2, AGP 8.13.2
 aliases: ["Tech stack choices"]
 tags: [build]
 sources: ["[[sources/claude-md]]"]
-updated: 2026-11-09
+updated: 2026-12-05
 ---
 # Tech stack
 
@@ -17,3 +17,4 @@ SDK levels: min 24, target 34, compile 36 (confirmed in `build-logic`).
 
 ## Related
 [[claude-md]], [[one-ui-design-system]], [[module-build-logic]], [[module-core-media]], [[module-core-database]]
+Vault: [[Tech Stack]], [[Tech stack choices]], [[Media3 1.11 upgrade]]

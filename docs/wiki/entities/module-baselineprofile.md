@@ -4,7 +4,7 @@ summary: "Macrobenchmark and Baseline Profile generator (a test module)."
 aliases: [":baselineprofile"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-11-09
+updated: 2026-12-05
 ---
 # :baselineprofile
 
@@ -16,3 +16,4 @@ Macrobenchmark tests and the Baseline Profile generator. It installs and drives 
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-module-ownership]]
+Vault: [[baselineprofile]]

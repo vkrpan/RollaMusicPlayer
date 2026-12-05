@@ -29,3 +29,4 @@ Composables that know the models: `SongListItem`, `AlbumRow`/`ArtistRow`/`Folder
 
 ## Related
 [[claude-md]], [[ownership-map]], [[module-core-designsystem]], [[agent-module-ownership]], [[per-track-artwork]], [[oneui-redesign-spec]], [[per-track-artwork-spec]]
+Vault: [[core-ui]], [[Albums, artists and folders show the placeholder]], [[Unknown artists show as Unknown]]

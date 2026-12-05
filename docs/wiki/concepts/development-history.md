@@ -37,6 +37,7 @@ on feat/oneui-redesign; tag sync with the PC, phases A–D (Nov 2026), on feat/t
 [[claude-md]], [[one-ui-design-system]], [[per-track-artwork]], [[custom-tags]], [[custom-tags-roadmap]],
 [[knowledge-vault]], [[module-core-sync]], [[tag-sync]], [[tag-sync-roadmap]], [[oneui-redesign-spec]],
 [[queue-restore-spec]], [[per-track-artwork-spec]], [[playback-queue-restore]], [[panel-resume-spec]]
+Vault: [[Timeline]], [[Changelog]], [[v1.0 release]], [[One UI redesign]], [[Backlog]]
 
 ## Disagreements & open questions
 - [[claude-md]]'s Current Status still calls `15821b4` the redesign's "last commit"; the branch has since moved on

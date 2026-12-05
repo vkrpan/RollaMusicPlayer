@@ -57,6 +57,7 @@ Built in four phases on `feat/tag-sync` ([[tag-sync-roadmap]], [[development-his
 [[custom-tags]], [[offline-privacy-architecture]], [[module-core-sync]], [[module-core-database]], [[module-core-data]],
 [[module-feature-tageditor]], [[module-app]], [[tag-sync-roadmap]], [[tag-sync-phase-a-plan]],
 [[tag-sync-phase-b-plan]], [[tag-sync-phase-c-plan]], [[tag-sync-phase-d-plan]], [[development-history]]
+Vault: [[core-sync]], [[Custom tags]], [[Network is allowed for LAN tag sync only]], [[A tag deleted on the phone is stripped from its files at once]], [[The app asks for notification permission after pairing]]
 
 ## Disagreements & open questions
 - The phase C plan says the app never asks for `POST_NOTIFICATIONS`; the later ADR "The app asks for notification

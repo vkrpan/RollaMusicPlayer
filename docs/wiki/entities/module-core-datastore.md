@@ -4,7 +4,7 @@ summary: "DataStore: app settings, equaliser active-state and recent searches."
 aliases: [":core:datastore"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # :core:datastore
 
@@ -19,3 +19,4 @@ recent searches. Its Hilt `PreferencesModule` lives here.
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-module-ownership]], [[offline-privacy-architecture]]
+Vault: [[core-datastore]], [[Settings]]

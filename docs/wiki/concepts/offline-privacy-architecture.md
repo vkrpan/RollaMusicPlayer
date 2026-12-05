@@ -47,6 +47,7 @@ the home network. Everything else works with no connection.
 [[claude-md]], [[module-core-sync]], [[custom-tags]], [[module-build-logic]], [[module-core-database]],
 [[module-core-datastore]], [[per-track-artwork]], [[module-core-permissions]], [[module-app]],
 [[module-feature-equalizer]], [[panel-resume-spec]]
+Vault: [[Privacy first, LAN sync only]], [[Network is allowed for LAN tag sync only]]
 
 ## Disagreements & open questions
 - The slug keeps the old "offline" name so existing links resolve; the title and first alias carry the current rule.

@@ -43,6 +43,7 @@ clears the whole cache for changes made by other apps ([[module-feature-settings
 [[claude-md]], [[per-track-artwork-spec]], [[module-core-data]], [[module-feature-player]], [[module-core-media]],
 [[module-feature-widget]], [[module-core-ui]], [[module-feature-library]], [[module-feature-tageditor]],
 [[one-ui-design-system]], [[panel-resume-spec]]
+Vault: [[Per-track artwork]], [[Artwork comes from the track's own file]], [[Albums, artists and folders show the placeholder]], [[Set artwork for many tracks from the selection menu]], [[Untagged tracks share a MediaStore album]]
 
 ## Disagreements & open questions
 - The [[oneui-redesign-spec]] still describes album, artist and folder artwork (§8.1, §9); this feature removed it.

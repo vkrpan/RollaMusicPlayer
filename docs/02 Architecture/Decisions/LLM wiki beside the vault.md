@@ -24,6 +24,13 @@ Frontmatter: `type`, `summary`, `tags`, `aliases`, `sources`, `updated`, optiona
 raw files on every question (the gist's argument against plain RAG). The vault stays the authored record of rules,
 decisions and history; the wiki is derived and may lag.
 
+**Entry point (2026-12-05, user-approved):** the wiki is how sessions and agents enter the vault. A question starts
+at `docs/wiki/index.md` and one to three pages, then follows each page's `Vault:` line (the last line of
+`## Related`) to the authored module, feature, agent, decision and knowledge notes; a vault grep is the fallback when
+the wiki has no page or flags the point as open. Why: before this, `CLAUDE.md` sent sessions to grep the vault first
+and also to read the wiki first, so a question paid for both, and no link joined the two (0 wiki → vault links,
+0 vault → wiki links on 2026-12-05). [[Rules]] are still read in full before any task.
+
 **Plugin notes:**
 - It needs its own provider API key; it cannot use the Claude Code subscription, and Anthropic API use is billed
   separately. A local model (Ollama, LM Studio) is possible for these small docs.

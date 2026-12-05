@@ -17,7 +17,9 @@ Ingest `$ARGUMENTS` into the project wiki, following CLAUDE.md → "Knowledge wi
    `docs/wiki/concepts/` for ideas and rules). Never touch a page with `reviewed: true`; note it in the report instead. Rewrite pages so they stay coherent, link
    generously with [[slug]], add the source to each page's `sources:` frontmatter, and set
    `updated:` to today. Record conflicts under `## Disagreements & open questions`, and check the
-   code when it can settle them.
+   code when it can settle them. End each entity and concept page's `## Related` with its `Vault:` line: the authored
+   vault notes (module, feature, agent, decision, knowledge) the page summarises, each checked to exist; add any the
+   source names (an ADR, a knowledge note).
 6. Update `docs/wiki/index.md` (one line per new page, in the right section, alphabetical).
 7. Append to `docs/wiki/log.md`:
    `## [YYYY-MM-DD] ingest | <source path>` followed by bullets of pages created/updated.

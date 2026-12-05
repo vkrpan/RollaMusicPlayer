@@ -4,7 +4,7 @@ summary: "The authored Obsidian vault in docs/, in a numbered layout (00 Home â€
 aliases: ["docs vault", "Project memory", "Knowledge vault"]
 tags: [process, memory]
 sources: ["[[sources/claude-md]]", "[[sources/vault-keeper-definition]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # Knowledge vault (docs/)
 
@@ -48,3 +48,4 @@ vault notes link to them.
 
 ## Related
 [[claude-md]], [[llm-wiki]], [[ownership-map]], [[development-history]], [[agent-vault-keeper]]
+Vault: [[Record knowledge in the vault]], [[Vault conventions]], [[Numbered vault structure]], [[Save compaction summaries to the vault]], [[Moving vault notes breaks path references, not wikilinks]]

@@ -4,7 +4,7 @@ summary: "jaudiotagger IO shared below the feature layer: the tag helpers and th
 aliases: [":core:tagio", "RollaTagsFileIo", "RollaTagsJson"]
 tags: [module, custom-tags]
 sources: ["[[sources/claude-md]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]"]
-updated: 2026-11-12
+updated: 2026-12-05
 ---
 # :core:tagio
 
@@ -21,3 +21,4 @@ jaudiotagger IO shared below the feature layer: the tag helpers and the ROLLA_TA
 
 ## Related
 [[custom-tags]], [[module-core-data]], [[module-feature-tageditor]], [[multi-module-architecture]]
+Vault: [[core-tagio]], [[ROLLA_TAGS field]], [[Custom tags live in the file's ROLLA_TAGS field]], [[Tag writes go through a cache copy]], [[jaudiotagger and ID3v1-only MP3s]], [[jaudiotagger cannot write unknown M4A freeform atoms]]

@@ -37,3 +37,4 @@ per-song file-update queue (`SyncFileUpdateEntity`); v9 a hash of the lists last
 
 ## Related
 [[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[agent-module-ownership]], [[per-track-artwork]], [[module-core-sync]], [[tag-sync]], [[oneui-redesign-spec]], [[queue-restore-spec]]
+Vault: [[core-database]], [[Database Schema]], [[Search uses LIKE, not FTS4]]

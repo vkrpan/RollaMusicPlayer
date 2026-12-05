@@ -44,6 +44,7 @@ theme (the light theme has parity values but no reference).
 ## Related
 [[claude-md]], [[oneui-redesign-spec]], [[module-core-designsystem]], [[module-core-ui]], [[module-app]],
 [[song-not-track]], [[development-history]], [[per-track-artwork]]
+Vault: [[One UI redesign decisions]], [[Build UI from tokens and the kit]], [[UI style guide]], [[Touch-target exceptions]], [[Calibration tolerances]], [[Home replaces the bottom navigation]]
 
 ## Disagreements & open questions
 - [[claude-md]]'s Notes say "Use Material Design 3 components throughout", while the UI style guide says to

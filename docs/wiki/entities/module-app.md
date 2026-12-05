@@ -39,6 +39,7 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]], [[module-core-sync]], [[oneui-redesign-spec]]
+Vault: [[app]], [[Navigation routes]], [[Home replaces the bottom navigation]], [[Release ships unsigned without a signing config]]
 
 ## Disagreements & open questions
 - [[ownership-map]] lists `:app/.../di/AppModule.kt` and `:app/.../di/**` (DatabaseModule, MediaModule,

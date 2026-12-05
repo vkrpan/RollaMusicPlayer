@@ -2,7 +2,7 @@
 type: rule
 status: active
 date: 2026-11-08
-source: "user, 2026-11-08: \"From now on I want you to use Obsidian vault for manipulating with memory and knowledge in this project.\" and, the same day: \"From now on I want you to always first reference to the vault for informations and when you create, modify or alter any part of the code (or md files) I want you to record those changes to every entity in the vault that need it and is involved.\""
+source: "user, 2026-11-08: \"From now on I want you to use Obsidian vault for manipulating with memory and knowledge in this project.\" and, the same day: \"From now on I want you to always first reference to the vault for informations and when you create, modify or alter any part of the code (or md files) I want you to record those changes to every entity in the vault that need it and is involved.\"; and 2026-12-05, approving the wiki as the vault's entry point (\"go ahead with steps 1 and 2\")"
 tags: [vault, memory, workflow]
 related: ["[[Rules]]", "[[Vault conventions]]", "[[Keep docs honest]]"]
 ---
@@ -14,9 +14,13 @@ Decisions, the user's standing instructions, lessons, project history — and ev
 recorded here, in every note the change touches. Claude's private auto-memory only points at this vault.
 
 **How to apply:**
-- **Vault first.** Before answering a question about the project or starting a task, grep the vault for the area
-  (`grep -rli "<term>" docs --include=*.md`), read the matching notes and obey every matching rule. Only then read
-  code, git history or other docs; when they disagree with the vault, fix the vault ([[Keep docs honest]]).
+- **Vault first, entered through the wiki** (since 2026-12-05). Before answering a question about the project or
+  starting a task, read `docs/wiki/index.md` and the one to three pages it names, then the authored notes on each
+  page's `Vault:` line ([[LLM wiki beside the vault]]). Grep the rest of the vault
+  (`grep -rli "<term>" docs --include=*.md`) only when the wiki has no page for the area or the page lists the point
+  under its open questions. Obey every note in [[Rules]] whatever the wiki says. Only then read code, git history or
+  other docs; when they disagree with the vault, fix the vault ([[Keep docs honest]]), and when the wiki disagrees with
+  the authored vault, the authored note wins and the wiki is re-ingested.
 - **Every change reaches every involved entity.** When code or an `.md` file is created, modified or removed, update
   in the same turn (or at the latest when the task's work is done, before reporting it) every vault note that
   describes what changed:

@@ -14,7 +14,9 @@ related: ["[[Rules]]", "[[LLM wiki beside the vault]]", "[[Record knowledge in t
 `reviewed: true` to a curated page, which protects it from regeneration.
 
 **How to apply:**
-- Agents read `docs/wiki/index.md` for project context before opening raw sources.
+- Agents enter the vault through `docs/wiki/index.md` and the pages it names ([[Record knowledge in the vault]]).
+- Every entity and concept page ends its `## Related` with a `Vault:` line linking the authored notes it summarises;
+  an ingest or lint pass keeps it current (added 2026-12-05).
 - Code and `CLAUDE.md` win when they disagree with the wiki; a contradiction is a lint finding.
 - Use the canonical terms from `.claude/rules/model-vocabulary.md` (`Song`, never `Track`, in code terms).
 - Log entries use `## [YYYY-MM-DD] ingest | Title` (or `query` / `lint`).

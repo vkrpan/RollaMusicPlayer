@@ -29,3 +29,4 @@ assertion without approval; never commits.
 
 ## Related
 [[test-runner-definition]], [[agent-lifecycle]], [[agent-test-writer]], [[module-core-sync]], [[claude-md]], [[lifecycle-agents-spec]]
+Vault: [[test-runner]], [[Agents]], [[Lifecycle agents beside module owners]], [[Testing]], [[Stale test XML fakes a RED]], [[Robolectric looper, dialogs and debounce]], [[Compose test geometry traps]], [[adb on the Motorola]], [[Windows Gradle daemon locks]]

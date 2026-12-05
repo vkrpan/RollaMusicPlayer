@@ -4,7 +4,7 @@ summary: "`:core:model` has no owner; changes follow model-vocabulary.md and nee
 aliases: ["The :core:model governance rule", "Shared-contract governance"]
 tags: [governance, models]
 sources: ["[[sources/ownership-map]]", "[[sources/claude-md]]"]
-updated: 2026-11-09
+updated: 2026-12-05
 ---
 # Shared-contract governance
 
@@ -18,3 +18,4 @@ updated: 2026-11-09
 
 ## Related
 [[ownership-map]], [[claude-md]], [[module-core-model]], [[song-not-track]]
+Vault: [[core-model]], [[Model vocabulary]], [[Song in code, Tracks on screen]], [[Glossary]]

@@ -4,7 +4,7 @@ summary: "The runtime media permission gate and flow (storage only)."
 aliases: [":core:permissions"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # :core:permissions
 
@@ -19,3 +19,4 @@ Compose permission gate. The gate is storage only. The app's other permissions a
 
 ## Related
 [[claude-md]], [[ownership-map]], [[offline-privacy-architecture]], [[agent-module-ownership]], [[module-core-sync]], [[module-app]]
+Vault: [[core-permissions]], [[Permissions]], [[The app asks for notification permission after pairing]]

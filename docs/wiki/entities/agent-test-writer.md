@@ -26,6 +26,7 @@ interactions), each seen to fail first; [[module-core-sync]] is tested through f
 
 ## Related
 [[test-writer-definition]], [[agent-lifecycle]], [[agent-test-runner]], [[module-core-testing]], [[claude-md]]
+Vault: [[test-writer]], [[Agents]], [[Lifecycle agents beside module owners]], [[Testing]], [[Compose test geometry traps]], [[Robolectric screens and pixel tests]], [[Compose text overflow and Robolectric SDK in tests]], [[Seed Media3 shuffle in tests]]
 
 ## Disagreements & open questions
 - Its body names JUnit 5, Truth and Faker; the version catalog has JUnit 4.13.2 and neither of the others. Code wins

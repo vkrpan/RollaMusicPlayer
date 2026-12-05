@@ -47,3 +47,4 @@ rescan) and `SongArtworkCache`, the per-track artwork disk cache ([[per-track-ar
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[multi-module-architecture]], [[module-core-sync]], [[tag-sync]], [[oneui-redesign-spec]], [[queue-restore-spec]]
+Vault: [[core-data]], [[Per-track artwork]], [[Artwork comes from the track's own file]], [[Playback queue restore]], [[Untagged tracks share a MediaStore album]]

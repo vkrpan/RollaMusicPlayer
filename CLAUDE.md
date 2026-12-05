@@ -97,9 +97,12 @@ links only), `01 Overview/`, `02 Architecture/` (with `Decisions/`), `03 Modules
 paths. Note types, frontmatter and query commands: `docs/99 Meta/Vault conventions.md`. Paths contain spaces: quote
 them in shell commands.
 
-- **Vault first.** For any question about the project and before any task, grep the vault for the area
-  (`grep -rli "<term>" docs --include=*.md`), read the matching notes and obey every note in
-  `docs/07 Development/Rules/` (index `docs/07 Development/Rules/Rules.md`) before reading code or git history.
+- **Vault first, entered through the wiki.** For a question about the project, or context before a task, read
+  `docs/wiki/index.md` and the one to three pages it names, then the authored notes on each page's `Vault:` line.
+  Grep the rest of the vault (`grep -rli "<term>" docs --include=*.md`) only when the wiki has no page for the area or
+  the page lists the point under `## Disagreements & open questions`. Before any task, obey every note in
+  `docs/07 Development/Rules/` (index `docs/07 Development/Rules/Rules.md`), whatever the wiki says. Read code or git
+  history after that; code and `CLAUDE.md` win over the authored vault, and the authored vault over the wiki.
 - **Every change reaches every involved entity.** When code or an `.md` file is created, modified or removed, update
   every vault note that describes it — its feature, module, agent, decision, rule, guide, backlog and timeline notes —
   before reporting the work done. A change with no vault update is unfinished. Subagents report the entities they
@@ -392,7 +395,9 @@ and Lint wiki. It is a derived view; the rest of `docs/` stays the authored reco
   ```
 - Body: `# Title`, the summary repeated as the first line, then content. Link every mention of
   another wiki page with `[[slug]]`. End with `## Related` (links) and, when needed,
-  `## Disagreements & open questions`.
+  `## Disagreements & open questions`. The last line of `## Related` on an entity or concept page is
+  `Vault: [[note]], …`: the authored vault notes the page summarises (its module, feature or agent note, the decisions
+  behind it, the knowledge notes about it).
 - Use the vocabulary in `.claude/rules/model-vocabulary.md` (`Song`, never `Track`).
 
 ### Rules
@@ -414,5 +419,5 @@ and Lint wiki. It is a derived view; the rest of `docs/` stays the authored reco
    plugin, before "Smart Fix All").
 
 ### For other agents
-For project context, read `docs/wiki/index.md` first, then the linked pages, before reading a
-wiki-covered topic from scratch.
+For project context, take the route in "Knowledge vault" → "Vault first, entered through the wiki": `index.md`, the
+pages it names, their `Vault:` lines, and a vault grep only when the wiki has no page.

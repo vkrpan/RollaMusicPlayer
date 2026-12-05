@@ -34,3 +34,4 @@ picture ([[per-track-artwork]]).
 
 ## Related
 [[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[per-track-artwork]], [[agent-module-ownership]], [[module-feature-widget]], [[oneui-redesign-spec]], [[queue-restore-spec]], [[panel-resume-spec]]
+Vault: [[core-media]], [[Playback and queue]], [[Playback queue restore]], [[Panel resume targets stock Android]], [[Media3 1.11 upgrade]], [[One UI has no media resume card]], [[Media3 playback]], [[Seed Media3 shuffle in tests]]

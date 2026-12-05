@@ -4,7 +4,7 @@ summary: "Convention plugins (an included build) plus the version catalog and ro
 aliases: ["build-logic"]
 tags: [module]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # build-logic
 
@@ -22,3 +22,4 @@ Convention plugins (`RollaAndroidApplicationPlugin`, `RollaAndroidLibraryPlugin`
 
 ## Related
 [[claude-md]], [[ownership-map]], [[tech-stack]], [[agent-module-ownership]], [[offline-privacy-architecture]], [[module-core-sync]]
+Vault: [[build-logic]], [[Multi-module architecture]], [[Detekt thresholds and BOMs]], [[Compose stability config location]], [[AGP 8.13 lint gotchas]], [[Spotless and line endings]]

@@ -10,7 +10,7 @@ Standing instructions from the user. Every session obeys them; a conflict with a
 
 ## Working with the user
 - [[Commits are user-triggered]] — report "ready to commit"; commit only when asked.
-- [[Record knowledge in the vault]] — the vault is the first source of information; every code or doc change is
+- [[Record knowledge in the vault]] — the vault, entered through `docs/wiki/index.md`, is the first source of information; every code or doc change is
   recorded in every vault note it touches, in the same turn.
 - [[Document the project top-down]] — overview first, one note per concept, frontmatter for queries, ADRs after the
   fact, link the code instead of copying it.

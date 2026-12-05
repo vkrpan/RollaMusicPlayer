@@ -34,3 +34,4 @@ definition was the final review of the lifecycle change itself (3 Important, 8 M
 ## Related
 [[code-reviewer-definition]], [[agent-lifecycle]], [[core-model-governance]], [[agent-module-ownership]],
 [[offline-privacy-architecture]], [[claude-md]], [[lifecycle-agents-spec]]
+Vault: [[code-reviewer]], [[Agents]], [[Lifecycle agents beside module owners]]

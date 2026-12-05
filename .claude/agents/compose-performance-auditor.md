@@ -8,6 +8,8 @@ model: opus
 > Where this body disagrees with `CLAUDE.md`, `.claude/rules/` or `docs/07 Development/Rules/`, they win: the body
 > predates the multi-module layout (module paths: `CLAUDE.md` § Project Structure). Report findings with `path:line`
 > and end with `Cross-system impact: none` or the list.
+> Context your brief leaves out: `docs/wiki/index.md` and the pages it names, then the notes on their `Vault:` line;
+> grep the vault only when the wiki has no page.
 
 ## Scope
 - Recomposition scope analysis (identifying wide scopes that cause excessive recomposition)

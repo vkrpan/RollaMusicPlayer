@@ -31,6 +31,7 @@ lines quoted. Failures it cannot fix go to [[agent-gradle-build-fixer]] or [[age
 ## Related
 [[kotlin-developer-definition]], [[agent-lifecycle]], [[agent-module-ownership]], [[module-core-sync]],
 [[module-core-common]], [[claude-md]], [[lifecycle-agents-spec]]
+Vault: [[kotlin-developer]], [[Agents]], [[Lifecycle agents beside module owners]], [[Ownership map]], [[Edit replace_all matches deeper indentation]], [[Shell heredocs fail on large files]], [[Unicode escapes can vanish when an agent writes a file]]
 
 ## Disagreements & open questions
 - The spec also gave it "`:app` outside navigation"; the final review narrowed that, so an `:app` file goes to its

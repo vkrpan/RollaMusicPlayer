@@ -54,6 +54,7 @@ was split between equalizer-agent and ui-builder ([[module-feature-equalizer]]).
 [[agent-gradle-build-fixer]], [[agent-test-writer]], [[agent-test-runner]], [[agent-code-reviewer]],
 [[agent-vault-keeper]], [[knowledge-vault]], [[offline-privacy-architecture]], [[lifecycle-agents-spec]],
 [[lifecycle-agents-plan]]
+Vault: [[Agents]], [[Lifecycle agents beside module owners]], [[Subagents run on Opus]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05 (`31aa0d8`): `release-build` now names [[agent-test-runner]] and [[agent-gradle-build-fixer]];

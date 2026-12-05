@@ -4,7 +4,7 @@ summary: "This wiki: an LLM-maintained layer of linked pages over the project's 
 aliases: ["Knowledge wiki", "Karpathy LLM wiki"]
 tags: [process, wiki]
 sources: ["[[sources/claude-md]]"]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 # LLM wiki
 
@@ -26,6 +26,7 @@ lint.
 
 ## Related
 [[claude-md]], [[knowledge-vault]], [[agent-vault-keeper]]
+Vault: [[LLM wiki beside the vault]], [[Wiki pages are generated, never hand-edited]]
 
 ## Disagreements & open questions
 - The schema in [[claude-md]] still scopes name uniqueness to "the whole `docs/` vault"; the vault is now the

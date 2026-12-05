@@ -43,6 +43,7 @@ titles and deleted tracks. Speed and skip silence are settings, kept in [[module
 ## Related
 [[claude-md]], [[queue-restore-spec]], [[module-core-database]], [[module-core-media]], [[module-core-data]],
 [[module-core-model]], [[module-feature-player]], [[panel-resume-spec]]
+Vault: [[Playback and queue]], [[Playback queue restore]], [[Panel resume targets stock Android]], [[One UI has no media resume card]], [[Stock Android is the target platform]]
 
 ## Disagreements & open questions
 - The System UI resume card after process death is designed for stock Android (AOSP `MediaResumeListener`) and is

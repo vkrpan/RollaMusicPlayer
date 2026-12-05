@@ -121,6 +121,12 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   `ROLLA_TAGS` to M4A ([[Custom tags]]). Decide with the M4A question before custom tags phase 2.
 - [ ] **LLM wiki follow-ups** (first ingest 2026-11-09, [[LLM wiki beside the vault]]), all the user's call:
   - [x] `docs/log.md` (a stray log scaffold) is gone (checked 2026-11-13).
+  - [x] The wiki is the vault's entry point (2026-12-05): `CLAUDE.md` "Vault first, entered through the wiki", the
+    agent preambles and [[Record knowledge in the vault]] route questions through `docs/wiki/index.md`; 44 wiki pages
+    end `## Related` with a `Vault:` line ([[LLM wiki beside the vault]]). Uncommitted.
+  - Next, the user's call: file `/wiki-query` answers in `docs/wiki/answers/` for the recurring cross-module
+    questions; commit the scratchpad lint script as a repo script that `/wiki-lint` runs; ingest the six
+    `.claude/rules` files, the Media3 upgrade spec and the panel-resume plan.
   - Commit or git-ignore the plugin code (`.obsidian/plugins/karpathywiki`, 4.8 MB, and `claude-code-ide`; untracked
     since the move to the repo root on 2026-11-13). `community-plugins.json` is tracked; plugin `data.json` stays
     git-ignored.

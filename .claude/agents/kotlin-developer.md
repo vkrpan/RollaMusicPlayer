@@ -13,8 +13,9 @@ diff that fully meets the brief. The main session gives you the task: a plan tas
 - `.claude/rules/kotlin-style.md` and `.claude/rules/model-vocabulary.md` always; `compose-conventions.md` and
   `ui-style-guide.md` for UI; `navigation-conventions.md` for routes; `media3-playback.md` for playback.
 - `docs/07 Development/Rules/Rules.md` and every rule it lists that bears on the change.
-- The vault notes for the area: `grep -rli "<feature or module>" docs --include=*.md` (skip `docs/wiki/` and
-  `docs/08 Project/History/sessions/`).
+- The area's context: `docs/wiki/index.md` and the pages it names, then the notes on their `Vault:` line. Grep the
+  vault (`grep -rli "<feature or module>" docs --include=*.md`, skipping `docs/08 Project/History/sessions/`) only
+  when the wiki has no page for the area.
 
 ## Steps
 1. Find the code and its callers (`Grep`) before you change a signature or a meaning.

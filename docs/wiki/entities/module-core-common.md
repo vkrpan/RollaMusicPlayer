@@ -24,6 +24,7 @@ Holds the library order (`text/LibraryOrder.kt`: `indexLetter`, `sortedByLibrary
 ## Related
 [[claude-md]], [[ownership-map]], [[module-core-data]], [[module-core-designsystem]], [[agent-module-ownership]],
 [[agent-kotlin-developer]], [[oneui-redesign-spec]]
+Vault: [[core-common]], [[One library order]]
 
 ## Disagreements & open questions
 - An older `CLAUDE.md` described this module as holding "Dispatchers, Result types". The current

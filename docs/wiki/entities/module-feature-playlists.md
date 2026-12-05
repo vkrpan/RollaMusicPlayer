@@ -21,3 +21,4 @@ four tracks' own pictures ([[per-track-artwork]]).
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[feature-playlists]], [[Playlists]]

@@ -10,6 +10,8 @@ model: opus
 > (network code is allowed in `:core:sync` only). Before reporting done, run `./gradlew :<module>:testDebugUnitTest`
 > for each module you touched and `./gradlew spotlessCheck detekt checkNoNetwork` (600000 ms timeout), quote the result
 > lines, list the vault entities you touched, and end with `Cross-system impact: none` or the list. Never commit.
+> Context your brief leaves out: `docs/wiki/index.md` and the pages it names, then the notes on their `Vault:` line;
+> grep the vault only when the wiki has no page.
 
 ## Scope
 - Implements `.claude/rules/ui-style-guide.md` — the binding visual contract. The `:core:designsystem` tokens (Color/Type/Shape/Theme) ARE this guide expressed in code.

@@ -35,6 +35,7 @@ preloads the `obsidian:obsidian-markdown` skill.
 ## Related
 [[vault-keeper-definition]], [[knowledge-vault]], [[agent-module-ownership]], [[agent-lifecycle]], [[claude-md]],
 [[llm-wiki]]
+Vault: [[vault-keeper]], [[Agents]], [[Lifecycle agents beside module owners]], [[Record knowledge in the vault]], [[Save compaction summaries to the vault]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05: its `skills:` preload worked on its first real dispatch (the lifecycle-agents change, Task 5 of

@@ -38,3 +38,4 @@ Remove artwork, and Set/Remove artwork for a Tracks-tab selection ([[per-track-a
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[tag-sync]], [[module-core-sync]], [[oneui-redesign-spec]], [[per-track-artwork-spec]]
+Vault: [[feature-tageditor]], [[Tag editor]], [[Tag writes go through a cache copy]], [[Set artwork for many tracks from the selection menu]]

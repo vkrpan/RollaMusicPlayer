@@ -49,6 +49,7 @@ audio-engineer, the widget `<receiver>` → widget-agent.
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-lifecycle]], [[module-agent-definitions]], [[agent-kotlin-developer]], [[agent-code-reviewer]], [[agent-test-writer]], [[agent-test-runner]], [[agent-gradle-build-fixer]], [[agent-vault-keeper]], [[module-core-sync]], [[module-core-tagio]], [[core-model-governance]], [[multi-module-architecture]], [[module-app]], [[module-core-model]], [[module-core-common]], [[module-core-database]], [[module-core-datastore]], [[module-core-data]], [[module-core-media]], [[module-core-designsystem]], [[module-core-ui]], [[module-core-permissions]], [[module-core-testing]], [[module-feature-library]], [[module-feature-search]], [[module-feature-player]], [[module-feature-playlists]], [[module-feature-settings]], [[module-feature-equalizer]], [[module-feature-tageditor]], [[module-feature-widget]], [[module-build-logic]], [[module-baselineprofile]]
+Vault: [[Ownership map]], [[Agents]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05: the [[ownership-map]] now has the `docs/` → vault-keeper row the [[claude-md]] quick map had.

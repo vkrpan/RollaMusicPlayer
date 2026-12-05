@@ -25,3 +25,4 @@ previous · −15 s · play/pause · +15 s · next; a body tap opens the app. Up
 
 ## Related
 [[claude-md]], [[ownership-map]], [[module-core-media]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[feature-widget]], [[Home-screen widget]], [[Widget design rules]], [[Widget actions]]

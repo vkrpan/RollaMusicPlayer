@@ -31,3 +31,4 @@ are listed; never commits.
 ## Related
 [[gradle-build-fixer-definition]], [[agent-lifecycle]], [[module-build-logic]], [[offline-privacy-architecture]],
 [[claude-md]], [[lifecycle-agents-spec]]
+Vault: [[gradle-build-fixer]], [[Agents]], [[Lifecycle agents beside module owners]], [[AGP 8.13 lint gotchas]], [[Spotless and line endings]], [[Windows Gradle daemon locks]], [[git commit hook needs a long timeout]]

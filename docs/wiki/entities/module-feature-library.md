@@ -27,3 +27,4 @@ show each track's picture instead of its number ([[per-track-artwork]]).
 
 ## Related
 [[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[feature-library]], [[Home and library]], [[One library order]], [[Artists are identified by name]]

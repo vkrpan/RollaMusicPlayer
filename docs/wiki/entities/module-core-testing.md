@@ -19,3 +19,4 @@ Fakes, fixtures and test rules shared by the other modules' tests.
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-module-ownership]], [[agent-test-writer]], [[agent-lifecycle]]
+Vault: [[core-testing]], [[Testing]], [[Robolectric screens and pixel tests]], [[Robolectric looper, dialogs and debounce]]

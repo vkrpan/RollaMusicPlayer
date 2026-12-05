@@ -4,7 +4,7 @@ summary: "The audio item is `Song` in code; UI copy says Tracks."
 aliases: ["Song vs Track", "Model vocabulary", "Song in code, Tracks on screen"]
 tags: [vocabulary]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-11-09
+updated: 2026-12-05
 ---
 # Song in code, Tracks on screen
 
@@ -18,3 +18,4 @@ The audio item is `Song` in code; UI copy says Tracks.
 
 ## Related
 [[claude-md]], [[ownership-map]], [[core-model-governance]], [[module-feature-equalizer]]
+Vault: [[Song in code, Tracks on screen]], [[Model vocabulary]], [[UI copy and spelling]]

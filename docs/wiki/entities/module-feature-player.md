@@ -25,3 +25,4 @@ Now Playing, the floating pill mini-player and the queue sheet. Consumes [[modul
 
 ## Related
 [[claude-md]], [[ownership-map]], [[module-core-media]], [[agent-module-ownership]], [[oneui-redesign-spec]], [[playback-queue-restore]]
+Vault: [[feature-player]], [[Now Playing and mini-player]], [[Shared element outside the NavHost]]

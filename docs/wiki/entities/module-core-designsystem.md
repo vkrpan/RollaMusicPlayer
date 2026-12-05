@@ -26,3 +26,4 @@ Tokens (`Color`, `Type`, `Shape`, `RollaDimens`), `RollaIcons` and the One UI co
 
 ## Related
 [[claude-md]], [[ownership-map]], [[one-ui-design-system]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[core-designsystem]], [[One UI redesign decisions]], [[Build UI from tokens and the kit]], [[Touch-target exceptions]], [[Calibration tolerances]], [[UI style guide]], [[Focused dialog text fields]], [[ModalBottomSheet under the status bar]]

@@ -48,6 +48,7 @@ Contents (from the code, `core/sync/src/main/kotlin/com/rolla/musicplayer/core/s
 [[tag-sync]], [[claude-md]], [[offline-privacy-architecture]], [[custom-tags]], [[module-core-data]],
 [[module-core-database]], [[module-feature-tageditor]], [[module-build-logic]], [[multi-module-architecture]],
 [[development-history]], [[agent-kotlin-developer]], [[agent-lifecycle]]
+Vault: [[core-sync]], [[Network is allowed for LAN tag sync only]], [[Privacy first, LAN sync only]], [[A tag deleted on the phone is stripped from its files at once]], [[The app asks for notification permission after pairing]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05: the module had no owner agent; [[claude-md]] and the [[ownership-map]] now give it to

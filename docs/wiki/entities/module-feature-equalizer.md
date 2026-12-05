@@ -25,6 +25,7 @@ would need `RECORD_AUDIO`, which conflicts with the privacy-first rule ([[offlin
 ## Related
 [[claude-md]], [[ownership-map]], [[offline-privacy-architecture]], [[module-core-media]], [[agent-module-ownership]],
 [[module-agent-definitions]], [[oneui-redesign-spec]], [[one-ui-design-system]]
+Vault: [[feature-equalizer]], [[Equaliser]], [[Equaliser visualizer rejected]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05: before, the [[claude-md]] quick map gave the module to equalizer-agent while the `:feature:*`

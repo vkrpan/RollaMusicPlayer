@@ -28,3 +28,4 @@ Pure Kotlin: `Song`, `Album`, `Artist`, `Folder`, `Playlist`, `EqualizerPreset`,
 
 ## Related
 [[claude-md]], [[ownership-map]], [[core-model-governance]], [[song-not-track]], [[per-track-artwork]], [[multi-module-architecture]], [[oneui-redesign-spec]]
+Vault: [[core-model]], [[Glossary]], [[Song]], [[Song in code, Tracks on screen]], [[Model vocabulary]]

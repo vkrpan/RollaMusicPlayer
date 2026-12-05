@@ -39,6 +39,7 @@ User-defined tags and subtags whose IDs live in each audio file's ROLLA_TAGS fie
 ## Related
 [[custom-tags-spec]], [[custom-tags-roadmap]], [[custom-tags-phase3-plan]], [[custom-tags-phase4-plan]], [[module-core-tagio]], [[module-feature-tageditor]],
 [[offline-privacy-architecture]], [[development-history]], [[module-core-sync]], [[tag-sync]], [[tag-sync-roadmap]]
+Vault: [[Custom tags]], [[Custom tags live in the file's ROLLA_TAGS field]], [[ROLLA_TAGS field]], [[Tag list file]], [[A tag deleted on the phone is stripped from its files at once]]
 
 ## Disagreements & open questions
 - Resolved in phase 3: an open editor's stale copy after Manage tags (the save reads the original's field afresh) and

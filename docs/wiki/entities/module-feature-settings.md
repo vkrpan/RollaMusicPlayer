@@ -20,3 +20,4 @@ Privacy, About and Licenses screens.
 
 ## Related
 [[claude-md]], [[ownership-map]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[feature-settings]], [[Settings]], [[Settings toggles rejected]]

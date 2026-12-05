@@ -21,3 +21,4 @@ Grouped local search (songs, albums, artists), a substring `LIKE` match over Roo
 
 ## Related
 [[claude-md]], [[ownership-map]], [[module-core-datastore]], [[offline-privacy-architecture]], [[agent-module-ownership]], [[oneui-redesign-spec]]
+Vault: [[feature-search]], [[Search]], [[Search uses LIKE, not FTS4]]
