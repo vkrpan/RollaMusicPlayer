@@ -3,8 +3,8 @@ type: entity
 summary: "Media3 playback: PlaybackService, MediaSession, the queue, queue restore and the equaliser effect."
 aliases: [":core:media"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]"]
-updated: 2026-11-09
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]"]
+updated: 2026-12-05
 ---
 # :core:media
 
@@ -16,7 +16,16 @@ equaliser effect. `SongArtworkBitmapLoader` gives the notification, lock screen 
 picture ([[per-track-artwork]]).
 
 - **Owners:** audio-engineer (playback), equalizer-agent (`equalizer/**`) ([[agent-module-ownership]]).
+- **Queue** ([[oneui-redesign-spec]] §11): `QueueState` lists items in playback order (the timeline walked with
+  shuffle when on), updated on the main thread; `PlaybackController.skipToQueueIndex`; the mapping is a pure,
+  unit-tested function.
+- **Queue restore** ([[queue-restore-spec]]): `QueuePersister` (conflated writes, a bounded `saveFinal()`),
+  `RestoreCoordinator` (one shared load), `RestoredShuffleOrder` (registered after `StartFirstShuffleEnforcer`),
+  `PlaybackSessionCallback.onPlaybackResumption`, `MediaButtonReceiver` in the manifest and
+  `MediaButtonStartFallback` for media-button starts with nothing to play.
+- **Artwork** ([[per-track-artwork-spec]]): the session's `BitmapLoader` resolves the per-track value through the
+  same cache; a track with no picture gets a bitmap of the white note.
 - Never depends on [[module-feature-widget]]; the widget is updated through the `PlaybackUpdateHook` seam.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[per-track-artwork]], [[agent-module-ownership]], [[module-feature-widget]]
+[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[per-track-artwork]], [[agent-module-ownership]], [[module-feature-widget]], [[oneui-redesign-spec]], [[queue-restore-spec]]

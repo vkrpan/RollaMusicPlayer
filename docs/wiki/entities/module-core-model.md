@@ -3,8 +3,8 @@ type: entity
 summary: "Pure-Kotlin domain models and enums: the shared contract every module imports."
 aliases: [":core:model"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase4-plan]]"]
-updated: 2026-11-12
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]"]
+updated: 2026-12-05
 ---
 # :core:model
 
@@ -21,6 +21,10 @@ Pure Kotlin: `Song`, `Album`, `Artist`, `Folder`, `Playlist`, `EqualizerPreset`,
   ([[per-track-artwork]]).
 - **Depended on by:** every other module ([[multi-module-architecture]]).
 - **Custom tags phase 4:** `SongCustomTags` and `SongFilter` ([[custom-tags-phase4-plan]]).
+- **Folder** ([[oneui-redesign-spec]] §9.4): `path` is the identity, `name` the last segment or "Internal storage".
+  **SavedPlayback** ([[queue-restore-spec]]): songs in queue order, a shuffle permutation and a
+  `SavedPlaybackState`.
+- The redesign spec added `Artist.artworkUri` and `Folder.artworkUri`; [[per-track-artwork-spec]] removed them.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[core-model-governance]], [[song-not-track]], [[per-track-artwork]], [[multi-module-architecture]]
+[[claude-md]], [[ownership-map]], [[core-model-governance]], [[song-not-track]], [[per-track-artwork]], [[multi-module-architecture]], [[oneui-redesign-spec]]

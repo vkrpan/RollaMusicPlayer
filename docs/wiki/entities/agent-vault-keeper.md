@@ -3,7 +3,7 @@ type: entity
 summary: "Subagent that keeps the docs/ vault true to the code after a change, and distils to-distill compaction notes."
 aliases: ["vault-keeper"]
 tags: [agent, vault]
-sources: ["[[sources/vault-keeper-definition]]", "[[sources/claude-md]]"]
+sources: ["[[sources/vault-keeper-definition]]", "[[sources/claude-md]]", "[[sources/lifecycle-agents-spec]]", "[[sources/lifecycle-agents-plan]]"]
 updated: 2026-12-05
 ---
 # vault-keeper (agent)
@@ -37,5 +37,5 @@ preloads the `obsidian:obsidian-markdown` skill.
 [[llm-wiki]]
 
 ## Disagreements & open questions
-- Resolved 2026-12-05: its `skills:` preload worked on its first real dispatch (the lifecycle-agents change: 19 notes
-  updated, 4 created).
+- Resolved 2026-12-05: its `skills:` preload worked on its first real dispatch (the lifecycle-agents change, Task 5 of
+  [[lifecycle-agents-plan]]: 19 notes updated, 4 created). The spec left it unchanged ([[lifecycle-agents-spec]]).

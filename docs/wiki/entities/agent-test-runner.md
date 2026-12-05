@@ -3,7 +3,7 @@ type: entity
 summary: "Subagent that runs the touched modules' JVM tests after every change and classifies each failure with evidence."
 aliases: ["test-runner"]
 tags: [agent, testing]
-sources: ["[[sources/test-runner-definition]]", "[[sources/claude-md]]"]
+sources: ["[[sources/test-runner-definition]]", "[[sources/claude-md]]", "[[sources/lifecycle-agents-spec]]", "[[sources/lifecycle-agents-plan]]"]
 updated: 2026-12-05
 ---
 # test-runner (agent)
@@ -11,7 +11,7 @@ updated: 2026-12-05
 Subagent that runs the touched modules' JVM tests after every change and classifies each failure with evidence.
 
 Defined in `.claude/agents/test-runner.md` ([[test-runner-definition]]); added 2026-12-05 as the running half of stage
-3 of the [[agent-lifecycle]]. Writing new tests is [[agent-test-writer]]'s half.
+3 of the [[agent-lifecycle]]. Writing new tests is [[agent-test-writer]]'s half ([[lifecycle-agents-spec]], [[lifecycle-agents-plan]] Tasks 1 and 6).
 
 **When it runs:** after every code change, and whenever a test fails.
 
@@ -28,4 +28,4 @@ re-runs with `--rerun`; counts come from this run's result XML, since Gradle pri
 assertion without approval; never commits.
 
 ## Related
-[[test-runner-definition]], [[agent-lifecycle]], [[agent-test-writer]], [[module-core-sync]], [[claude-md]]
+[[test-runner-definition]], [[agent-lifecycle]], [[agent-test-writer]], [[module-core-sync]], [[claude-md]], [[lifecycle-agents-spec]]

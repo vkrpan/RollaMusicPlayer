@@ -3,7 +3,7 @@ type: concept
 summary: "Every change passes five stages, each with a named agent: write, fix the build, test, review, record in the vault."
 aliases: ["Agents: who to dispatch when", "lifecycle agents", "ADR-031"]
 tags: [agents, process]
-sources: ["[[sources/claude-md]]", "[[sources/kotlin-developer-definition]]", "[[sources/gradle-build-fixer-definition]]", "[[sources/test-runner-definition]]", "[[sources/code-reviewer-definition]]", "[[sources/test-writer-definition]]", "[[sources/module-agent-definitions]]", "[[sources/vault-keeper-definition]]"]
+sources: ["[[sources/claude-md]]", "[[sources/kotlin-developer-definition]]", "[[sources/gradle-build-fixer-definition]]", "[[sources/test-runner-definition]]", "[[sources/code-reviewer-definition]]", "[[sources/test-writer-definition]]", "[[sources/module-agent-definitions]]", "[[sources/vault-keeper-definition]]", "[[sources/lifecycle-agents-spec]]", "[[sources/lifecycle-agents-plan]]"]
 updated: 2026-12-05
 ---
 # Agent lifecycle
@@ -31,14 +31,29 @@ Every agent runs on Opus; every description says when to use it ("Use proactivel
 the body, which loads only on dispatch. Each report ends with `Cross-system impact: none` or the list, because the
 `ROLLA_TAGS` field, the tag list file and the sync API are shared with AFE and YPS ([[custom-tags]]).
 
-Why: before this, subagents were rarely dispatched (`general-purpose` did most plan work), only vault-keeper could
-write files, code-reviewer flagged tag sync's own network code as critical, and nothing owned build failures, test
-runs or [[module-core-sync]].
+Why ([[lifecycle-agents-spec]]): before this, the 17 agents said what they own but never when to use them, subagents
+were rarely dispatched (the plan ledgers name `general-purpose` six times and `code-reviewer` once), only vault-keeper
+could write files, code-reviewer flagged tag sync's own network code as critical, and nothing owned build failures,
+test runs or [[module-core-sync]]. AFE and YPS had been given the same shape on 2026-12-02.
+
+**Approaches** (the user picked 1): (1) lifecycle agents beside the module specialists, the smallest rewrite that keeps
+the specialist knowledge; (2) lifecycle agents only, the module agents folded into rules and skills, rejected as the
+biggest rewrite; (3) the new agents beside untouched old ones, rejected because overlapping descriptions blur the
+choice. **Non-goals:** rewriting the module agents' bodies (a vault Backlog item), hooks that force a dispatch, the NTK
+hub. **Anti-goals:** two agents whose descriptions match one request; an agent that commits, pushes or acts on the
+phone outside the Device safety rule.
+
+**How it was built** ([[lifecycle-agents-plan]], commit `2d94892`): the new agents, the code-reviewer rewrite and the
+description pass, then `CLAUDE.md`'s section, [[agent-vault-keeper]]'s first real dispatch, smoke dispatches, and a
+fresh review of the whole change. That review narrowed the spec in three places: kotlin-developer lost "`:app` outside
+navigation", test-writer lost "new behaviour needs tests" to the implementers' test-first step, and the equaliser
+was split between equalizer-agent and ui-builder ([[module-feature-equalizer]]).
 
 ## Related
 [[claude-md]], [[agent-module-ownership]], [[module-agent-definitions]], [[agent-kotlin-developer]],
 [[agent-gradle-build-fixer]], [[agent-test-writer]], [[agent-test-runner]], [[agent-code-reviewer]],
-[[agent-vault-keeper]], [[knowledge-vault]], [[offline-privacy-architecture]]
+[[agent-vault-keeper]], [[knowledge-vault]], [[offline-privacy-architecture]], [[lifecycle-agents-spec]],
+[[lifecycle-agents-plan]]
 
 ## Disagreements & open questions
 - Resolved 2026-12-05 (`31aa0d8`): `release-build` now names [[agent-test-runner]] and [[agent-gradle-build-fixer]];

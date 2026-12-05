@@ -135,3 +135,28 @@ updated: 2026-11-09
   `sync_file_updates` in phase B and the code; phase C's "never asks for `POST_NOTIFICATIONS`" overridden by the later
   ADR and `MainActivity`; R11's "each check polls" vs phase D's design call 1 (recorded deviation).
 
+## [2026-12-05] ingest | docs/superpowers/specs/2026-12-05-lifecycle-agents-design.md, docs/superpowers/plans/2026-12-05-lifecycle-agents.md
+- Created sources: [[lifecycle-agents-spec]], [[lifecycle-agents-plan]].
+- Updated concept: [[agent-lifecycle]] (the recon behind it, the three approaches, non-goals and anti-goals, how it was
+  built and what the final review narrowed).
+- Updated entities: [[agent-kotlin-developer]], [[agent-gradle-build-fixer]], [[agent-test-runner]],
+  [[agent-code-reviewer]], [[agent-test-writer]], [[agent-vault-keeper]] (origin and the new sources).
+- Contradictions (spec vs what shipped; the agent files win): kotlin-developer's "`:app` outside navigation";
+  "new behaviour needs tests → test-writer"; the module-description form; code-reviewer's Bash; the equaliser split
+  added by the final review; test-writer's JUnit 5 / Truth / Faker lines left by Task 2.
+
+## [2026-12-05] ingest | docs/superpowers/specs/2026-10-06-oneui-redesign-design.md, docs/superpowers/specs/2026-10-12-queue-restore-design.md, docs/superpowers/specs/2026-11-08-per-track-artwork-design.md
+- Created sources: [[oneui-redesign-spec]], [[queue-restore-spec]], [[per-track-artwork-spec]].
+- Rewrote concepts: [[one-ui-design-system]], [[playback-queue-restore]], [[per-track-artwork]]; updated
+  [[development-history]].
+- Updated entities: [[module-core-designsystem]], [[module-core-ui]], [[module-app]], [[module-feature-library]],
+  [[module-feature-player]], [[module-core-media]], [[module-core-database]], [[module-core-data]],
+  [[module-core-model]], [[module-core-common]], [[module-feature-widget]], [[module-feature-tageditor]],
+  [[module-feature-equalizer]], [[module-feature-settings]], [[module-feature-search]], [[module-feature-playlists]].
+- Contradictions (code wins): queue restore's `MediaLibraryService` non-goal and Media3 1.4.1 / Room 2.6.1 (now a
+  `MediaLibraryService`, 1.11.1, 2.8.5); the redesign's album, artist and folder artwork (removed by per-track
+  artwork); the queue sheet as `ModalBottomSheet` and `TextButton("Save as preset")` (kit components in code); the
+  no-INTERNET release check (now `checkReleaseManifestPermissions`); per-track artwork's open migration choice
+  (derived at read time).
+- Not ingested: `docs/superpowers/specs/2026-10-15-panel-resume-design.md`, which the queue restore pages point to.
+

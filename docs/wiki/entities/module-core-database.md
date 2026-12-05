@@ -3,15 +3,18 @@ type: entity
 summary: "Room: entities, DAOs, migrations and MusicDatabase (schema v9)."
 aliases: [":core:database"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/tag-sync-phase-d-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/queue-restore-spec]]", "[[sources/per-track-artwork-spec]]"]
 updated: 2026-12-05
 ---
 # :core:database
 
 Room: entities, DAOs, migrations and MusicDatabase (schema v9).
 
-Room database: entities, DAOs, migrations, `MusicDatabase`. v5 added `playback_queue` / `playback_state`
-([[playback-queue-restore]]); v6 the custom tag lists, per-kind ID counters, song links, `songs.genre` and
+Room database: entities, DAOs, migrations, `MusicDatabase`. v4 added `songs.folder_path` (`NULL` = not yet scanned,
+`''` = the volume root) and `FolderDao`, outside `SongDao`, which is at detekt's interface limit
+([[oneui-redesign-spec]] §9.4); v5 added `playback_queue` / `playback_state`
+([[playback-queue-restore]]: no foreign key on the queue, so a song deleted since the save comes back from the
+`LEFT JOIN` as missing; `PlaybackQueueDao`; [[queue-restore-spec]]); v6 the custom tag lists, per-kind ID counters, song links, `songs.genre` and
 `songs.file_tags_read`; v7 `songs.file_tags_generation`, so `CustomTagDao.applyFileTags` writes a background read only
 if the row was not reset since it was queried ([[custom-tags]]); v8 the tag sync state (`TagSyncStateEntity`) and the
 per-song file-update queue (`SyncFileUpdateEntity`); v9 a hash of the lists last synced ([[module-core-sync]];
@@ -33,4 +36,4 @@ per-song file-update queue (`SyncFileUpdateEntity`); v9 a hash of the lists last
   hash of the lists the last applied sync stored.
 
 ## Related
-[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[agent-module-ownership]], [[per-track-artwork]], [[module-core-sync]], [[tag-sync]]
+[[claude-md]], [[ownership-map]], [[playback-queue-restore]], [[agent-module-ownership]], [[per-track-artwork]], [[module-core-sync]], [[tag-sync]], [[oneui-redesign-spec]], [[queue-restore-spec]]

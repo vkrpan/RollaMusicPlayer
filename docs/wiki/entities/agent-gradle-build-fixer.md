@@ -3,7 +3,7 @@ type: entity
 summary: "Subagent that turns a failing Gradle build green at the root cause, before other work continues."
 aliases: ["gradle-build-fixer"]
 tags: [agent, build]
-sources: ["[[sources/gradle-build-fixer-definition]]", "[[sources/claude-md]]"]
+sources: ["[[sources/gradle-build-fixer-definition]]", "[[sources/claude-md]]", "[[sources/lifecycle-agents-spec]]", "[[sources/lifecycle-agents-plan]]"]
 updated: 2026-12-05
 ---
 # gradle-build-fixer (agent)
@@ -11,7 +11,8 @@ updated: 2026-12-05
 Subagent that turns a failing Gradle build green at the root cause, before other work continues.
 
 Defined in `.claude/agents/gradle-build-fixer.md` ([[gradle-build-fixer-definition]]); added 2026-12-05 as stage 2 of
-the [[agent-lifecycle]].
+the [[agent-lifecycle]] ([[lifecycle-agents-spec]], [[lifecycle-agents-plan]] Task 1); before it, no agent fixed a
+failing build.
 
 **When it runs:** the moment a Gradle task fails: Kotlin or KSP compile, Room schema, Spotless, detekt, `checkNoNetwork`
 or the release checks `checkReleaseManifestPermissions` and `checkReleaseNetworkLibraries` ([[module-build-logic]]).
@@ -29,4 +30,4 @@ are listed; never commits.
 
 ## Related
 [[gradle-build-fixer-definition]], [[agent-lifecycle]], [[module-build-logic]], [[offline-privacy-architecture]],
-[[claude-md]]
+[[claude-md]], [[lifecycle-agents-spec]]

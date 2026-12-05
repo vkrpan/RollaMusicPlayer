@@ -3,7 +3,7 @@ type: entity
 summary: "Subagent that implements Kotlin spanning modules or sitting in :core:sync or :core:common, test first, smallest diff."
 aliases: ["kotlin-developer"]
 tags: [agent]
-sources: ["[[sources/kotlin-developer-definition]]", "[[sources/claude-md]]"]
+sources: ["[[sources/kotlin-developer-definition]]", "[[sources/claude-md]]", "[[sources/lifecycle-agents-spec]]", "[[sources/lifecycle-agents-plan]]"]
 updated: 2026-12-05
 ---
 # kotlin-developer (agent)
@@ -11,7 +11,7 @@ updated: 2026-12-05
 Subagent that implements Kotlin spanning modules or sitting in :core:sync or :core:common, test first, smallest diff.
 
 Defined in `.claude/agents/kotlin-developer.md` ([[kotlin-developer-definition]]); added 2026-12-05 as stage 1 of the
-[[agent-lifecycle]] for work no module agent owns.
+[[agent-lifecycle]] for work no module agent owns ([[lifecycle-agents-spec]], [[lifecycle-agents-plan]] Task 1).
 
 **When it runs:** a plan task, spec section or bug whose change spans modules, or sits in [[module-core-sync]] or
 [[module-core-common]] (it is their owner in [[agent-module-ownership]]). A change inside one owned module, or one
@@ -30,4 +30,8 @@ lines quoted. Failures it cannot fix go to [[agent-gradle-build-fixer]] or [[age
 
 ## Related
 [[kotlin-developer-definition]], [[agent-lifecycle]], [[agent-module-ownership]], [[module-core-sync]],
-[[module-core-common]], [[claude-md]]
+[[module-core-common]], [[claude-md]], [[lifecycle-agents-spec]]
+
+## Disagreements & open questions
+- The spec also gave it "`:app` outside navigation"; the final review narrowed that, so an `:app` file goes to its
+  Ownership map row and only a file no row names falls here ([[agent-module-ownership]]). The agent file wins.

@@ -3,7 +3,7 @@ type: entity
 summary: "Tag reading and writing (MP3, FLAC, M4A), scoped-storage consent, single and batch editors."
 aliases: [":feature:tageditor"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]"]
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase1-plan]]", "[[sources/custom-tags-phase2-plan]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/tag-sync-roadmap]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-c-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/per-track-artwork-spec]]"]
 updated: 2026-12-05
 ---
 # :feature:tageditor
@@ -14,6 +14,12 @@ ID3 / Vorbis / MP4 tag IO (jaudiotagger), scoped-storage write consent, the sing
 Remove artwork, and Set/Remove artwork for a Tracks-tab selection ([[per-track-artwork]]).
 
 - **Owners:** tag-editor-agent (IO, consent), ui-builder (screens) ([[agent-module-ownership]]).
+- **Look** ([[oneui-redesign-spec]] §8.7): fields are `OneUiTextField`s on `surfaceContainer` cards; the single
+  editor's header card shows the artwork and the Change and Remove artwork pills; Cancel is tonal, Save filled with a
+  progress ring; batch rows pair a field with an apply switch.
+- **Artwork** ([[per-track-artwork-spec]]): `TagWriter.writeArtwork` (deletes every picture, writes one front cover)
+  and `removeArtwork`; `SelectionArtworkViewModel` runs a Tracks-tab Set or Remove for many files (one consent, one
+  file at a time, "K of N"); `TagSaveFinalizer` drops the saved tracks' cache entries, then refreshes playback.
 - **Shared tag helpers** moved to [[module-core-tagio]] (2026-11-09).
 - **Custom tags** (2026-11-10): both editors host the picker. The single editor writes `ROLLA_TAGS` only when the
   ticks changed, keeping unknown IDs read from the editable copy; the batch editor adds the chosen tags to every MP3 or
@@ -31,4 +37,4 @@ Remove artwork, and Set/Remove artwork for a Tracks-tab selection ([[per-track-a
 - **Depends on** [[module-core-sync]] (since phase B).
 
 ## Related
-[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[tag-sync]], [[module-core-sync]]
+[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[agent-module-ownership]], [[tag-sync]], [[module-core-sync]], [[oneui-redesign-spec]], [[per-track-artwork-spec]]

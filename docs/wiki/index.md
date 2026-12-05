@@ -20,8 +20,13 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[custom-tags-spec]] — The approved design for user-defined tags and subtags stored in each file's ROLLA_TAGS field.
 - [[gradle-build-fixer-definition]] — The gradle-build-fixer agent definition: repairs a failing Gradle build at its root cause, never by widening a gate.
 - [[kotlin-developer-definition]] — The kotlin-developer agent definition: implements Kotlin that spans modules or sits in :core:sync or :core:common.
+- [[lifecycle-agents-plan]] — The lifecycle agents plan: three new agents, the code-reviewer rewrite, new descriptions, CLAUDE.md's dispatch section, smoke dispatches.
+- [[lifecycle-agents-spec]] — The approved design for lifecycle agents beside the module owners: the recon, three approaches (1 chosen), the new and changed agents.
 - [[module-agent-definitions]] — The 14 module agent definitions: one owner per module or concern, each with a "Use proactively" trigger and a precedence note.
+- [[oneui-redesign-spec]] — The approved One UI redesign spec: decisions, tokens, the kit, the Home shell, every screen, folders, the A–Z rail, the widget, calibration, phases 1–7.
 - [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files, and the lifecycle agents' cross-cutting roles.
+- [[per-track-artwork-spec]] — The per-track artwork design: each track's own embedded picture, groups show the placeholder, Remove and many-file Set/Remove.
+- [[queue-restore-spec]] — The queue restore design: queue, position, exact shuffle and repeat in Room v5, restored paused, headset resume; rulings R1–R9, P1–P8.
 - [[tag-sync-phase-a-plan]] — Tag sync phase A: the :core:sync module, private peers, certificate pinning, the HTTPS API client, discovery, the pairing store, the build checks.
 - [[tag-sync-phase-b-plan]] — Tag sync phase B: Room v8, the compare-and-swap apply, TagSyncEngine, the pairing screen, menu and status line.
 - [[tag-sync-phase-c-plan]] — Tag sync phase C: file updates through the Apply banner with consent, SongTagRewriter, the notification, the A–B gaps.

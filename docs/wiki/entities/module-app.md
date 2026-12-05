@@ -3,7 +3,7 @@ type: entity
 summary: "App shell: Application, MainActivity, the NavHost, the DI root and the Home screen."
 aliases: [":app"]
 tags: [module]
-sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/module-agent-definitions]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-d-plan]]"]
+sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/custom-tags-phase3-plan]]", "[[sources/custom-tags-phase4-plan]]", "[[sources/module-agent-definitions]]", "[[sources/tag-sync-phase-a-plan]]", "[[sources/tag-sync-phase-b-plan]]", "[[sources/tag-sync-phase-d-plan]]", "[[sources/oneui-redesign-spec]]", "[[sources/per-track-artwork-spec]]"]
 updated: 2026-12-05
 ---
 # :app
@@ -19,6 +19,14 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
   `SongCustomTagsViewModel`) to viewmodel-architect; a file no row names falls to [[agent-kotlin-developer]]
   (2026-12-05). The manifest is split by section.
 - **Routes:** type-safe `@Serializable` routes in `navigation/Routes.kt`; `Home` is the start destination.
+- **Home shell** ([[oneui-redesign-spec]] §7): `home/HomeScreen` holds the header, the centre-weighted tab row and a
+  six-page pager (Favourites · Playlists · Tracks · Albums · Artists · Folders, starting on Tracks, the selected tab
+  saved across process death); the redesign removed the `Library` and `Playlists` routes and the bottom navigation
+  bar. The + shows only on Playlists; selection mode swaps the header for the selection bar and stops the pager.
+  `MediaPermissionGate` wraps the pager. The mini-player is an overlay in a `Box` over the `NavHost`, sized into
+  `LocalMiniPlayerInset`; it shows on Home, Search and the detail screens and hides on Now Playing, Equaliser,
+  Settings, About, Licenses, Privacy and the tag editors. Coil's `SongArtworkInterceptor` resolves
+  [[per-track-artwork]] values ([[per-track-artwork-spec]]).
 - **Custom tags phase 3:** route `ManageCustomTags` (no mini-player) and the Home ⋮ "Manage tags" item
   ([[custom-tags-phase3-plan]]).
 - **Custom tags phase 4:** provides `LocalSongCustomTags`; route `FindTracks` ([[custom-tags-phase4-plan]]).
@@ -30,7 +38,7 @@ interceptor), `MainActivity` (edge-to-edge, theme entry), the navigation graph a
   were added for it ([[tag-sync-phase-a-plan]]).
 
 ## Related
-[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]], [[module-core-sync]]
+[[claude-md]], [[ownership-map]], [[per-track-artwork]], [[multi-module-architecture]], [[agent-module-ownership]], [[module-core-database]], [[module-core-datastore]], [[module-core-sync]], [[oneui-redesign-spec]]
 
 ## Disagreements & open questions
 - [[ownership-map]] lists `:app/.../di/AppModule.kt` and `:app/.../di/**` (DatabaseModule, MediaModule,
