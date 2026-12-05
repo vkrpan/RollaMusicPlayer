@@ -21,7 +21,7 @@ Schema: `CLAUDE.md` → "Knowledge wiki". Code and `CLAUDE.md` win over anything
 - [[gradle-build-fixer-definition]] — The gradle-build-fixer agent definition: repairs a failing Gradle build at its root cause, never by widening a gate.
 - [[kotlin-developer-definition]] — The kotlin-developer agent definition: implements Kotlin that spans modules or sits in :core:sync or :core:common.
 - [[module-agent-definitions]] — The 14 module agent definitions: one owner per module or concern, each with a "Use proactively" trigger and a precedence note.
-- [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files.
+- [[ownership-map]] — CODEOWNERS-style map: one primary owner agent per path, required reviewers for cross-cutting files, and the lifecycle agents' cross-cutting roles.
 - [[test-runner-definition]] — The test-runner agent definition: runs the touched modules' JVM tests and classifies every failure with evidence.
 - [[test-writer-definition]] — The test-writer agent definition: writes new tests for test-only tasks and untested behaviour.
 - [[vault-keeper-definition]] — The vault-keeper agent definition: writes the docs/ vault after a change and distils compaction notes.

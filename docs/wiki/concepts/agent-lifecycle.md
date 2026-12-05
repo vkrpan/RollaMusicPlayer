@@ -41,10 +41,9 @@ runs or [[module-core-sync]].
 [[agent-vault-keeper]], [[knowledge-vault]], [[offline-privacy-architecture]]
 
 ## Disagreements & open questions
-- Three skills still carry pre-lifecycle agent lines (the user's call to change): `release-build` names test-writer
-  for test verification (now [[agent-test-runner]]); `setup-static-analysis` calls the network rule
-  "code-reviewer's #1 CRITICAL rule"; `setup-modularization`'s ownership table has no `:core:sync`, `:core:tagio` or
-  kotlin-developer row.
-- `.claude/rules/kotlin-style.md`'s review checklist still says "No network dependencies / No internet permission /
-  Works in airplane mode", against [[offline-privacy-architecture]]. [[agent-kotlin-developer]] and
-  [[agent-code-reviewer]] load that file; the code-reviewer's privacy lens overrides it.
+- Resolved 2026-12-05 (`31aa0d8`): `release-build` now names [[agent-test-runner]] and [[agent-gradle-build-fixer]];
+  `setup-static-analysis` calls the network rule [[agent-code-reviewer]]'s privacy lens; `setup-modularization`'s
+  ownership table has the `:core:sync`, `:core:tagio`, kotlin-developer and lifecycle rows; and
+  `.claude/rules/kotlin-style.md`'s checklist allows network code in [[module-core-sync]] only, under the release
+  allowlists ([[offline-privacy-architecture]]).
+- Open: the module graph in `setup-modularization` still has no `:core:sync` or `:core:tagio` node.

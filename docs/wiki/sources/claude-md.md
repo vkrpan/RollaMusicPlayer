@@ -75,8 +75,9 @@ map, key design decisions and the current status.
   transitive library. Both hold: no HTTP client does networking, and Coil refuses `http`/`https`
   ([[offline-privacy-architecture]]).
 - Resolved 2026-12-05: the quick map now gives `:core:sync` an owner, [[agent-kotlin-developer]] ([[module-core-sync]]).
-- `.claude/rules/kotlin-style.md`, which this file binds, still bans network use app-wide in its review checklist,
-  against "privacy first, LAN sync only" ([[agent-lifecycle]], [[offline-privacy-architecture]]).
+- Resolved 2026-12-05: `.claude/rules/kotlin-style.md`, which this file binds, no longer bans network use app-wide;
+  its checklist allows network code in `:core:sync` only, under the release allowlists ([[agent-lifecycle]],
+  [[offline-privacy-architecture]]).
 - The wiki schema says page names must be unique "across the whole `docs/` vault", but the vault is the repository
   root, so `CLAUDE.md`, `README.md` and other repo Markdown share the namespace. No clash today ([[llm-wiki]]).
 - `:core:common` holds the library order; the text and the code agree ([[module-core-common]]).

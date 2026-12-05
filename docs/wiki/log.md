@@ -106,3 +106,17 @@ updated: 2026-11-09
   wins). Open, the user's call: `.claude/rules/kotlin-style.md` still bans network use app-wide; the `release-build`,
   `setup-static-analysis` and `setup-modularization` skills carry pre-lifecycle agent lines. Resolved: `:core:sync`
   has an owner; the Ownership map has the vault-keeper row; "Last Updated" is current.
+
+## [2026-12-05] lint | 5 issues, 5 fixed
+- Checks 1–4 clean: no broken links, no orphans, index complete, frontmatter complete.
+- Fixed: dropped the "Ownership map" alias from [[agent-module-ownership]] (it stays on [[ownership-map]]).
+- Fixed: [[agent-lifecycle]] and [[claude-md]] Disagreements — the stale lines in kotlin-style, release-build,
+  setup-static-analysis and setup-modularization are resolved by `31aa0d8`; the setup-modularization module graph
+  without `:core:sync`/`:core:tagio` stays open.
+- Fixed: [[development-history]] — removed the outdated "Last Updated 2026-12-01" bullet; the `15821b4` bullet is
+  still true.
+- Fixed: [[ownership-map]] refreshed from the 2026-12-05 map (kotlin-developer, `:core:sync`, `:core:tagio`, the
+  equalizer split, the lifecycle roles); index line updated.
+- Reported, not fixed (later `/wiki-ingest` runs): no concept page for tag sync (14 pages mention it) or the build
+  gates; never ingested: README, 10 PHASE docs, 6 of 7 specs, 21 of 26 plans, 6 rules, 24 skills.
+

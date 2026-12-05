@@ -1,7 +1,7 @@
 ---
 type: concept
 summary: "Every path has one primary owner agent; cross-cutting files name required reviewers."
-aliases: ["Ownership map", "CODEOWNERS"]
+aliases: ["CODEOWNERS"]
 tags: [agents, ownership]
 sources: ["[[sources/claude-md]]", "[[sources/ownership-map]]", "[[sources/vault-keeper-definition]]", "[[sources/module-agent-definitions]]", "[[sources/kotlin-developer-definition]]", "[[sources/test-writer-definition]]"]
 updated: 2026-12-05

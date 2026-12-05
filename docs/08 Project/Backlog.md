@@ -154,6 +154,9 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   `app/src/main/java/...` paths and pre-LAN-sync lines. The precedence note under each frontmatter (`CLAUDE.md`,
   `.claude/rules/` and the vault [[Rules]] win) is the stopgap. Rewriting them in the shape of [[kotlin-developer]] is
   option 2's work, deferred.
+- [ ] **Two stale skill lines left after the 2026-12-05 fix** (found 2026-12-05, not asked for): the module graph in
+  `.claude/skills/setup-modularization/SKILL.md` has no `:core:sync` or `:core:tagio` node, and
+  `.claude/skills/release-build/SKILL.md` Step 4 asks for "Critical paths: 100% coverage", which no gate measures.
 - [x] **Stale agent lines in sources** (found 2026-12-05; fixed 2026-12-05 at the user's request: test-runner and
   gradle-build-fixer in release-build's Related Agents, the code-reviewer privacy lens in setup-static-analysis, the
   new owners and lifecycle roles in setup-modularization's table, and kotlin-style's checklist scoped to
