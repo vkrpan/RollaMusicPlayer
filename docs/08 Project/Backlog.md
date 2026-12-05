@@ -154,7 +154,10 @@ work and [[Known Issues]] indexes the bugs and tech debt by module: keep the thr
   `app/src/main/java/...` paths and pre-LAN-sync lines. The precedence note under each frontmatter (`CLAUDE.md`,
   `.claude/rules/` and the vault [[Rules]] win) is the stopgap. Rewriting them in the shape of [[kotlin-developer]] is
   option 2's work, deferred.
-- [ ] **Stale agent lines in sources** (found 2026-12-05; the user's call, the main session edits them):
+- [x] **Stale agent lines in sources** (found 2026-12-05; fixed 2026-12-05 at the user's request: test-runner and
+  gradle-build-fixer in release-build's Related Agents, the code-reviewer privacy lens in setup-static-analysis, the
+  new owners and lifecycle roles in setup-modularization's table, and kotlin-style's checklist scoped to
+  `:core:sync` and the release allowlists):
   - `.claude/skills/release-build/SKILL.md:525` names [[test-writer]] "for test verification"; running tests is now
     [[test-runner]]'s job.
   - `.claude/skills/setup-static-analysis/SKILL.md:123` calls the network rule "the `code-reviewer` agent's #1 CRITICAL

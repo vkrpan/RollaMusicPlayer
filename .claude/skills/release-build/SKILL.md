@@ -522,4 +522,5 @@ Release is complete when:
 
 ## Related Agents
 - [Code Reviewer](../../agents/code-reviewer.md) - For final code review
-- [Test Writer](../../agents/test-writer.md) - For test verification
+- [Test Runner](../../agents/test-runner.md) - For test verification
+- [Gradle Build Fixer](../../agents/gradle-build-fixer.md) - When a release check or build task fails

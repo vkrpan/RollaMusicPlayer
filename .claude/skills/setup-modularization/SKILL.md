@@ -197,9 +197,11 @@ dependencies {
 
 | Module | Owning agent(s) |
 | --- | --- |
-| `:app` (Application, MainActivity, NavHost, DI root) | navigation-agent (NavHost) + viewmodel-architect/ui-builder (wiring); build-tooling-agent (gradle) |
+| `:app` (Application, MainActivity, NavHost, DI root) | navigation-agent (NavHost); viewmodel-architect (ViewModels); ui-builder (`MainActivity`); build-tooling-agent (`RollaApp`, gradle); any other file → kotlin-developer |
 | `:core:model` | shared — changes reviewed by code-reviewer; treat as a contract |
-| `:core:common` | shared utilities |
+| `:core:common` | kotlin-developer (the library order) |
+| `:core:sync` | kotlin-developer (LAN tag sync, the only network code) |
+| `:core:tagio` | **tag-editor-agent** (jaudiotagger IO, the `ROLLA_TAGS` field) |
 | `:core:database` | **data-layer-agent** (exclusive) |
 | `:core:datastore` | data-layer-agent / implemented per `implement-datastore` |
 | `:core:data` (repositories) | data-layer-agent; **scanner → media-scanning-agent** |
@@ -207,15 +209,16 @@ dependencies {
 | `:core:designsystem` | **m3-design-system-agent** (exclusive) |
 | `:core:ui` (shared components) | ui-builder |
 | `:core:permissions` | **permissions-agent** (exclusive) |
-| `:core:testing` | test-writer |
+| `:core:testing` | test-writer (new tests); test-runner runs and triages them |
 | `:feature:library` / `:feature:search` | ui-builder + viewmodel-architect |
 | `:feature:player` | ui-builder + viewmodel-architect (consumes `:core:media`) |
-| `:feature:equalizer` (screen) | ui-builder; effect stays in `:core:media` (equalizer-agent) |
+| `:feature:equalizer` | **equalizer-agent** (state and logic; the effect stays in `:core:media`); ui-builder for layout-only changes |
 | `:feature:playlists` / `:feature:settings` | ui-builder + viewmodel-architect |
 | `:feature:tageditor` | **tag-editor-agent** (reader/writer/consent) + ui-builder (screen) |
 | `:feature:widget` | **widget-agent** (exclusive) |
 | `:baselineprofile`, `build-logic/`, root Gradle, catalog | **build-tooling-agent** (exclusive) |
 | cross-cutting (animations, perf, review, nav contracts) | compose-animation-agent, compose-performance-auditor, code-reviewer, navigation-agent |
+| cross-module Kotlin · a failing build · running tests · the `docs/` vault | kotlin-developer · gradle-build-fixer · test-runner · vault-keeper (when each runs: `CLAUDE.md` § Agents) |
 
 ## Related Files
 - `settings.gradle.kts` — module includes

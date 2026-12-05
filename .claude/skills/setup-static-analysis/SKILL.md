@@ -120,7 +120,7 @@ tasks.register("checkNoNetwork") {
 tasks.named("check") { dependsOn("checkNoNetwork") }
 ```
 > Two release checks in `app/build.gradle.kts` complete it: `checkReleaseManifestPermissions` fails on any permission outside an exact allowlist (`INTERNET` is on it, for `:core:sync` only), and `checkReleaseNetworkLibraries` fails on a network library (Retrofit, OkHttp, Ktor, Firebase, Volley, Apache HttpComponents) in the release runtime classpath, except `com.squareup.okhttp3:okhttp` when only Coil requires it.
-> This makes the `code-reviewer` agent's #1 CRITICAL rule enforceable at build time, not just on review.
+> This makes the `code-reviewer` agent's privacy lens (network code only in `:core:sync`) enforceable at build time, not just on review.
 
 ### Step 5: Wire Gradle Tasks
 **Goal**: Simple commands developers and CI run

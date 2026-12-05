@@ -571,11 +571,11 @@ Before submitting code, verify:
 - [ ] No memory leaks
 - [ ] Resources cleaned up
 - [ ] Tests written
-- [ ] **No network dependencies**
-- [ ] **No internet permission**
+- [ ] **Network code only in `:core:sync`** (LAN tag sync with the paired PC; `checkNoNetwork` enforces it)
+- [ ] **No permission or network library outside the release allowlists** in `app/build.gradle.kts`
 - [ ] **Uses only local storage**
 - [ ] **No analytics or tracking**
-- [ ] **Works in airplane mode**
+- [ ] **Every feature except tag sync works in airplane mode**
 
 ## Tools
 
